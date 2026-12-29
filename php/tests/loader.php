@@ -39,6 +39,8 @@ try {
     exit(1);
 }
 CODE;
+$localLibrary = $folder . '/lib/' . basename($library);
+if (is_file($localLibrary)) { unlink($localLibrary); }
 $env = getenv();
 $env['RICEMATH_EDL_LIB'] = $folder . '/missing-library.so';
 [$status, $out, $err] = process([PHP_BINARY, '-d', 'ffi.enable=1', '-r', $code, $folder], $env);

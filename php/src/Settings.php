@@ -18,5 +18,10 @@ final class Settings
             default => throw new EdlException(ErrorKind::BAD_ARGUMENT, 'alignment', 'unsupported alignment') };
         $this->storage = $ffi->new($cell . '[' . (int) ceil($size / $align) . ']');
         $this->pointer = $ffi->cast('rm_edl_settings *', \FFI::addr($this->storage[0]));
+        $detail = $ffi->new('rm_edl_detail_t');
+        $status = $ffi->rm_edl_settings_default($this->pointer, \FFI::addr($detail));
+        if ($status !== 0) {
+            throw new EdlException(ErrorKind::from($status), 'settings', 'initialization failed');
+        }
     }
 }

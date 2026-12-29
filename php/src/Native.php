@@ -162,7 +162,7 @@ final class Native
                     $keys = $ffi->new('const uint8_t *[' . max(1, count($value)) . ']');
                     foreach (array_values($value) as $i => $key) {
                         $keep['key' . $i] = self::buffer('uint8_t', $key);
-                        $keys[$i] = $keep['key' . $i];
+                        $keys[$i] = \FFI::addr($keep['key' . $i][0]);
                     }
                     $keep[$name] = $keys;
                     $args[] = $keys;
