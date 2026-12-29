@@ -7,7 +7,7 @@ import kotlin.math.abs
 
 private val root: Path = Path.of("").toAbsolutePath()
 private val wrappers: List<Method> by lazy {
-    Class.forName("com.ricemath.edl.kotlin.FunctionsKt").methods
+    Class.forName("com.ricemath.edl.kotlin.FunctionsKt").declaredMethods
         .filter { !it.name.contains('$') }
 }
 
@@ -132,7 +132,25 @@ private fun errors() {
     val uncertain = canopyDiameterU(Measured(data[0]), Measured(data[1]))
     check(plain.toBits() == uncertain.value.toBits())
     check(uncertain.warning == null)
-    println("errors: invalid value and standard deviation, named and default arguments passed")
+    val measured = Measured(data[0], data[0] / 100)
+    val coefficient = Measured(data[1], data[1] / 100)
+    val independent = canopyDiameterU(measured, coefficient)
+    val identity = Options(correlation = arrayOf(doubleArrayOf(1.0, 0.0), doubleArrayOf(0.0, 1.0)))
+    val correlated = canopyDiameterU(measured, coefficient, options = identity)
+    check(independent.stdDev.toBits() == correlated.stdDev.toBits())
+    val javaResult = com.ricemath.edl.Edl.canopyDiameterU(
+        com.ricemath.edl.Measured(measured.value, measured.stdDev),
+        com.ricemath.edl.Measured(coefficient.value, coefficient.stdDev))
+    check(independent.stdDev.toBits() == javaResult.stdDev().toBits())
+    val malformed = Options(correlation = arrayOf(doubleArrayOf(1.0)))
+    val badCorrelation = runCatching {
+        canopyDiameterU(measured, coefficient, options = malformed)
+    }.exceptionOrNull()
+    check(badCorrelation is EdlException && badCorrelation.kind() == "BadCorrelation")
+    val settings = Settings.defaults()
+    val sameSettings = canopyDiameter(data[0], data[1], options = Options(settings = settings))
+    check(plain.toBits() == sameSettings.toBits())
+    println("errors: invalid inputs, correlation, settings and result conversions passed")
 }
 
 private fun page() {

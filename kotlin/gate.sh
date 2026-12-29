@@ -9,6 +9,7 @@ done
 compiler=$(readlink -f "$(command -v kotlinc)")
 stdlib="$(dirname "$compiler")/../lib/kotlin-stdlib.jar"
 [[ -f "$stdlib" ]] || { echo "Kotlin: kotlin-stdlib.jar is missing beside kotlinc" >&2; exit 1; }
+bash kotlin/tests/gate_contract.sh
 python3 -I tools/gen_kotlin.py --check
 nice -n 10 cargo build -j 2 --release --offline --locked -p ricemath-edl-capi
 mkdir -p target/kotlin/java target/kotlin/tests target/kotlin/example
