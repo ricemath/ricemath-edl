@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+trap 'exit 1' ERR
 php -r 'if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "PHP 8.2 or later is required\n"); exit(1); } if (!extension_loaded("ffi")) { fwrite(STDERR, "PHP FFI extension is required\n"); exit(1); }'
 python3 -I tools/gen_php.py --check
 ruff check --no-cache --config tools/lint/ruff.toml tools/gen_php.py

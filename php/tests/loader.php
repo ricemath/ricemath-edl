@@ -23,9 +23,9 @@ $paths = Native::candidates();
 check($paths[0] === $library && str_contains($paths[1], '/php/lib/')
     && !str_contains(end($paths), '/'), 'loader order');
 $folder = $root . '/target/php/loader';
-@mkdir($folder . '/src', 0777, true);
-@mkdir($folder . '/lib', 0777, true);
-@mkdir($folder . '/empty-path', 0777, true);
+foreach (['src', 'lib', 'empty-path'] as $part) {
+    if (!is_dir($folder . '/' . $part)) { mkdir($folder . '/' . $part, 0777, true); }
+}
 foreach (glob(__DIR__ . '/../src/*') as $source) {
     copy($source, $folder . '/src/' . basename($source));
 }

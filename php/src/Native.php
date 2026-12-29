@@ -72,16 +72,16 @@ final class Native
 
     private static function record(\FFI\CData $value, string $kind): object
     {
-        $class = __NAMESPACE__ . '\\' . str_replace(' ', '', ucwords(
+        $class = __NAMESPACE__ . '\\' . str_replace('_', '', ucwords(
             substr($kind, strlen('rm_edl_'), -2), '_'));
         $fields = [];
-        foreach (self::ffi()->type($kind)->getStructFieldNames() as $field) {
+        $names = self::ffi()->type($kind)->getStructFieldNames();
+        foreach ($names as $field) {
             if (str_ends_with($field, '_len')) {
                 continue;
             }
             $item = $value->$field;
-            $fields[] = array_key_exists($field . '_len', array_fill_keys(
-                self::ffi()->type($kind)->getStructFieldNames(), true))
+            $fields[] = in_array($field . '_len', $names, true)
                 ? self::text($item, $value->{$field . '_len'}) : $item;
         }
         return new $class(...$fields);
