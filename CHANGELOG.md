@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- VB.NET: example, offline gate, replay tests and user page over the C# assembly `Ricemath.Edl`.
 - C# settings accept empty environment values and pass them to the C parser with a non-null pointer.
 
 - PHP package over the C library: generated FFI calls, readonly results, errors, settings, array calls, replay tests and a user page.
