@@ -207,7 +207,7 @@ final class Native
                 if ($name === 'cap') { $args[$i] = $needed; }
             }
             self::checkStatus($ffi->$symbol(...$args), $detail, null);
-            return self::text($buf, $needed);
+            return self::text(\FFI::addr($buf[0]), $needed);
         }
         $result = [];
         foreach ($outputs as $name => $entry) {
@@ -224,7 +224,7 @@ final class Native
                     ? self::record($buffer[$i], $base) : $buffer[$i];
             }
             if ($base === 'uint64_t') {
-                $result[$name] = bin2hex(strrev(\FFI::string($ffi->cast('char *', $buffer), 8)));
+                $result[$name] = bin2hex(strrev(\FFI::string($ffi->cast('char *', \FFI::addr($buffer[0])), 8)));
             } else {
                 $result[$name] = $size === 1 && $name !== 'gradient'
                     && !str_ends_with($symbol, '_batch') ? $values[0] : $values;
