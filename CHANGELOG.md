@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C# settings accept empty environment values and pass them to the C parser with a non-null pointer.
+
 - PHP package over the C library: generated FFI calls, readonly results, errors, settings, array calls, replay tests and a user page.
 - Swift 6 package for Linux over the C library: generated calls, Float overloads, uncertainty, batch calls, XCTest replay and a user page.
 

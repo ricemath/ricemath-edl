@@ -385,6 +385,12 @@ public static class Program
         Check(e.Kind == "UnknownKey", "unknown key");
         var env = Settings.FromEnv(new Dictionary<string, string> { ["RICEMATH_EDL_STANDARD_GRAVITY"] = "9.8", ["PATH"] = "x" });
         Check(env.Get("standard_gravity").Value == 9.8, "settings from variables");
+        var unchanged = new Settings();
+        var unchangedYaml = unchanged.Yaml();
+        unchanged.ApplyEnv(new Dictionary<string, string> { ["COLORTERM"] = "", [""] = "" });
+        Check(unchanged.Yaml() == unchangedYaml, "empty unrelated environment values are ignored");
+        var emptyValue = Assert<EdlException>(() => new Settings().ApplyEnv(new Dictionary<string, string> { ["RICEMATH_EDL_STANDARD_GRAVITY"] = "" }));
+        Check(emptyValue.Kind == "BadNumber", "empty library environment value reaches the config parser");
         var path = Path.Combine(Path.GetTempPath(), $"rm-edl-{Environment.ProcessId}.yml");
         File.WriteAllText(path, c.Yaml());
         var fromFile = Settings.FromFile(path);

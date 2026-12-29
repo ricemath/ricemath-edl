@@ -1,3 +1,6 @@
 I will inspect the C# settings marshalling and its existing test project.
 I will change only empty-array pointer handling in hand-written C# and add focused tests.
 I will check the C# gate path and leave the project-wide gate for evidence if time permits.
+Inspected hand-written fixed byte pointers; Runtime.Key already substitutes storage, and other sites have nonempty or controlled buffers.
+Patched ApplyEnv to retain logical lengths while using one-byte backing arrays for empty names and values; added unrelated and library-value tests plus changelog line.
+Next I will run the focused C# test program through the same commands used by the gate.

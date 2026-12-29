@@ -95,15 +95,17 @@ public sealed unsafe class Settings : IDisposable
         foreach (var (name, value) in pairs)
         {
             var before = Snapshot();
-            var nb = Encoding.UTF8.GetBytes(name);
-            var vb = Encoding.UTF8.GetBytes(value);
+            var nameBytes = Encoding.UTF8.GetBytes(name);
+            var valueBytes = Encoding.UTF8.GetBytes(value);
+            var nb = nameBytes.Length == 0 ? new byte[1] : nameBytes;
+            var vb = valueBytes.Length == 0 ? new byte[1] : valueBytes;
             int applied;
             var det = default(RmDetailT);
             int st;
             fixed (byte* np = nb)
             fixed (byte* vp = vb)
             {
-                st = Native.SettingsApplyEnvVar(Ptr, np, (nuint)nb.Length, vp, (nuint)vb.Length, &applied, &det);
+                st = Native.SettingsApplyEnvVar(Ptr, np, (nuint)nameBytes.Length, vp, (nuint)valueBytes.Length, &applied, &det);
             }
 
             Runtime.Check(st, det, name);
