@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- VB.NET: example, offline gate, replay tests and user page over the C# assembly `Ricemath.Edl`.
+
 - Kotlin package over Java: named and default arguments, named results, uncertain calls, replay tests and a user page.
 
 - Kotlin, PHP, Swift and Visual Basic have preparation pages, shared language links and optional package gate steps.
