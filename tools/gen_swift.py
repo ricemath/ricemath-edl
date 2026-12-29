@@ -245,7 +245,7 @@ def page_row(fn: str, base: str, params: str, specs: dict[str, dict[str, str]]) 
     """Describe a public function with its named inputs and result units."""
     structured = {
         "mixture_coefficient": ("keys, fractions",
-                                "set keys, mass fractions (1); result coefficient"),
+                                "set keys, mass fractions (1); result sqrt(kg)/m"),
         "is_blacked_out": ("density, frequency", "1/m^3, Hz; result Bool"),
         "is_blacked_out_with": ("density, frequency, settings:", "1/m^3, Hz; result Bool"),
         "within_deployment_limits": ("mach, pressurePa, limits",

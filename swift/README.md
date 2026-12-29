@@ -142,7 +142,7 @@ too. Argument order follows the named plain call. The full descriptions are in
 | `Edl.landingEllipse(covarianceM2, k)` | m^2, 1; result axes m, angle rad, share 1 |
 | `Edl.layerAttenuationDb(electronDensity, frequency, collisionFrequency, thickness)` | 1/m^3, Hz, 1/s, m; result dB |
 | `Edl.layerAttenuationDbWith(settings, electronDensity, frequency, collisionFrequency, thickness)` | 1/m^3, Hz, 1/s, m; result dB |
-| `Edl.mixtureCoefficient(keys, fractions)` | set keys, mass fractions (1); result coefficient |
+| `Edl.mixtureCoefficient(keys, fractions)` | set keys, mass fractions (1); result sqrt(kg)/m |
 | `Edl.newtonianVelocityGradient(noseRadius, pE, pInf, rhoE)` | m, Pa, Pa, kg/m^3; result 1/s |
 | `Edl.openingLoad(dynamicPressure, dragArea, openingLoadFactor, loadReductionFactor)` | Pa, m^2, none, none; result N |
 | `Edl.openingLoadG(dynamicPressure, dragArea, openingLoadFactor, loadReductionFactor, mass)` | Pa, m^2, none, none, kg; result g |
@@ -168,7 +168,7 @@ too. Argument order follows the named plain call. The full descriptions are in
 ### Arrays and records
 
 `mixtureCoefficient(keys, fractions)` takes gas set keys and mass fractions (no unit) and gives
-`Measured` in the units of the convective enthalpy coefficient. `isBlackedOut(density, frequency)`
+`Measured` in sqrt(kg)/m for the convective enthalpy coefficient. `isBlackedOut(density, frequency)`
 takes 1/m^3 and Hz and gives Bool. `withinDeploymentLimits(mach, pressure, limits)` takes no unit
 and Pa and gives Bool fields for each limit. `DeploymentLimits` has Mach limits (no unit) and
 pressure limits in Pa.

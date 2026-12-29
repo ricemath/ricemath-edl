@@ -164,6 +164,41 @@ final class PackageTests: XCTestCase {
         }
     }
 
+    func testStructuredCalls() throws {
+        let limits = DeploymentLimits(machMin: 0, machMax: 2,
+                                      dynamicPressureMinPa: 0, dynamicPressureMaxPa: 1000)
+        XCTAssertTrue(try Edl.withinDeploymentLimits(Double(1), Double(100), limits).all)
+        XCTAssertTrue(try Edl.withinDeploymentLimits(Float(1), Float(100), limits).all)
+        let heights: [Double] = [100, 200]
+        let rates: [Double] = [10, 20]
+        let winds: [Double] = [1, 2]
+        let drift = try Edl.windDrift(heights, rates, winds, winds)
+        XCTAssertEqual(drift.eastM, drift.northM)
+        XCTAssertEqual(try Edl.windDrift(heights.map(Float.init), rates.map(Float.init),
+                                        winds.map(Float.init), winds.map(Float.init)).timeS, drift.timeS)
+        XCTAssertThrowsError(try Edl.windDrift(heights, rates, [], winds))
+        XCTAssertThrowsError(try Edl.landingEllipse([Double](), Double(1)))
+        let covariance: [Double] = [4, 0, 0, 4]
+        let ellipse = try Edl.landingEllipse(covariance, Double(1))
+        XCTAssertEqual(ellipse.majorM, ellipse.minorM)
+        XCTAssertEqual(try Edl.landingEllipse(covariance.map(Float.init), Float(1)).majorM, ellipse.majorM)
+        let key = ["tr_r376_air"]
+        let single = try Edl.mixtureCoefficient(key, [Double(1)])
+        XCTAssertEqual(try Edl.mixtureCoefficient(key, [Float(1)]), single)
+        XCTAssertThrowsError(try Edl.mixtureCoefficient(key, [Double]()))
+        XCTAssertThrowsError(try Edl.mixtureCoefficient(["not_a_set"], [Double(1)]))
+        XCTAssertEqual(try Edl.isBlackedOut(Double(1e18), Double(1e9)),
+                       try Edl.isBlackedOut(Float(1e18), Float(1e9)))
+        let settings = try Settings()
+        XCTAssertFalse(try settings.applyEnvVar("OTHER", "1"))
+        XCTAssertTrue(try settings.applyEnvVar("RICEMATH_EDL_STANDARD_GRAVITY", "10"))
+        XCTAssertEqual(try settings.get("standard_gravity").value, Double(10))
+        try settings.applyEnvText("RICEMATH_EDL_STANDARD_GRAVITY=9\n")
+        try settings.set("standard_gravity", Measured(10))
+        try settings.setNamed("constants", "codata2022_iau2015")
+        XCTAssertThrowsError(try settings.setNamed("constants", "no_such_set"))
+    }
+
     func testBatchAndFloat() throws {
         let inputs: [Double] = [40, 80]
         let coefficients: [Double] = [0.8, 0.9]

@@ -106,3 +106,21 @@ extension Edl {
         return Measured(out.value, out.std_dev)
     }
 }
+
+extension Edl {
+    public static func withinDeploymentLimits(_ mach: Float, _ pressurePa: Float,
+                                               _ limits: DeploymentLimits) throws -> LimitCheck {
+        try withinDeploymentLimits(Double(mach), Double(pressurePa), limits)
+    }
+    public static func windDrift(_ heightsM: [Float], _ ratesMPerS: [Float],
+                                 _ eastMPerS: [Float], _ northMPerS: [Float]) throws -> WindDrift {
+        try windDrift(heightsM.map(Double.init), ratesMPerS.map(Double.init),
+                      eastMPerS.map(Double.init), northMPerS.map(Double.init))
+    }
+    public static func landingEllipse(_ covarianceM2: [Float], _ k: Float) throws -> LandingEllipse {
+        try landingEllipse(covarianceM2.map(Double.init), Double(k))
+    }
+    public static func mixtureCoefficient(_ keys: [String], _ fractions: [Float]) throws -> Measured {
+        try mixtureCoefficient(keys, fractions.map(Double.init))
+    }
+}
