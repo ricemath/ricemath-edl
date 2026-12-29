@@ -106,63 +106,63 @@ too. Argument order follows the named plain call. The full descriptions are in
 <!-- BEGIN GENERATED FUNCTIONS -->
 | Function | Inputs and result units |
 | --- | --- |
-| `Edl.ablatedMassPerArea(...)` | J/m^2, J/kg; result kg/m^2 |
-| `Edl.ballisticCoefficient(...)` | mass kg, drag_coefficient 1, area m^2; result kg/m^2 |
-| `Edl.ballisticEntrySpeed(...)` | m/s, rad, kg/m^3, m, kg/m^2 |
-| `Edl.ballisticEntrySpeedBatch(...)` | m/s, rad, kg/m^3, m, kg/m^2 |
-| `Edl.ballisticPeakDeceleration(...)` | m/s, rad, m; result m/s^2 |
-| `Edl.ballisticPeakDecelerationG(...)` | m/s, rad, m; result g |
-| `Edl.ballisticPeakDensity(...)` | kg/m^2, rad, m; result kg/m^3 |
-| `Edl.ballisticPeakSpeed(...)` | m/s |
-| `Edl.canopyDiameter(...)` | m^2, none; result m |
-| `Edl.canopyDiameterBatch(...)` | m^2, none; result m |
-| `Edl.convectiveHeatFlux(...)` | kg/m^3, m/s, m; result W/m^2 |
-| `Edl.convectiveHeatFluxBatch(...)` | kg/m^3, m/s, m; result W/m^2 |
-| `Edl.convectiveHeatFluxEnthalpy(...)` | Pa, m, J/kg, J/kg; result W/m^2 |
-| `Edl.criticalElectronDensity(...)` | Hz; result 1/m^3 |
-| `Edl.criticalElectronDensityWith(...)` | Hz; result 1/m^3 |
-| `Edl.debyeLength(...)` | K, 1/m^3; result m |
-| `Edl.debyeLengthWith(...)` | K, 1/m^3; result m |
-| `Edl.descentRate(...)` | kg, m/s^2, kg/m^3, m^2; result m/s |
-| `Edl.descentRateBatch(...)` | kg, m/s^2, kg/m^3, m^2; result m/s |
-| `Edl.dragAreaForRate(...)` | kg, m/s^2, kg/m^3, m/s; result m^2 |
-| `Edl.dragAreaForRateBatch(...)` | kg, m/s^2, kg/m^3, m/s; result m^2 |
-| `Edl.electronDensity(...)` | K, Pa, eV, no unit; result 1/m^3 |
-| `Edl.electronDensityWith(...)` | K, Pa, eV, no unit; result 1/m^3 |
-| `Edl.fayRiddellHeatFlux(...)` | kg/m^3, Pa s, kg/m^3, Pa s, J/kg, J/kg, J/kg, 1, 1, 1/s; result W/m^2 |
-| `Edl.fayRiddellHeatFluxWith(...)` | kg/m^3, Pa s, kg/m^3, Pa s, J/kg, J/kg, J/kg, 1, 1, 1/s; result W/m^2 |
-| `Edl.fillingTime(...)` | none, m, m/s; result s |
-| `Edl.fillingTimeBatch(...)` | none, m, m/s; result s |
-| `Edl.glideRange(...)` | m, m/s^2, m/s, 1; result m |
-| `Edl.glideSpeed(...)` | m, m/s^2, kg/m^3, kg/m^2, 1, rad; result m/s |
-| `Edl.ionizationFraction(...)` | K, Pa, eV, no unit; result no unit |
-| `Edl.ionizationFractionWith(...)` | K, Pa, eV, no unit; result no unit |
-| `Edl.isBlackedOut(...)` | 1/m^3, Hz; result flag |
-| `Edl.isBlackedOutWith(...)` | 1/m^3, Hz; result flag |
-| `Edl.landingEllipse(...)` | m^2, none; result m, m, rad, none |
-| `Edl.layerAttenuationDb(...)` | 1/m^3, Hz, 1/s, m; result dB |
-| `Edl.layerAttenuationDbWith(...)` | 1/m^3, Hz, 1/s, m; result dB |
-| `Edl.mixtureCoefficient(...)` | kg s^-1 m^-3/2 atm^-1/2, mass fractions |
-| `Edl.newtonianVelocityGradient(...)` | m, Pa, Pa, kg/m^3; result 1/s |
-| `Edl.openingLoad(...)` | Pa, m^2, none, none; result N |
-| `Edl.openingLoadG(...)` | Pa, m^2, none, none, kg; result g |
-| `Edl.openingLoadGWith(...)` | Pa, m^2, none, none, kg; result g |
-| `Edl.plasmaAttenuationDbPerM(...)` | 1/m^3, Hz, 1/s; result dB/m |
-| `Edl.plasmaAttenuationDbPerMBatch(...)` | 1/m^3, Hz, 1/s; result dB/m |
-| `Edl.plasmaAttenuationDbPerMWith(...)` | 1/m^3, Hz, 1/s; result dB/m |
-| `Edl.plasmaFrequency(...)` | 1/m^3; result Hz |
-| `Edl.plasmaFrequencyBatch(...)` | 1/m^3; result Hz |
-| `Edl.plasmaFrequencyWith(...)` | 1/m^3; result Hz |
-| `Edl.plasmaRefractiveIndex(...)` | 1/m^3, Hz, 1/s; result no unit |
-| `Edl.plasmaRefractiveIndexWith(...)` | 1/m^3, Hz, 1/s; result no unit |
-| `Edl.radiativeEquilibriumTemperature(...)` | W/m^2, 1; result K |
-| `Edl.radiativeEquilibriumTemperatureWith(...)` | W/m^2, 1; result K |
-| `Edl.radiativeHeatFluxVenus(...)` | kg/m^3, m/s, m; result W/m^2 |
-| `Edl.radiativeHeatFluxVenusWith(...)` | kg/m^3, m/s, m; result W/m^2 |
-| `Edl.recessionDepth(...)` | J/m^2, J/kg, kg/m^3; result m |
-| `Edl.shockStandoffRatio(...)` | 1, 1, 1; result 1 |
-| `Edl.windDrift(...)` | m, m/s, m/s, m/s; result m, m, s |
-| `Edl.withinDeploymentLimits(...)` | none, Pa |
+| `Edl.ablatedMassPerArea(heatLoad, effectiveHeatOfAblation)` | J/m^2, J/kg; result kg/m^2 |
+| `Edl.ballisticCoefficient(mass, dragCoefficient, area)` | mass kg, drag_coefficient 1, area m^2; result kg/m^2 |
+| `Edl.ballisticEntrySpeed(entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient)` | m/s, rad, kg/m^3, m, kg/m^2; result m/s |
+| `Edl.ballisticEntrySpeedBatch(entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient)` | m/s, rad, kg/m^3, m, kg/m^2; result m/s (arrays; units for each element) |
+| `Edl.ballisticPeakDeceleration(entrySpeed, entryAngle, scaleHeight)` | m/s, rad, m; result m/s^2 |
+| `Edl.ballisticPeakDecelerationG(entrySpeed, entryAngle, scaleHeight)` | m/s, rad, m; result g |
+| `Edl.ballisticPeakDensity(ballisticCoefficient, entryAngle, scaleHeight)` | kg/m^2, rad, m; result kg/m^3 |
+| `Edl.ballisticPeakSpeed(entrySpeed)` | m/s; result m/s |
+| `Edl.canopyDiameter(dragArea, dragCoefficient)` | m^2, none; result m |
+| `Edl.canopyDiameterBatch(dragArea, dragCoefficient)` | m^2, none; result m (arrays; units for each element) |
+| `Edl.convectiveHeatFlux(density, speed, noseRadius, calibration)` | kg/m^3, m/s, m; result W/m^2 |
+| `Edl.convectiveHeatFluxBatch(density, speed, noseRadius, calibration:)` | kg/m^3, m/s, m; result W/m^2 (arrays; units for each element) |
+| `Edl.convectiveHeatFluxEnthalpy(stagnationPressure, noseRadius, stagnationEnthalpy, wallEnthalpy, calibration)` | Pa, m, J/kg, J/kg; result W/m^2 |
+| `Edl.criticalElectronDensity(frequency)` | Hz; result 1/m^3 |
+| `Edl.criticalElectronDensityWith(settings, frequency)` | Hz; result 1/m^3 |
+| `Edl.debyeLength(temperature, electronDensity)` | K, 1/m^3; result m |
+| `Edl.debyeLengthWith(settings, temperature, electronDensity)` | K, 1/m^3; result m |
+| `Edl.descentRate(mass, gravity, density, dragArea)` | kg, m/s^2, kg/m^3, m^2; result m/s |
+| `Edl.descentRateBatch(mass, gravity, density, dragArea)` | kg, m/s^2, kg/m^3, m^2; result m/s (arrays; units for each element) |
+| `Edl.dragAreaForRate(mass, gravity, density, rate)` | kg, m/s^2, kg/m^3, m/s; result m^2 |
+| `Edl.dragAreaForRateBatch(mass, gravity, density, rate)` | kg, m/s^2, kg/m^3, m/s; result m^2 (arrays; units for each element) |
+| `Edl.electronDensity(temperature, pressure, ionizationEnergyEv, partitionRatio)` | K, Pa, eV, no unit; result 1/m^3 |
+| `Edl.electronDensityWith(settings, temperature, pressure, ionizationEnergyEv, partitionRatio)` | K, Pa, eV, no unit; result 1/m^3 |
+| `Edl.fayRiddellHeatFlux(rhoE, muE, rhoW, muW, hE, hW, hDissociation, prandtl, lewis, velocityGradient)` | kg/m^3, Pa s, kg/m^3, Pa s, J/kg, J/kg, J/kg, 1, 1, 1/s; result W/m^2 |
+| `Edl.fayRiddellHeatFluxWith(calibration, rhoE, muE, rhoW, muW, hE, hW, hDissociation, prandtl, lewis, velocityGradient)` | kg/m^3, Pa s, kg/m^3, Pa s, J/kg, J/kg, J/kg, 1, 1, 1/s; result W/m^2 |
+| `Edl.fillingTime(fillConstant, nominalDiameter, speed)` | none, m, m/s; result s |
+| `Edl.fillingTimeBatch(fillConstant, nominalDiameter, speed)` | none, m, m/s; result s (arrays; units for each element) |
+| `Edl.glideRange(radius, gravity, speed, ld)` | m, m/s^2, m/s, 1; result m |
+| `Edl.glideSpeed(radius, gravity, density, ballisticCoefficient, ld, bank)` | m, m/s^2, kg/m^3, kg/m^2, 1, rad; result m/s |
+| `Edl.ionizationFraction(temperature, pressure, ionizationEnergyEv, partitionRatio)` | K, Pa, eV, no unit; result no unit |
+| `Edl.ionizationFractionWith(settings, temperature, pressure, ionizationEnergyEv, partitionRatio)` | K, Pa, eV, no unit; result no unit |
+| `Edl.isBlackedOut(density, frequency)` | 1/m^3, Hz; result Bool |
+| `Edl.isBlackedOut(density, frequency, settings:)` | 1/m^3, Hz; result Bool |
+| `Edl.landingEllipse(covarianceM2, k)` | m^2, 1; result axes m, angle rad, share 1 |
+| `Edl.layerAttenuationDb(electronDensity, frequency, collisionFrequency, thickness)` | 1/m^3, Hz, 1/s, m; result dB |
+| `Edl.layerAttenuationDbWith(settings, electronDensity, frequency, collisionFrequency, thickness)` | 1/m^3, Hz, 1/s, m; result dB |
+| `Edl.mixtureCoefficient(keys, fractions)` | set keys, mass fractions (1); result coefficient |
+| `Edl.newtonianVelocityGradient(noseRadius, pE, pInf, rhoE)` | m, Pa, Pa, kg/m^3; result 1/s |
+| `Edl.openingLoad(dynamicPressure, dragArea, openingLoadFactor, loadReductionFactor)` | Pa, m^2, none, none; result N |
+| `Edl.openingLoadG(dynamicPressure, dragArea, openingLoadFactor, loadReductionFactor, mass)` | Pa, m^2, none, none, kg; result g |
+| `Edl.openingLoadGWith(settings, dynamicPressure, dragArea, openingLoadFactor, loadReductionFactor, mass)` | Pa, m^2, none, none, kg; result g |
+| `Edl.plasmaAttenuationDbPerM(electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result dB/m |
+| `Edl.plasmaAttenuationDbPerMBatch(electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result dB/m (arrays; units for each element) |
+| `Edl.plasmaAttenuationDbPerMWith(settings, electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result dB/m |
+| `Edl.plasmaFrequency(electronDensity)` | 1/m^3; result Hz |
+| `Edl.plasmaFrequencyBatch(electronDensity)` | 1/m^3; result Hz (arrays; units for each element) |
+| `Edl.plasmaFrequencyWith(settings, electronDensity)` | 1/m^3; result Hz |
+| `Edl.plasmaRefractiveIndex(electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result no unit |
+| `Edl.plasmaRefractiveIndexWith(settings, electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result no unit |
+| `Edl.radiativeEquilibriumTemperature(heatFlux, emissivity)` | W/m^2, 1; result K |
+| `Edl.radiativeEquilibriumTemperatureWith(settings, heatFlux, emissivity)` | W/m^2, 1; result K |
+| `Edl.radiativeHeatFluxVenus(density, speed, noseRadius)` | kg/m^3, m/s, m; result W/m^2 |
+| `Edl.radiativeHeatFluxVenusWith(calibration, density, speed, noseRadius)` | kg/m^3, m/s, m; result W/m^2 |
+| `Edl.recessionDepth(heatLoad, effectiveHeatOfAblation, density)` | J/m^2, J/kg, kg/m^3; result m |
+| `Edl.shockStandoffRatio(mach, a, b)` | 1, 1, 1; result 1 |
+| `Edl.windDrift(heightsM, ratesMPerS, eastMPerS, northMPerS)` | m, m/s, m/s, m/s; result east m, north m, time s |
+| `Edl.withinDeploymentLimits(mach, pressurePa, limits)` | 1, Pa, limits; result Bool fields |
 <!-- END GENERATED FUNCTIONS -->
 
 ### Arrays and records

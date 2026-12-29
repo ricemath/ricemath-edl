@@ -79,6 +79,11 @@ final class PackageTests: XCTestCase {
                                "\(file.lastPathComponent): \(row): \(fields[1])")
                 XCTAssertEqual(plain[part].bitPattern, uncertain[part].bitPattern,
                                "exact uncertain value: \(row)")
+                let floatInputs = values.map(Float.init)
+                let floatResult = try replayFloatCall(name, floatInputs, calibration)
+                let rounded = try replayCall(name, floatInputs.map(Double.init), calibration).0
+                XCTAssertEqual(floatResult[part].bitPattern, Float(rounded[part]).bitPattern,
+                               "Float overload conversion: \(row)")
                 compared.insert(name)
                 count += 1
             }

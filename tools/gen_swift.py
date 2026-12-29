@@ -54,13 +54,6 @@ def c_arguments(params: str) -> list[tuple[str, str]]:
     return result
 
 
-def wrap_scopes(body: str, scopes: list[str]) -> str:
-    """Keep each temporary buffer alive through the call."""
-    for scope in reversed(scopes):
-        body = scope + " {\n" + "\n".join("    " + s for s in body.splitlines()) + "\n}"
-    return body
-
-
 def plain_call(symbol: str, params: str) -> str:
     """Generate a scalar C call and its Float overload."""
     name = camel(re.sub(rf"rm_edl_({MODULES})_", "", symbol))
@@ -75,8 +68,7 @@ def plain_call(symbol: str, params: str) -> str:
             call.append("settings.pointer")
         elif arg == "set_key":
             inputs.append(("calibration", "String"))
-            scopes.append("try withText(calibration)")
-            scopes[-1] += " { key in"  # normalized below
+            scopes.append("calibration")
             call.append("key.baseAddress")
         elif arg == "set_key_len":
             call.append("key.count")
@@ -88,7 +80,6 @@ def plain_call(symbol: str, params: str) -> str:
         else:
             message = f"unsupported scalar argument: {symbol}: {typ} {arg}"
             raise ValueError(message)
-    scopes = [s.replace(" { key in", "") for s in scopes]
     ret = "Double" if len(outputs) == 1 else "Pair<Double>"
     body = "var detail = rm_edl_detail_t()\n"
     body += "".join(f"var {arg}: Double = 0\n" for arg in outputs)
@@ -217,7 +208,7 @@ def batch_call(symbol: str, params: str) -> str:
 
 def replay_dispatch(specs: dict[str, dict[str, str]], decls: dict[str, str]) -> str:
     """Generate replay dispatch that calls the public Swift wrappers."""
-    cases, names = [], []
+    cases, float_cases, names = [], [], []
     for symbol, declaration in decls.items():
         if not symbol.endswith("_u"):
             continue
@@ -236,12 +227,48 @@ def replay_dispatch(specs: dict[str, dict[str, str]], decls: dict[str, str]) -> 
                      f"        let r = try {call}\n"
                      f"        let u = try Edl.{camel(fn)}U(x.map {{ Measured($0) }}{extra})\n"
                      f"        return ({extract}, {uextract})")
+        float_cases.append(f'    case "{fn}":\n'
+                           f"        let r = try {call}\n"
+                           f"        return {extract}\n")
     text = FIRST + "import RiceMathEdl\n\n"
     text += "let replayNames: Set<String> = [\n"
     text += "".join(f'    "{name}",\n' for name in names) + "]\n\n"
     text += "func replayCall(_ name: String, _ x: [Double], _ calibration: String?) throws "
     text += "-> ([Double], [Double]) {\n    switch name {\n"
-    return text + "\n".join(cases) + "\n    default: return ([], [])\n    }\n}\n"
+    text += "\n".join(cases) + "\n    default: return ([], [])\n    }\n}\n"
+    text += "\nfunc replayFloatCall(_ name: String, _ x: [Float], _ calibration: String?) "
+    text += "throws -> [Float] {\n    switch name {\n"
+    return text + "\n".join(float_cases) + "\n    default: return []\n    }\n}\n"
+
+
+def page_row(fn: str, base: str, params: str, specs: dict[str, dict[str, str]]) -> str:
+    """Describe a public function with its named inputs and result units."""
+    structured = {
+        "mixture_coefficient": ("keys, fractions", "set keys, mass fractions (1); result coefficient"),
+        "is_blacked_out": ("density, frequency", "1/m^3, Hz; result Bool"),
+        "is_blacked_out_with": ("density, frequency, settings:", "1/m^3, Hz; result Bool"),
+        "within_deployment_limits": ("mach, pressurePa, limits", "1, Pa, limits; result Bool fields"),
+        "wind_drift": ("heightsM, ratesMPerS, eastMPerS, northMPerS",
+                       "m, m/s, m/s, m/s; result east m, north m, time s"),
+        "landing_ellipse": ("covarianceM2, k", "m^2, 1; result axes m, angle rad, share 1"),
+    }
+    result_units = {"ballistic_entry_speed": "m/s", "ballistic_peak_speed": "m/s",
+                    "glide_speed": "m/s", "glide_range": "m"}
+    if fn in structured:
+        names, units = structured[fn]
+    else:
+        names = ", ".join(camel(a) for a in arguments(specs[base]))
+        if fn.endswith("_with"):
+            names = ("settings, " if "*settings" in params else "calibration, ") + names
+        elif "set_key" in params:
+            names += ", calibration:" if fn.endswith("_batch") else ", calibration"
+        units = specs[base].get("units", "SI")
+        if "result" not in units:
+            units += "; result " + result_units.get(base, units)
+        if fn.endswith("_batch"):
+            units += " (arrays; units for each element)"
+    name = "isBlackedOut" if fn == "is_blacked_out_with" else camel(fn)
+    return f"| `Edl.{name}({names})` | {units.replace('|', '/')} |"
 
 
 def outputs() -> dict[Path, str]:
@@ -275,15 +302,15 @@ def outputs() -> dict[Path, str]:
                        "rm_edl_detail_t *", "const rm_edl_settings *"}
                  for t, _ in c_arguments(params)) and "out_flag" not in params:
             functions.append(plain_call(symbol, params))
-        units = specs.get(base, {}).get("units", "See the named input and result fields below.")
-        rows.append(f"| `Edl.{camel(fn)}(...)` | {units.replace('|', '/')} |")
+        rows.append(page_row(fn, base, params, specs))
     for fn in specs:
         symbol_end = "_" + fn + "_u"
         if any(s.endswith(symbol_end) for s in decls) and not any(
                 s.endswith("_" + fn) for s in decls):
-            units = specs[fn].get("units", "SI")
-            rows.append(f"| `Edl.{camel(fn)}(...)` | {units} |")
+            rows.append(page_row(fn, fn, "", specs))
     preamble = FIRST + "import CRiceMathEdl\n\npublic enum Edl {\n"
+    functions = [re.sub(r"^(    public static func (\w+))", r"    /// `Edl.\2(...)`\n\1",
+                        source, flags=re.MULTILINE) for source in functions]
     page_path = ROOT / "swift/README.md"
     page = page_path.read_text()
     table = BEGIN + "\n| Function | Inputs and result units |\n| --- | --- |\n"

@@ -6,13 +6,15 @@ public final class Settings {
     internal var pointer: OpaquePointer { OpaquePointer(storage) }
 
     public init() throws {
-        storage = .allocate(byteCount: rm_edl_settings_size(), alignment: rm_edl_settings_align())
+        let memory = UnsafeMutableRawPointer.allocate(
+            byteCount: rm_edl_settings_size(), alignment: rm_edl_settings_align())
         var detail = rm_edl_detail_t()
-        let status = rm_edl_settings_default(pointer, &detail)
+        let status = rm_edl_settings_default(OpaquePointer(memory), &detail)
         if status != 0 {
-            storage.deallocate()
+            memory.deallocate()
             try check(status, detail)
         }
+        storage = memory
     }
     deinit { storage.deallocate() }
 

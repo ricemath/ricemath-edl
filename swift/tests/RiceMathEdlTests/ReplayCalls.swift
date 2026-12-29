@@ -164,3 +164,133 @@ func replayCall(_ name: String, _ x: [Double], _ calibration: String?) throws ->
     default: return ([], [])
     }
 }
+
+func replayFloatCall(_ name: String, _ x: [Float], _ calibration: String?) throws -> [Float] {
+    switch name {
+    case "ballistic_coefficient":
+        let r = try Edl.ballisticCoefficient(x[0], x[1], x[2])
+        return [r]
+
+    case "ballistic_entry_speed":
+        let r = try Edl.ballisticEntrySpeed(x[0], x[1], x[2], x[3], x[4])
+        return [r]
+
+    case "ballistic_peak_deceleration":
+        let r = try Edl.ballisticPeakDeceleration(x[0], x[1], x[2])
+        return [r]
+
+    case "ballistic_peak_deceleration_g":
+        let r = try Edl.ballisticPeakDecelerationG(x[0], x[1], x[2])
+        return [r]
+
+    case "ballistic_peak_density":
+        let r = try Edl.ballisticPeakDensity(x[0], x[1], x[2])
+        return [r]
+
+    case "ballistic_peak_speed":
+        let r = try Edl.ballisticPeakSpeed(x[0])
+        return [r]
+
+    case "glide_speed":
+        let r = try Edl.glideSpeed(x[0], x[1], x[2], x[3], x[4], x[5])
+        return [r]
+
+    case "glide_range":
+        let r = try Edl.glideRange(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "convective_heat_flux":
+        let r = try Edl.convectiveHeatFlux(x[0], x[1], x[2], calibration!)
+        return [r]
+
+    case "convective_heat_flux_enthalpy":
+        let r = try Edl.convectiveHeatFluxEnthalpy(x[0], x[1], x[2], x[3], calibration!)
+        return [r]
+
+    case "fay_riddell_heat_flux":
+        let r = try Edl.fayRiddellHeatFlux(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9])
+        return [r]
+
+    case "radiative_equilibrium_temperature":
+        let r = try Edl.radiativeEquilibriumTemperature(x[0], x[1])
+        return [r]
+
+    case "newtonian_velocity_gradient":
+        let r = try Edl.newtonianVelocityGradient(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "radiative_heat_flux_venus":
+        let r = try Edl.radiativeHeatFluxVenus(x[0], x[1], x[2])
+        return [r]
+
+    case "ablated_mass_per_area":
+        let r = try Edl.ablatedMassPerArea(x[0], x[1])
+        return [r]
+
+    case "recession_depth":
+        let r = try Edl.recessionDepth(x[0], x[1], x[2])
+        return [r]
+
+    case "shock_standoff_ratio":
+        let r = try Edl.shockStandoffRatio(x[0], x[1], x[2])
+        return [r]
+
+    case "descent_rate":
+        let r = try Edl.descentRate(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "drag_area_for_rate":
+        let r = try Edl.dragAreaForRate(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "canopy_diameter":
+        let r = try Edl.canopyDiameter(x[0], x[1])
+        return [r]
+
+    case "filling_time":
+        let r = try Edl.fillingTime(x[0], x[1], x[2])
+        return [r]
+
+    case "opening_load":
+        let r = try Edl.openingLoad(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "opening_load_g":
+        let r = try Edl.openingLoadG(x[0], x[1], x[2], x[3], x[4])
+        return [r]
+
+    case "ionization_fraction":
+        let r = try Edl.ionizationFraction(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "electron_density":
+        let r = try Edl.electronDensity(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "plasma_frequency":
+        let r = try Edl.plasmaFrequency(x[0])
+        return [r]
+
+    case "critical_electron_density":
+        let r = try Edl.criticalElectronDensity(x[0])
+        return [r]
+
+    case "debye_length":
+        let r = try Edl.debyeLength(x[0], x[1])
+        return [r]
+
+    case "plasma_attenuation_db_per_m":
+        let r = try Edl.plasmaAttenuationDbPerM(x[0], x[1], x[2])
+        return [r]
+
+    case "layer_attenuation_db":
+        let r = try Edl.layerAttenuationDb(x[0], x[1], x[2], x[3])
+        return [r]
+
+    case "plasma_refractive_index":
+        let r = try Edl.plasmaRefractiveIndex(x[0], x[1], x[2])
+        return [r.re, r.im]
+
+    default: return []
+    }
+}

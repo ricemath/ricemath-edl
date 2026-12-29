@@ -8,7 +8,6 @@ mkdir -p target/swift/cache target/swift/config target/swift/security
 # Keep SwiftPM's writable caches with the build products.
 export SWIFTPM_MODULECACHE_OVERRIDE="$PWD/target/swift/cache"
 python3 - <<'PY'
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -27,7 +26,7 @@ result = subprocess.run(["swift", "test", *common], stdout=subprocess.PIPE,
 print(result.stdout, end="")
 counts = re.findall(r"Executed (\d+) tests?", result.stdout)
 if (result.returncode or not counts or max(map(int, counts)) == 0
-        or re.search(r"\b(?:skipped|warning:)\b", result.stdout, re.I)
+        or re.search(r"(?:\bskipped\b|\bwarning:)", result.stdout, re.I)
         or re.search(r"\b[1-9]\d* (?:test[s]? )?skipped\b", result.stdout, re.I)):
     sys.exit("Swift gate: tests failed, warned, skipped, or no XCTest tests executed")
 page = (root / "swift/README.md").read_text()
