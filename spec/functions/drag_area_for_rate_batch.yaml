@@ -1,0 +1,9 @@
+name: drag_area_for_rate_batch
+signature: pub fn drag_area_for_rate_batch(mass: &[f64], gravity: &[f64], density: &[f64], rate: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>
+formula: "out[i] = drag_area_for_rate of element i of each input slice (the plain function is the definition; same bits)"
+units: "as drag_area_for_rate; all slices and out have one length"
+range: "as drag_area_for_rate, for each element"
+errors: "BatchError::LengthMismatch (nothing written); first invalid element index with the error of drag_area_for_rate, its result is NaN"
+settings: "as drag_area_for_rate"
+derivatives: "none"
+citation: "none: a batch form of drag_area_for_rate; read: none; locator: missing"

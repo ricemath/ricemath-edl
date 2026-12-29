@@ -1,0 +1,9 @@
+name: shock_standoff_ratio
+signature: pub fn shock_standoff_ratio(mach: f64, a: f64, b: f64) -> Result<f64, Error>
+formula: "Delta / R = a exp(b / M^2)"
+units: "1, 1, 1; result 1"
+range: "mach above 1; a above 0; b finite. The library has no numbers for a and b"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all three inputs"
+citation: "form of Billig 1967; read: none; locator: missing"

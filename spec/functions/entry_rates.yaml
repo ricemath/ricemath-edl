@@ -1,0 +1,9 @@
+name: entry_rates
+signature: pub fn entry_rates(state: &[f64; 4], density: f64, ballistic_coefficient: f64, ld: f64, bank: f64, mu: f64) -> Result<[f64; 4], Error>
+formula: "dr/dt = V sin g; d(theta)/dt = V cos g / r; dV/dt = -rho V^2/(2 beta) - (mu/r^2) sin g; dg/dt = rho V ld cos(sigma)/(2 beta) - (mu/(r^2 V) - V/r) cos g"
+units: "m, rad, m/s, rad; mu m^3/s^2"
+range: "r, V, beta, mu above 0; density and ld 0 or more"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "plain form only; sample the inputs for an uncertainty"
+citation: "Chapman, approximate analytical method (docs/sources/ntrs-19930085059.pdf); read: none; locator: missing"

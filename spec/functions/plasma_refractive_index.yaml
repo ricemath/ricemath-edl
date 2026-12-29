@@ -1,0 +1,9 @@
+name: plasma_refractive_index
+signature: "pub fn plasma_refractive_index(electron_density: f64, frequency: f64, collision_frequency: f64) -> Result<(f64, f64), Error>"
+formula: "eps = 1 - w_p^2/(w^2 + nu^2) - i (nu/w) w_p^2/(w^2 + nu^2); n = sqrt(eps), real part at least 0; result (real, imaginary)"
+units: "1/m^3, Hz, 1/s; result no unit"
+range: "electron_density and collision_frequency at least 0; frequency above 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "vacuum_permittivity (8.8541878188e-12 F/m, sd 0.0000000014e-12); constants.electron_mass, constants.elementary_charge, constants.boltzmann_constant, constants.planck_constant, constants.speed_of_light as used"
+derivatives: "exact; the standard deviation of each used setting adds (partial * sd)^2 to the variance"
+citation: "derived from the definition (equations in the doc of the function); read: none; locator: missing; CODATA 2022, arXiv:2409.03787, same document as spec/constants.tsv, for the constants and vacuum_permittivity; read: none; locator: missing"

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Ricemath.Edl/Ricemath.Edl.csproj" />
+  <Project Path="tests/Ricemath.Edl.Tests/Ricemath.Edl.Tests.csproj" />
+  <Project Path="example/Example.csproj" />
+</Solution>

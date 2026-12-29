@@ -1,0 +1,9 @@
+name: ballistic_coefficient
+signature: pub fn ballistic_coefficient(mass: f64, drag_coefficient: f64, area: f64) -> Result<f64, Error>
+formula: "beta = m / (Cd A)"
+units: "mass kg, drag_coefficient 1, area m^2; result kg/m^2"
+range: "each argument above 0 and finite"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact: [1/(Cd A), -m/(Cd^2 A), -m/(Cd A^2)]"
+citation: "definition of the ballistic coefficient (derived); read: none; locator: missing"

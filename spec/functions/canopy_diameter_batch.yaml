@@ -1,0 +1,9 @@
+name: canopy_diameter_batch
+signature: pub fn canopy_diameter_batch(drag_area: &[f64], drag_coefficient: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>
+formula: "out[i] = canopy_diameter of element i of each input slice (the plain function is the definition; same bits)"
+units: "as canopy_diameter; all slices and out have one length"
+range: "as canopy_diameter, for each element"
+errors: "BatchError::LengthMismatch (nothing written); first invalid element index with the error of canopy_diameter, its result is NaN"
+settings: "as canopy_diameter"
+derivatives: "none"
+citation: "none: a batch form of canopy_diameter; read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: canopy_diameter
+signature: pub fn canopy_diameter(drag_area: f64, drag_coefficient: f64) -> Result<f64, Error>
+formula: "sqrt(4 CdS / (pi Cd))"
+units: "m^2, none; result m"
+range: "both above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: ablated_mass_per_area
+signature: pub fn ablated_mass_per_area(heat_load: f64, effective_heat_of_ablation: f64) -> Result<f64, Error>
+formula: "m = Q / q*"
+units: "J/m^2, J/kg; result kg/m^2"
+range: "both inputs above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, both inputs"
+citation: "derived from the energy balance; read: none; locator: missing"

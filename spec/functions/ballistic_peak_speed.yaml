@@ -1,0 +1,9 @@
+name: ballistic_peak_speed
+signature: pub fn ballistic_peak_speed(entry_speed: f64) -> Result<f64, Error>
+formula: "V = V_E exp(-1/2)"
+units: "m/s"
+range: "entry_speed above 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact: exp(-1/2)"
+citation: "Allen and Eggers, NACA Report 1381 (docs/sources/ntrs-19930091020.pdf); read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: is_blacked_out
+signature: "pub fn is_blacked_out(electron_density: f64, frequency: f64) -> Result<bool, Error>"
+formula: "true when f is below the plasma frequency"
+units: "1/m^3, Hz; result flag"
+range: "electron_density at least 0; frequency above 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "vacuum_permittivity (8.8541878188e-12 F/m, sd 0.0000000014e-12); constants.electron_mass, constants.elementary_charge, constants.boltzmann_constant, constants.planck_constant, constants.speed_of_light as used"
+derivatives: "none; the result is a flag (forms name and name_with only)"
+citation: "derived from the definition (equations in the doc of the function); read: none; locator: missing; CODATA 2022, arXiv:2409.03787, same document as spec/constants.tsv, for the constants and vacuum_permittivity; read: none; locator: missing"

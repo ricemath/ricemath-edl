@@ -1,0 +1,4 @@
+# EDL_CAPI_INCLUDE: the folder with ricemath_edl.h. EDL_CAPI_LIB: the file libricemath_edl_capi.a.
+# tools/gate.sh sets both; a user builds the C library first (cargo build -p ricemath-edl-capi).
+PKG_CPPFLAGS = -I"$(EDL_CAPI_INCLUDE)"
+PKG_LIBS = "$(EDL_CAPI_LIB)" -lm -ldl -lpthread

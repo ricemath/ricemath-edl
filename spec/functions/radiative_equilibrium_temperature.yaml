@@ -1,0 +1,9 @@
+name: radiative_equilibrium_temperature
+signature: pub fn radiative_equilibrium_temperature(heat_flux: f64, emissivity: f64) -> Result<f64, Error>
+formula: "T = (q / (eps sigma))^(1/4)"
+units: "W/m^2, 1; result K"
+range: "heat_flux above 0; emissivity above 0 and at most 1"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "constants.stefan_boltzmann_constant"
+derivatives: "exact, both inputs; the standard deviation of sigma adds (T/(4 sigma) sd(sigma))^2"
+citation: "derived from the balance q = eps sigma T^4; read: none; locator: missing"

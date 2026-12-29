@@ -1,0 +1,14 @@
+library project Ricemath_Edl is
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Library_Name use "ricemath_edl";
+   for Library_Dir use "lib";
+   package Naming is
+      for Spec ("Ricemath_Edl.Entry_Dynamics") use "ricemath_edl-entry.ads";
+      for Body ("Ricemath_Edl.Entry_Dynamics") use "ricemath_edl-entry.adb";
+   end Naming;
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatwe", "-gnatyM250", "-O2");
+   end Compiler;
+end Ricemath_Edl;

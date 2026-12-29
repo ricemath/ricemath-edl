@@ -1,0 +1,22 @@
+name: wheels
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-wheels:
+    uses: ./.github/workflows/platform-wheels.yml
+    with:
+      package-kind: ctypes
+      python-package: pyrmathedl
+      library-stem: ricemath_edl_capi
+      c-library-package: ricemath-edl-capi
+      c-library-dir: capi
+      replay-package: ricemath-edl
+      replay-results-variable: RICEMATH_EDL_REPLAY_RESULTS
+      test-command: python -m unittest discover -s python/tests -v

@@ -1,0 +1,13 @@
+Makefile.PL
+MANIFEST
+README.md
+.perlcriticrc
+.perltidyrc
+example/example.pl
+example/example.expected
+lib/Math/RiceMath/Edl.pm
+lib/Math/RiceMath/Edl/Functions.pm
+t/coverage.t
+t/functions.t
+t/settings.t
+t/lib/Local/Data.pm

@@ -1,0 +1,9 @@
+name: newtonian_velocity_gradient
+signature: pub fn newtonian_velocity_gradient(nose_radius: f64, p_e: f64, p_inf: f64, rho_e: f64) -> Result<f64, Error>
+formula: "du_e/dx = (1/R_n) sqrt(2 (p_e - p_inf) / rho_e)"
+units: "m, Pa, Pa, kg/m^3; result 1/s"
+range: "R_n and rho_e above 0; p_inf >= 0; p_e > p_inf"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all four inputs"
+citation: "derived from Newtonian flow; read: none; locator: missing. The form is as stated in NASA NTRS 20200002354 Eq. (1)"

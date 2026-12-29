@@ -1,0 +1,9 @@
+name: plasma_attenuation_db_per_m_batch
+signature: pub fn plasma_attenuation_db_per_m_batch(settings: &Settings, electron_density: &[f64], frequency: &[f64], collision_frequency: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>
+formula: "out[i] = plasma_attenuation_db_per_m_with of element i of each input slice (the plain function is the definition; same bits)"
+units: "as plasma_attenuation_db_per_m_with; all slices and out have one length"
+range: "as plasma_attenuation_db_per_m_with, for each element"
+errors: "BatchError::LengthMismatch (nothing written); first invalid element index with the error of plasma_attenuation_db_per_m_with, its result is NaN"
+settings: "as plasma_attenuation_db_per_m_with"
+derivatives: "none"
+citation: "none: a batch form of plasma_attenuation_db_per_m_with; read: none; locator: missing"

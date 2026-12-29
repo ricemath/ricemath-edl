@@ -1,0 +1,9 @@
+name: ballistic_peak_deceleration_g
+signature: pub fn ballistic_peak_deceleration_g(entry_speed: f64, entry_angle: f64, scale_height: f64) -> Result<f64, Error>
+formula: "a / g_0 with a the peak deceleration"
+units: "m/s, rad, m; result g"
+range: "as ballistic_peak_deceleration"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "standard_gravity (exact, 9.80665 m/s^2)"
+derivatives: "exact; the setting adds (value/g_0 * sd(g_0))^2 to the variance"
+citation: "Allen and Eggers, NACA Report 1381 (docs/sources/ntrs-19930091020.pdf); read: none; locator: missing; CGPM 1901 for g_0; read: none; locator: missing"

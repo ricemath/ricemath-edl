@@ -1,0 +1,9 @@
+name: filling_time_batch
+signature: pub fn filling_time_batch(fill_constant: &[f64], nominal_diameter: &[f64], speed: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>
+formula: "out[i] = filling_time of element i of each input slice (the plain function is the definition; same bits)"
+units: "as filling_time; all slices and out have one length"
+range: "as filling_time, for each element"
+errors: "BatchError::LengthMismatch (nothing written); first invalid element index with the error of filling_time, its result is NaN"
+settings: "as filling_time"
+derivatives: "none"
+citation: "none: a batch form of filling_time; read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: fay_riddell_heat_flux
+signature: pub fn fay_riddell_heat_flux(rho_e: f64, mu_e: f64, rho_w: f64, mu_w: f64, h_e: f64, h_w: f64, h_dissociation: f64, prandtl: f64, lewis: f64, velocity_gradient: f64) -> Result<f64, Error>
+formula: "q = C Pr^-0.6 (rho_w mu_w)^0.1 (rho_e mu_e)^0.4 [1 + (Le^0.52 - 1) h_D/h_e] (h_e - h_w) sqrt(du_e/dx)"
+units: "kg/m^3, Pa s, kg/m^3, Pa s, J/kg, J/kg, J/kg, 1, 1, 1/s; result W/m^2"
+range: "densities, viscosities, Pr, Le, velocity gradient above 0; 0 <= h_w < h_e; h_D >= 0; the bracket above 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "none; the calibration set fay_riddell_1958 is an argument of the _with, _u and _propagate forms"
+derivatives: "exact, all ten inputs; the standard deviations of the coefficients add their parts"
+citation: "Fay and Riddell 1958 as stated in NASA NTRS 20200002354 Eq. (1) (docs/sources/ntrs-20200002354.pdf); read: via"

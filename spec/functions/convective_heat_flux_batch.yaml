@@ -1,0 +1,9 @@
+name: convective_heat_flux_batch
+signature: pub fn convective_heat_flux_batch(set: &ConvectiveSet, density: &[f64], speed: &[f64], nose_radius: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>
+formula: "out[i] = convective_heat_flux of element i of each input slice (the plain function is the definition; same bits)"
+units: "as convective_heat_flux; all slices and out have one length"
+range: "as convective_heat_flux, for each element"
+errors: "BatchError::LengthMismatch (nothing written); first invalid element index with the error of convective_heat_flux, its result is NaN"
+settings: "as convective_heat_flux"
+derivatives: "none"
+citation: "none: a batch form of convective_heat_flux; read: none; locator: missing"

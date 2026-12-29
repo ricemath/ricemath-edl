@@ -1,0 +1,40 @@
+key	coefficient	value	sd	unit	source	locator
+tr_r376_n2	coefficient	0.1112	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas n2; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_n2	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_o2	coefficient	0.1201	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas o2; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_o2	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_h2	coefficient	0.0395	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas h2; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_h2	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_he	coefficient	0.0797	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas he; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_he	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_ne	coefficient	0.1474	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas ne; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_ne	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_ar	coefficient	0.1495	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas ar; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_ar	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_co2	coefficient	0.1210	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas co2; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_co2	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_nh3	coefficient	0.0990	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas nh3; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_nh3	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_ch4	coefficient	0.0807	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas ch4; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_ch4	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+tr_r376_air	coefficient	0.1113	0	kg s^-1 m^-3/2 atm^-1/2	Sutton and Graves 1971, NASA TR R-376 (docs/sources/ntrs-19720003329.pdf)	Table II, gas air; derived k = K/(2 sqrt(101325)) for q = k sqrt(rho/R_n) V^3
+tr_r376_air	scatter	0	0	dex	Sutton and Graves 1971, NASA TR R-376	no scatter in dex; Table II gives errors in percent
+sutton_graves_mars	coefficient	1.83e-4	0	W m^-2 (kg m^-3)^-1/2 (m)^1/2 (m s^-1)^-3	Sutton and Graves 1971, as stated in NASA NTRS 20200002354 (docs/sources/ntrs-20200002354.pdf)	Eq. (2)
+sutton_graves_mars	scatter	0	0	dex	NASA NTRS 20200002354	none given
+fay_riddell_1958	coefficient	0.76	0	-	Fay and Riddell 1958, as stated in NASA NTRS 20200002354	Eq. (1)
+fay_riddell_1958	prandtl_exponent	-0.6	0	-	Fay and Riddell 1958, as stated in NASA NTRS 20200002354	Eq. (1)
+fay_riddell_1958	wall_exponent	0.1	0	-	Fay and Riddell 1958, as stated in NASA NTRS 20200002354	Eq. (1), exponent of rho_w mu_w
+fay_riddell_1958	edge_exponent	0.4	0	-	Fay and Riddell 1958, as stated in NASA NTRS 20200002354	Eq. (1), exponent of rho_e mu_e
+fay_riddell_1958	lewis_exponent	0.52	0	-	Fay and Riddell 1958, as stated in NASA NTRS 20200002354	Eq. (1), exponent of Le
+fay_riddell_1958	scatter	0	0	dex	Fay and Riddell 1958, as stated in NASA NTRS 20200002354	none given
+venus_radiative	a_high	8.497e-63	0	SI	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2a), 10028 m/s to 12000 m/s
+venus_radiative	b_high	18	0	-	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2a)
+venus_radiative	a_low	2.195e-22	0	SI	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2b), below 10028 m/s
+venus_radiative	b_low	7.9	0	-	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2b)
+venus_radiative	density_exponent	1.2	0	-	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2a) and (2b)
+venus_radiative	radius_exponent	0.49	0	-	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2a) and (2b)
+venus_radiative	seam_speed	10028	0	m s^-1	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2a) and (2b)
+venus_radiative	scatter	0	0	dex	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	none given
+venus_radiative	valid_max.speed	12000	0	m s^-1	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	Eq. (2a)
+venus_radiative	valid_min.nose_radius	0.20	0	m	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	nose radii from 0.20 to 0.75 m
+venus_radiative	valid_max.nose_radius	0.75	0	m	NASA NTRS 20120001655 (docs/sources/ntrs-20120001655.pdf)	nose radii from 0.20 to 0.75 m

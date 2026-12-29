@@ -1,0 +1,9 @@
+name: ionization_fraction
+signature: "pub fn ionization_fraction(temperature: f64, pressure: f64, ionization_energy_ev: f64, partition_ratio: f64) -> Result<f64, Error>"
+formula: "S = 2 g (2 pi m_e k T / h^2)^(3/2) exp(-chi/(k T)); A = S k T / p; x = sqrt(A / (1 + A)), computed with ln A"
+units: "K, Pa, eV, no unit; result no unit"
+range: "all inputs above 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "vacuum_permittivity (8.8541878188e-12 F/m, sd 0.0000000014e-12); constants.electron_mass, constants.elementary_charge, constants.boltzmann_constant, constants.planck_constant, constants.speed_of_light as used"
+derivatives: "exact; the standard deviation of each used setting adds (partial * sd)^2 to the variance"
+citation: "derived from the definition (equations in the doc of the function); read: none; locator: missing; CODATA 2022, arXiv:2409.03787, same document as spec/constants.tsv, for the constants and vacuum_permittivity; read: none; locator: missing"

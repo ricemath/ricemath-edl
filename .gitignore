@@ -1,0 +1,20 @@
+/target
+target/
+**/*.rs.bk
+/.venv
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
+.codegraph/
+.ruff_cache/
+
+# Copies of the root licence files, made by the wheel jobs and the gate; never in git.
+python/LICENSE-MIT
+python/LICENSE-APACHE
+python/NOTICE
+
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

@@ -1,0 +1,9 @@
+name: opening_load
+signature: pub fn opening_load(dynamic_pressure: f64, drag_area: f64, opening_load_factor: f64, load_reduction_factor: f64) -> Result<f64, Error>
+formula: "q CdS C_x X_1 (C_x and X_1 have no default)"
+units: "Pa, m^2, none, none; result N"
+range: "all above 0; X_1 up to and including 1"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

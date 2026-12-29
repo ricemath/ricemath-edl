@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-edl-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C interface of ricemath-edl: error codes and the settings record with the config text."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_edl_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-edl = { path = ".." }
+
+[features]
+# Switches on the SIMD kernels of the root crate for the batch calls. The results have the same bits.
+simd = ["ricemath-edl/simd"]
+
+[lints]
+workspace = true

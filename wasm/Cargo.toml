@@ -1,0 +1,23 @@
+[package]
+name = "ricemath-edl-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly build of ricemath-edl: the exports of the C interface and the memory calls of the caller."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_edl_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-edl = { path = ".." }
+ricemath-edl-capi = { path = "../capi" }
+
+[features]
+# Switches on the SIMD kernels of the batch calls. The results have the same bits.
+simd = ["ricemath-edl-capi/simd"]
+
+[lints]
+workspace = true

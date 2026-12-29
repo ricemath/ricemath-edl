@@ -1,0 +1,9 @@
+name: landing_ellipse
+signature: pub fn landing_ellipse(covariance: &[[f64; 2]; 2], k: f64) -> Result<LandingEllipse, Error>
+formula: "half axes k sqrt(lambda_i) of the eigenvalues of the covariance; angle atan2(2 c_12, c_11 - c_22) / 2; share 1 - exp(-k^2/2)"
+units: "m^2, none; result m, m, rad, none"
+range: "symmetric positive semidefinite matrix; k above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "none (plain form only)"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

@@ -1,0 +1,25 @@
+name: gate
+on:
+  push:
+    branches: [main, 'dev-*', 'release/**']
+    tags: ['**']
+  pull_request:
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/heads/release/') }}
+jobs:
+  gate:
+    # Runs only in a public repository: a private repository has no free runner for this job,
+    # so it would show a red mark. GitHub shows the skipped job as skipped, not failed.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+      - name: GnuCOBOL
+        run: sudo apt-get install -y --no-install-recommends gnucobol
+      - name: Gate
+        run: tools/gate.sh

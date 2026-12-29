@@ -1,0 +1,9 @@
+name: ballistic_peak_deceleration
+signature: pub fn ballistic_peak_deceleration(entry_speed: f64, entry_angle: f64, scale_height: f64) -> Result<f64, Error>
+formula: "a = -V_E^2 sin g_E / (2 e H)"
+units: "m/s, rad, m; result m/s^2"
+range: "entry_speed above 0; entry_angle from -pi/2 to below 0; scale_height above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all three inputs"
+citation: "Allen and Eggers, NACA Report 1381 (docs/sources/ntrs-19930091020.pdf); read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: filling_time
+signature: pub fn filling_time(fill_constant: f64, nominal_diameter: f64, speed: f64) -> Result<f64, Error>
+formula: "n D_0 / V (the definition of the fill constant n; n has no default)"
+units: "none, m, m/s; result s"
+range: "all arguments above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: drag_area_for_rate
+signature: pub fn drag_area_for_rate(mass: f64, gravity: f64, density: f64, rate: f64) -> Result<f64, Error>
+formula: "2 m g / (rho v^2)"
+units: "kg, m/s^2, kg/m^3, m/s; result m^2"
+range: "all arguments above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

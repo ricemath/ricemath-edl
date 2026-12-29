@@ -1,0 +1,9 @@
+useDynLib(ricemathedl, .registration = TRUE, .fixes = "C_")
+export(settings, settings_from_file, settings_from_env, settings_from_env_text, set_default_settings)
+export(settings_yaml, describe_settings, settings_get, settings_set, settings_fingerprint)
+
+S3method(print, ricemath_edl_settings)
+S3method(print, ricemath_uncertain)
+S3method(format, ricemath_uncertain)
+S3method(as.data.frame, ricemath_uncertain)
+exportPattern("^[a-z][a-z_0-9]*$")

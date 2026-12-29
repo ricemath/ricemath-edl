@@ -1,0 +1,4 @@
+key	kind	default	sd	unit	min	max	citation	locator	text
+constants	set	codata2022_iau2015	-	-	-	-	spec/constants.tsv	-	The physical and astronomical constants. Each constant is finite and above 0.
+standard_gravity	number	9.80665	0	m s^-2	0	inf	CGPM 1901 (3rd General Conference on Weights and Measures), standard acceleration of gravity; read: none	missing	Standard gravity. It is exact by definition and above 0. Only a deceleration in g uses it.
+vacuum_permittivity	number	8.8541878188e-12	0.0000000014e-12	F m^-1	0	inf	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787; same document as spec/constants.tsv; read: none	missing	Vacuum permittivity (electric constant). It is finite and above 0. Only the plasma functions use it.

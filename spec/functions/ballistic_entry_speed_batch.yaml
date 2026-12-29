@@ -1,0 +1,9 @@
+name: ballistic_entry_speed_batch
+signature: pub fn ballistic_entry_speed_batch(entry_speed: &[f64], entry_angle: &[f64], density: &[f64], scale_height: &[f64], ballistic_coefficient: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>
+formula: "out[i] = ballistic_entry_speed of element i of each input slice (the plain function is the definition; same bits)"
+units: "as ballistic_entry_speed; all slices and out have one length"
+range: "as ballistic_entry_speed, for each element"
+errors: "BatchError::LengthMismatch (nothing written); first invalid element index with the error of ballistic_entry_speed, its result is NaN"
+settings: "as ballistic_entry_speed"
+derivatives: "none"
+citation: "none: a batch form of ballistic_entry_speed; read: none; locator: missing"

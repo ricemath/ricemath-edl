@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "strict": true, "noEmit": true, "target": "es2022", "module": "es2022", "moduleResolution": "bundler",
+    "lib": ["es2022", "dom"], "types": [], "skipLibCheck": false, "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true, "noUncheckedIndexedAccess": false, "noImplicitOverride": true
+  },
+  "include": ["src/**/*.ts", "generated/**/*.ts", "tests/**/*.ts"]
+}

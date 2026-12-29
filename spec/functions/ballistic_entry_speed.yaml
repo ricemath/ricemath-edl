@@ -1,0 +1,9 @@
+name: ballistic_entry_speed
+signature: pub fn ballistic_entry_speed(entry_speed: f64, entry_angle: f64, density: f64, scale_height: f64, ballistic_coefficient: f64) -> Result<f64, Error>
+formula: "V = V_E exp(rho H / (2 beta sin g_E))"
+units: "m/s, rad, kg/m^3, m, kg/m^2"
+range: "entry_speed above 0; entry_angle from -pi/2 to below 0; density 0 or more; scale_height and beta above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all five inputs"
+citation: "Allen and Eggers, NACA Report 1381 (docs/sources/ntrs-19930091020.pdf); read: none; locator: missing"

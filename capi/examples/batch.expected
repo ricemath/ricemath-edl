@@ -1,0 +1,10 @@
+settings keys applied: 1
+plasma frequency 1.000e+16 1/m^3 -> 8.978663e+08 Hz
+plasma frequency 1.000e+17 1/m^3 -> 2.839302e+09 Hz
+plasma frequency 1.000e+18 1/m^3 -> 8.978663e+09 Hz
+plasma frequency 1.000e+19 1/m^3 -> 2.839302e+10 Hz
+descent rate status 10 (out of range is 10), first bad index 3
+mass 100 kg -> 6.326701 m/s
+mass 200 kg -> 8.947306 m/s
+mass 300 kg -> 10.958167 m/s
+short buffer status 4 (length mismatch is 4)

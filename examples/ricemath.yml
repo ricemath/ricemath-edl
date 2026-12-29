@@ -1,0 +1,4 @@
+# Sample config: run `cargo run --example read_config -- examples/ricemath.yml`
+edl:
+  constants.gravitational_constant: 6.7e-11
+  constants.gravitational_constant_sd: 1e-14

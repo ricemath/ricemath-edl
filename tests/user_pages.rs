@@ -1,0 +1,139 @@
+//! The page check fails for a page without the footer and names the page.
+use std::fs;
+use std::process::Command;
+
+fn run_check(root: &std::path::Path) -> (bool, String) {
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/check_pages.py"))
+        .output()
+        .expect("python3 runs");
+    let text =
+        String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
+    (out.status.success(), text)
+}
+
+#[test]
+fn check_fails_for_page_without_footer() {
+    let root = std::env::temp_dir().join(format!("edl-pages-{}", std::process::id()));
+    fs::create_dir_all(root.join("tools")).unwrap();
+    fs::create_dir_all(root.join("docs/pages")).unwrap();
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/check_pages.py");
+    fs::copy(script, root.join("tools/check_pages.py")).unwrap();
+    fs::write(root.join("README.md"), "# x\n\n## Release notes\n").unwrap();
+    fs::write(root.join("docs/pages/functions.md"), "# f\n").unwrap();
+    fs::write(root.join("docs/pages/under-construction.md"), "# u\n").unwrap();
+    let (ok, text) = run_check(&root);
+    fs::remove_dir_all(&root).ok();
+    assert!(!ok, "check must fail");
+    assert!(
+        text.contains("README.md: missing: justanyone.com"),
+        "{text}"
+    );
+}
+
+#[test]
+fn check_passes_for_the_repository() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let (ok, text) = run_check(root);
+    assert!(ok, "{text}");
+    assert!(text.contains("user pages: ok"), "{text}");
+}
+
+#[test]
+fn readme_has_the_user_sections() {
+    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md")).unwrap();
+    assert!(text.starts_with("# ricemath-edl\n"));
+    for h in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Release notes",
+    ] {
+        assert!(text.contains(h), "{h}");
+    }
+}
+
+#[test]
+fn preparation_page_checks_have_a_self_test() {
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_pages.py", "--self-test"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("page checker self-test runs");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(String::from_utf8_lossy(&out.stdout).contains("user pages self-test: ok"));
+}
+
+#[test]
+fn preparation_pages_name_the_available_interface() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (folder, language, link) in [
+        ("kotlin", "Kotlin", "../java/README.md"),
+        ("php", "PHP", "../docs/c-api.md"),
+        ("swift", "Swift", "../docs/c-api.md"),
+        ("vb", "Visual Basic", "../csharp/README.md"),
+    ] {
+        let text = fs::read_to_string(root.join(folder).join("README.md"))
+            .expect("preparation page exists");
+        assert!(
+            text.contains("\n<!-- package: in preparation -->\n"),
+            "{folder}"
+        );
+        assert!(text.contains(&format!("The {language} package is in preparation.")));
+        assert!(text.contains(link), "{folder}");
+        assert!(text.contains("## Release notes\n\nNo release yet."));
+        assert!(text.trim_end().ends_with("<!-- user-page -->"));
+    }
+}
+
+#[test]
+fn preparation_gate_steps_continue_without_package_scripts() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("gate exists");
+    let (_, tail) = gate
+        .split_once("# Kotlin package tests")
+        .expect("preparation steps follow the page checks");
+    let out = Command::new("bash")
+        .args(["-eu", "-c", tail])
+        .current_dir(root.join("target"))
+        .output()
+        .expect("preparation gate steps run");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    for language in ["Kotlin", "PHP", "Swift", "Visual Basic"] {
+        assert!(text.contains(&format!("{language}: no ")), "{text}");
+    }
+    assert_eq!(text.lines().last(), Some("GATE GREEN"));
+}
+
+#[test]
+fn user_pages_have_no_stale_preparation_links() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let out = Command::new("git")
+        .args(["grep", "-l", "-F", "<!-- user-page -->", "--", "*.md"])
+        .current_dir(root)
+        .output()
+        .expect("tracked user pages can be listed");
+    assert!(out.status.success());
+    for page in String::from_utf8(out.stdout)
+        .expect("page paths are UTF-8")
+        .lines()
+    {
+        let text = fs::read_to_string(root.join(page)).expect("user page exists");
+        for language in ["Kotlin", "PHP", "Swift", "Visual Basic"] {
+            assert!(
+                !text.contains(&format!("{language} (under construction)")),
+                "{page}"
+            );
+        }
+    }
+}

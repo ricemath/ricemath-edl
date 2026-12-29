@@ -1,0 +1,13 @@
+with "aunit";
+with "../ricemath_edl.gpr";
+
+project Ricemath_Edl_Tests is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("test_main.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatw_A", "-gnatwe", "-gnatyM250", "-O1");
+   end Compiler;
+end Ricemath_Edl_Tests;

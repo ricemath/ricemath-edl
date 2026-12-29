@@ -1,0 +1,9 @@
+name: within_deployment_limits
+signature: pub fn within_deployment_limits(mach: f64, dynamic_pressure: f64, limits: &DeploymentLimits) -> Result<LimitCheck, Error>
+formula: "each of the four limits compared with >= or <=; the answer names each limit passed"
+units: "none, Pa"
+range: "values and limits at least 0; minimum not above maximum"
+errors: "OutOfRange"
+settings: "none (the limits are an argument of the caller)"
+derivatives: "none (flags)"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: glide_range
+signature: pub fn glide_range(radius: f64, gravity: f64, speed: f64, ld: f64) -> Result<f64, Error>
+formula: "L = (r/2) ld ln(1 / (1 - V^2/(g r)))"
+units: "m, m/s^2, m/s, 1; result m"
+range: "radius, gravity, speed above 0; ld 0 or more; V^2 below g r"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all four inputs"
+citation: "Chapman, approximate analytical method (docs/sources/ntrs-19930085059.pdf); read: none; locator: missing"

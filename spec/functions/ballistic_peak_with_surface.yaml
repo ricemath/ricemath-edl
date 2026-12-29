@@ -1,0 +1,9 @@
+name: ballistic_peak_with_surface
+signature: pub fn ballistic_peak_with_surface(entry_speed: f64, entry_angle: f64, surface_density: f64, scale_height: f64, ballistic_coefficient: f64) -> Result<BallisticPeak, Error>
+formula: "peak when -beta sin g_E / H <= rho_0, else rho_0 V^2/(2 beta) at the surface"
+units: "m/s, rad, kg/m^3, m, kg/m^2"
+range: "as ballistic_entry_speed; surface_density 0 or more"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "plain form only (a seam: the peak is not reached)"
+citation: "Allen and Eggers, NACA Report 1381 (docs/sources/ntrs-19930091020.pdf); read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: entry_corridor
+signature: pub fn entry_corridor(model: &EntryModel, search: &CorridorSearch) -> Result<Corridor, Error>
+formula: "bisection on integrate_entry: steepest angle with peak deceleration at most the limit, shallowest angle that does not leave the atmosphere"
+units: "rad"
+range: "brackets inside -pi/2..0 that bracket each limit; tolerance above 0"
+errors: "OutOfRange (steep_bracket, shallow_bracket, deceleration_limit)"
+settings: "none"
+derivatives: "plain form only; sample the inputs for an uncertainty"
+citation: "Chapman, corridor and guidance requirements for supercircular entry (docs/sources/ntrs-20040030504.pdf); read: none; locator: missing"

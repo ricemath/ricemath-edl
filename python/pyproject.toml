@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathedl"
+version = "0.1.0"
+description = "Python package of ricemath-edl: settings from ricemath.yml, .env and the environment, over the C library."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["pyrmathedl"]
+
+[tool.setuptools.package-data]
+pyrmathedl = ["py.typed", "_lib/*"]

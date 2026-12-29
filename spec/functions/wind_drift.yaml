@@ -1,0 +1,9 @@
+name: wind_drift
+signature: pub fn wind_drift(layer_heights: &[f64], descent_rates: &[f64], wind_east: &[f64], wind_north: &[f64]) -> Result<WindDrift, Error>
+formula: "sum of u_i dz_i / v_i to the east and to the north; time sum of dz_i / v_i"
+units: "m, m/s, m/s, m/s; result m, m, s"
+range: "four slices of the same length (at least 1); heights and rates above 0"
+errors: "OutOfRange; NotFinite; BadStdDev (wind_drift_u)"
+settings: "none"
+derivatives: "exact; the _u form gives the 2 by 2 covariance of independent layers"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

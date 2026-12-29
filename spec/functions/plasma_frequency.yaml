@@ -1,0 +1,9 @@
+name: plasma_frequency
+signature: "pub fn plasma_frequency(electron_density: f64) -> Result<f64, Error>"
+formula: "f_p = sqrt(n e^2 / (eps_0 m_e)) / (2 pi)"
+units: "1/m^3; result Hz"
+range: "electron_density at least 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "vacuum_permittivity (8.8541878188e-12 F/m, sd 0.0000000014e-12); constants.electron_mass, constants.elementary_charge, constants.boltzmann_constant, constants.planck_constant, constants.speed_of_light as used"
+derivatives: "exact; the standard deviation of each used setting adds (partial * sd)^2 to the variance"
+citation: "derived from the definition (equations in the doc of the function); read: none; locator: missing; CODATA 2022, arXiv:2409.03787, same document as spec/constants.tsv, for the constants and vacuum_permittivity; read: none; locator: missing"

@@ -1,0 +1,9 @@
+name: radiative_heat_flux_venus
+signature: pub fn radiative_heat_flux_venus(density: f64, speed: f64, nose_radius: f64) -> Result<f64, Error>
+formula: "q = a V^b rho^1.2 R_n^0.49; 10028 m/s to 12000 m/s: a = 8.497e-63, b = 18; below 10028 m/s: a = 2.195e-22, b = 7.9"
+units: "kg/m^3, m/s, m; result W/m^2"
+range: "density above 0; speed above 0 and at most 12000; nose radius 0.20 to 0.75 m; the fit holds for stagnation pressure 1 to 10 atm (not checked)"
+errors: "OutOfRange outside the limits; NotFinite"
+settings: "none; the calibration set venus_radiative is an argument of the _with, _u and _propagate forms"
+derivatives: "exact, all three inputs; the parts meet with a step of about 0.02 % at 10028 m/s; the _propagate form treats the seam as in spec/uncertainty.md section 3"
+citation: "NASA NTRS 20120001655 Eq. (2a) and (2b) (docs/sources/ntrs-20120001655.pdf); read: direct"

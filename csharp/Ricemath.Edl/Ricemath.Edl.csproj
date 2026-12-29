@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Ricemath.Edl</AssemblyName>
+    <RootNamespace>Ricemath.Edl</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Entry, descent and landing mathematics over the C library of ricemath-edl.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\generated\*.g.cs" />
+    <InternalsVisibleTo Include="Ricemath.Edl.Tests" />
+  </ItemGroup>
+</Project>

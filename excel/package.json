@@ -1,0 +1,15 @@
+{
+  "name": "@ricemath/edl-excel",
+  "version": "0.1.0",
+  "description": "Entry, heating, radio blackout and parachute formulas as Excel (Office.js) custom functions in the namespace RICEMATH.EDL.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "private": true,
+  "main": "src/index.ts",
+  "files": ["src", "generated", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "node tests/replay.test.ts ../target/wasm32-unknown-unknown/release/ricemath_edl_wasm.wasm"
+  }
+}

@@ -1,0 +1,9 @@
+name: electron_density
+signature: "pub fn electron_density(temperature: f64, pressure: f64, ionization_energy_ev: f64, partition_ratio: f64) -> Result<f64, Error>"
+formula: "n_e = x / (1 + x) p / (k T), x from ionization_fraction; an order of magnitude for air"
+units: "K, Pa, eV, no unit; result 1/m^3"
+range: "all inputs above 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "vacuum_permittivity (8.8541878188e-12 F/m, sd 0.0000000014e-12); constants.electron_mass, constants.elementary_charge, constants.boltzmann_constant, constants.planck_constant, constants.speed_of_light as used"
+derivatives: "exact; the standard deviation of each used setting adds (partial * sd)^2 to the variance"
+citation: "derived from the definition (equations in the doc of the function); read: none; locator: missing; CODATA 2022, arXiv:2409.03787, same document as spec/constants.tsv, for the constants and vacuum_permittivity; read: none; locator: missing"

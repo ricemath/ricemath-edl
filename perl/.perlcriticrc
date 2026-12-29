@@ -1,0 +1,12 @@
+severity = 4
+verbose = 8
+theme = core
+
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-Subroutines::RequireArgUnpacking]
+[-ErrorHandling::RequireCarping]
+[-InputOutput::RequireBriefOpen]
+[-ControlStructures::ProhibitPostfixControls]
+[-Modules::ProhibitMultiplePackages]
+[-Modules::RequireExplicitPackage]
+[-Modules::RequireEndWithOne]

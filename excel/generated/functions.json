@@ -1,0 +1,4801 @@
+{
+ "allowCustomDataForDataTypeAny": true,
+ "functions": [
+  {
+   "id": "ENTRY_BALLISTIC_COEFFICIENT",
+   "name": "ENTRY_BALLISTIC_COEFFICIENT",
+   "description": "`entry::ballistic_coefficient_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "dragCoefficient",
+     "description": "dragCoefficient (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "area",
+     "description": "area (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_COEFFICIENT_U",
+   "name": "ENTRY_BALLISTIC_COEFFICIENT_U",
+   "description": "`entry::ballistic_coefficient_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient",
+     "description": "dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "area",
+     "description": "area",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient_sd",
+     "description": "standard deviation of dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "area_sd",
+     "description": "standard deviation of area",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_COEFFICIENT_PROPAGATE",
+   "name": "ENTRY_BALLISTIC_COEFFICIENT_PROPAGATE",
+   "description": "`entry::ballistic_coefficient_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient",
+     "description": "dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "area",
+     "description": "area",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient_sd",
+     "description": "standard deviation of dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "area_sd",
+     "description": "standard deviation of area",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_ENTRY_SPEED",
+   "name": "ENTRY_BALLISTIC_ENTRY_SPEED",
+   "description": "`entry::ballistic_entry_speed_u`: `inputs` has 5 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_ENTRY_SPEED_U",
+   "name": "ENTRY_BALLISTIC_ENTRY_SPEED_U",
+   "description": "`entry::ballistic_entry_speed_u`: `inputs` has 5 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient_sd",
+     "description": "standard deviation of ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_ENTRY_SPEED_PROPAGATE",
+   "name": "ENTRY_BALLISTIC_ENTRY_SPEED_PROPAGATE",
+   "description": "`entry::ballistic_entry_speed_u`: `inputs` has 5 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient_sd",
+     "description": "standard deviation of ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DECELERATION",
+   "name": "ENTRY_BALLISTIC_PEAK_DECELERATION",
+   "description": "`entry::ballistic_peak_deceleration_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DECELERATION_U",
+   "name": "ENTRY_BALLISTIC_PEAK_DECELERATION_U",
+   "description": "`entry::ballistic_peak_deceleration_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DECELERATION_PROPAGATE",
+   "name": "ENTRY_BALLISTIC_PEAK_DECELERATION_PROPAGATE",
+   "description": "`entry::ballistic_peak_deceleration_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DECELERATION_G",
+   "name": "ENTRY_BALLISTIC_PEAK_DECELERATION_G",
+   "description": "`entry::ballistic_peak_deceleration_g_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DECELERATION_G_U",
+   "name": "ENTRY_BALLISTIC_PEAK_DECELERATION_G_U",
+   "description": "`entry::ballistic_peak_deceleration_g_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DECELERATION_G_PROPAGATE",
+   "name": "ENTRY_BALLISTIC_PEAK_DECELERATION_G_PROPAGATE",
+   "description": "`entry::ballistic_peak_deceleration_g_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DENSITY",
+   "name": "ENTRY_BALLISTIC_PEAK_DENSITY",
+   "description": "`entry::ballistic_peak_density_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DENSITY_U",
+   "name": "ENTRY_BALLISTIC_PEAK_DENSITY_U",
+   "description": "`entry::ballistic_peak_density_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient_sd",
+     "description": "standard deviation of ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_DENSITY_PROPAGATE",
+   "name": "ENTRY_BALLISTIC_PEAK_DENSITY_PROPAGATE",
+   "description": "`entry::ballistic_peak_density_u`: `inputs` has 3 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle",
+     "description": "entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight",
+     "description": "scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient_sd",
+     "description": "standard deviation of ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entryAngle_sd",
+     "description": "standard deviation of entryAngle",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "scaleHeight_sd",
+     "description": "standard deviation of scaleHeight",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_SPEED",
+   "name": "ENTRY_BALLISTIC_PEAK_SPEED",
+   "description": "`entry::ballistic_peak_speed_u`: `inputs` has 1 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_SPEED_U",
+   "name": "ENTRY_BALLISTIC_PEAK_SPEED_U",
+   "description": "`entry::ballistic_peak_speed_u`: `inputs` has 1 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_BALLISTIC_PEAK_SPEED_PROPAGATE",
+   "name": "ENTRY_BALLISTIC_PEAK_SPEED_PROPAGATE",
+   "description": "`entry::ballistic_peak_speed_u`: `inputs` has 1 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "entrySpeed",
+     "description": "entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "entrySpeed_sd",
+     "description": "standard deviation of entrySpeed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_GLIDE_RANGE",
+   "name": "ENTRY_GLIDE_RANGE",
+   "description": "`entry::glide_range_u`: `inputs` has 4 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "radius",
+     "description": "radius (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "speed",
+     "description": "speed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "ld",
+     "description": "ld (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_GLIDE_RANGE_U",
+   "name": "ENTRY_GLIDE_RANGE_U",
+   "description": "`entry::glide_range_u`: `inputs` has 4 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "radius",
+     "description": "radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld",
+     "description": "ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "radius_sd",
+     "description": "standard deviation of radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld_sd",
+     "description": "standard deviation of ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_GLIDE_RANGE_PROPAGATE",
+   "name": "ENTRY_GLIDE_RANGE_PROPAGATE",
+   "description": "`entry::glide_range_u`: `inputs` has 4 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "radius",
+     "description": "radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld",
+     "description": "ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "radius_sd",
+     "description": "standard deviation of radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld_sd",
+     "description": "standard deviation of ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_GLIDE_SPEED",
+   "name": "ENTRY_GLIDE_SPEED",
+   "description": "`entry::glide_speed_u`: `inputs` has 6 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result.",
+   "parameters": [
+    {
+     "name": "radius",
+     "description": "radius (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "ld",
+     "description": "ld (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "bank",
+     "description": "bank (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_GLIDE_SPEED_U",
+   "name": "ENTRY_GLIDE_SPEED_U",
+   "description": "`entry::glide_speed_u`: `inputs` has 6 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "radius",
+     "description": "radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld",
+     "description": "ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "bank",
+     "description": "bank",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "radius_sd",
+     "description": "standard deviation of radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient_sd",
+     "description": "standard deviation of ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld_sd",
+     "description": "standard deviation of ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "bank_sd",
+     "description": "standard deviation of bank",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "ENTRY_GLIDE_SPEED_PROPAGATE",
+   "name": "ENTRY_GLIDE_SPEED_PROPAGATE",
+   "description": "`entry::glide_speed_u`: `inputs` has 6 `RmEdlMeasured` (value and standard deviation), in the order of the plain call. Writes one result to `out`; a warning is a field of the result. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "radius",
+     "description": "radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient",
+     "description": "ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld",
+     "description": "ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "bank",
+     "description": "bank",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "radius_sd",
+     "description": "standard deviation of radius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ballisticCoefficient_sd",
+     "description": "standard deviation of ballisticCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ld_sd",
+     "description": "standard deviation of ld",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "bank_sd",
+     "description": "standard deviation of bank",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_ABLATED_MASS_PER_AREA",
+   "name": "HEATING_ABLATED_MASS_PER_AREA",
+   "description": "Ablated mass per area in kg/m^2, `Q/q*`.",
+   "parameters": [
+    {
+     "name": "heatLoad",
+     "description": "heatLoad (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "effectiveHeatOfAblation",
+     "description": "effectiveHeatOfAblation (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_ABLATED_MASS_PER_AREA_U",
+   "name": "HEATING_ABLATED_MASS_PER_AREA_U",
+   "description": "Ablated mass per area in kg/m^2, `Q/q*`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "heatLoad",
+     "description": "heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation",
+     "description": "effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "heatLoad_sd",
+     "description": "standard deviation of heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation_sd",
+     "description": "standard deviation of effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_ABLATED_MASS_PER_AREA_PROPAGATE",
+   "name": "HEATING_ABLATED_MASS_PER_AREA_PROPAGATE",
+   "description": "Ablated mass per area in kg/m^2, `Q/q*`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "heatLoad",
+     "description": "heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation",
+     "description": "effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "heatLoad_sd",
+     "description": "standard deviation of heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation_sd",
+     "description": "standard deviation of effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_CONVECTIVE_HEAT_FLUX",
+   "name": "HEATING_CONVECTIVE_HEAT_FLUX",
+   "description": "as `sutton_graves_mars` or `tr_r376_air`.",
+   "parameters": [
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "speed",
+     "description": "speed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_CONVECTIVE_HEAT_FLUX_U",
+   "name": "HEATING_CONVECTIVE_HEAT_FLUX_U",
+   "description": "as `sutton_graves_mars` or `tr_r376_air`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_CONVECTIVE_HEAT_FLUX_PROPAGATE",
+   "name": "HEATING_CONVECTIVE_HEAT_FLUX_PROPAGATE",
+   "description": "as `sutton_graves_mars` or `tr_r376_air`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_CONVECTIVE_HEAT_FLUX_ENTHALPY",
+   "name": "HEATING_CONVECTIVE_HEAT_FLUX_ENTHALPY",
+   "description": "Convective heat flux in W/m^2 of the form of NASA TR R-376, `K sqrt(p_s/R_n) (h_s - h_w)`.",
+   "parameters": [
+    {
+     "name": "stagnationPressure",
+     "description": "stagnationPressure (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "stagnationEnthalpy",
+     "description": "stagnationEnthalpy (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "wallEnthalpy",
+     "description": "wallEnthalpy (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_CONVECTIVE_HEAT_FLUX_ENTHALPY_U",
+   "name": "HEATING_CONVECTIVE_HEAT_FLUX_ENTHALPY_U",
+   "description": "Convective heat flux in W/m^2 of the form of NASA TR R-376, `K sqrt(p_s/R_n) (h_s - h_w)`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "stagnationPressure",
+     "description": "stagnationPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stagnationEnthalpy",
+     "description": "stagnationEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "wallEnthalpy",
+     "description": "wallEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stagnationPressure_sd",
+     "description": "standard deviation of stagnationPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stagnationEnthalpy_sd",
+     "description": "standard deviation of stagnationEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "wallEnthalpy_sd",
+     "description": "standard deviation of wallEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_CONVECTIVE_HEAT_FLUX_ENTHALPY_PROPAGATE",
+   "name": "HEATING_CONVECTIVE_HEAT_FLUX_ENTHALPY_PROPAGATE",
+   "description": "Convective heat flux in W/m^2 of the form of NASA TR R-376, `K sqrt(p_s/R_n) (h_s - h_w)`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "stagnationPressure",
+     "description": "stagnationPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stagnationEnthalpy",
+     "description": "stagnationEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "wallEnthalpy",
+     "description": "wallEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stagnationPressure_sd",
+     "description": "standard deviation of stagnationPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stagnationEnthalpy_sd",
+     "description": "standard deviation of stagnationEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "wallEnthalpy_sd",
+     "description": "standard deviation of wallEnthalpy",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_FAY_RIDDELL_HEAT_FLUX",
+   "name": "HEATING_FAY_RIDDELL_HEAT_FLUX",
+   "description": "Fay and Riddell heat flux in W/m^2 with the set `fay_riddell_1958`.",
+   "parameters": [
+    {
+     "name": "rhoE",
+     "description": "rhoE (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "muE",
+     "description": "muE (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "rhoW",
+     "description": "rhoW (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "muW",
+     "description": "muW (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "hE",
+     "description": "hE (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "hW",
+     "description": "hW (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "hDissociation",
+     "description": "hDissociation (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "prandtl",
+     "description": "prandtl (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "lewis",
+     "description": "lewis (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "velocityGradient",
+     "description": "velocityGradient (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_FAY_RIDDELL_HEAT_FLUX_U",
+   "name": "HEATING_FAY_RIDDELL_HEAT_FLUX_U",
+   "description": "Fay and Riddell heat flux in W/m^2 with the set `fay_riddell_1958`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "rhoE",
+     "description": "rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muE",
+     "description": "muE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoW",
+     "description": "rhoW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muW",
+     "description": "muW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hE",
+     "description": "hE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hW",
+     "description": "hW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hDissociation",
+     "description": "hDissociation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "prandtl",
+     "description": "prandtl",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "lewis",
+     "description": "lewis",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "velocityGradient",
+     "description": "velocityGradient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoE_sd",
+     "description": "standard deviation of rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muE_sd",
+     "description": "standard deviation of muE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoW_sd",
+     "description": "standard deviation of rhoW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muW_sd",
+     "description": "standard deviation of muW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hE_sd",
+     "description": "standard deviation of hE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hW_sd",
+     "description": "standard deviation of hW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hDissociation_sd",
+     "description": "standard deviation of hDissociation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "prandtl_sd",
+     "description": "standard deviation of prandtl",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "lewis_sd",
+     "description": "standard deviation of lewis",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "velocityGradient_sd",
+     "description": "standard deviation of velocityGradient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_FAY_RIDDELL_HEAT_FLUX_PROPAGATE",
+   "name": "HEATING_FAY_RIDDELL_HEAT_FLUX_PROPAGATE",
+   "description": "Fay and Riddell heat flux in W/m^2 with the set `fay_riddell_1958`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "rhoE",
+     "description": "rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muE",
+     "description": "muE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoW",
+     "description": "rhoW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muW",
+     "description": "muW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hE",
+     "description": "hE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hW",
+     "description": "hW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hDissociation",
+     "description": "hDissociation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "prandtl",
+     "description": "prandtl",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "lewis",
+     "description": "lewis",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "velocityGradient",
+     "description": "velocityGradient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoE_sd",
+     "description": "standard deviation of rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muE_sd",
+     "description": "standard deviation of muE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoW_sd",
+     "description": "standard deviation of rhoW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "muW_sd",
+     "description": "standard deviation of muW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hE_sd",
+     "description": "standard deviation of hE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hW_sd",
+     "description": "standard deviation of hW",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "hDissociation_sd",
+     "description": "standard deviation of hDissociation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "prandtl_sd",
+     "description": "standard deviation of prandtl",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "lewis_sd",
+     "description": "standard deviation of lewis",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "velocityGradient_sd",
+     "description": "standard deviation of velocityGradient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_NEWTONIAN_VELOCITY_GRADIENT",
+   "name": "HEATING_NEWTONIAN_VELOCITY_GRADIENT",
+   "description": "Newtonian velocity gradient at the stagnation point in 1/s.",
+   "parameters": [
+    {
+     "name": "noseRadius",
+     "description": "noseRadius (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "pE",
+     "description": "pE (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "pInf",
+     "description": "pInf (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "rhoE",
+     "description": "rhoE (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_NEWTONIAN_VELOCITY_GRADIENT_U",
+   "name": "HEATING_NEWTONIAN_VELOCITY_GRADIENT_U",
+   "description": "Newtonian velocity gradient at the stagnation point in 1/s. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pE",
+     "description": "pE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pInf",
+     "description": "pInf",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoE",
+     "description": "rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pE_sd",
+     "description": "standard deviation of pE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pInf_sd",
+     "description": "standard deviation of pInf",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoE_sd",
+     "description": "standard deviation of rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_NEWTONIAN_VELOCITY_GRADIENT_PROPAGATE",
+   "name": "HEATING_NEWTONIAN_VELOCITY_GRADIENT_PROPAGATE",
+   "description": "Newtonian velocity gradient at the stagnation point in 1/s. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pE",
+     "description": "pE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pInf",
+     "description": "pInf",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoE",
+     "description": "rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pE_sd",
+     "description": "standard deviation of pE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pInf_sd",
+     "description": "standard deviation of pInf",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rhoE_sd",
+     "description": "standard deviation of rhoE",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE",
+   "name": "HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE",
+   "description": "Radiative equilibrium wall temperature in K with the default settings.",
+   "parameters": [
+    {
+     "name": "heatFlux",
+     "description": "heatFlux (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "emissivity",
+     "description": "emissivity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE_U",
+   "name": "HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE_U",
+   "description": "Radiative equilibrium wall temperature in K with the default settings. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "heatFlux",
+     "description": "heatFlux",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "emissivity",
+     "description": "emissivity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "heatFlux_sd",
+     "description": "standard deviation of heatFlux",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "emissivity_sd",
+     "description": "standard deviation of emissivity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE_PROPAGATE",
+   "name": "HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE_PROPAGATE",
+   "description": "Radiative equilibrium wall temperature in K with the default settings. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "heatFlux",
+     "description": "heatFlux",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "emissivity",
+     "description": "emissivity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "heatFlux_sd",
+     "description": "standard deviation of heatFlux",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "emissivity_sd",
+     "description": "standard deviation of emissivity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RADIATIVE_HEAT_FLUX_VENUS",
+   "name": "HEATING_RADIATIVE_HEAT_FLUX_VENUS",
+   "description": "Radiative heat flux for Venus entry in W/m^2 (speed up to 12000 m/s, nose radius 0.20 to 0.75 m).",
+   "parameters": [
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "speed",
+     "description": "speed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RADIATIVE_HEAT_FLUX_VENUS_U",
+   "name": "HEATING_RADIATIVE_HEAT_FLUX_VENUS_U",
+   "description": "Radiative heat flux for Venus entry in W/m^2 (speed up to 12000 m/s, nose radius 0.20 to 0.75 m). With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RADIATIVE_HEAT_FLUX_VENUS_PROPAGATE",
+   "name": "HEATING_RADIATIVE_HEAT_FLUX_VENUS_PROPAGATE",
+   "description": "Radiative heat flux for Venus entry in W/m^2 (speed up to 12000 m/s, nose radius 0.20 to 0.75 m). With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius",
+     "description": "noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "noseRadius_sd",
+     "description": "standard deviation of noseRadius",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RECESSION_DEPTH",
+   "name": "HEATING_RECESSION_DEPTH",
+   "description": "Recession depth in m, `Q/(q* rho)`.",
+   "parameters": [
+    {
+     "name": "heatLoad",
+     "description": "heatLoad (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "effectiveHeatOfAblation",
+     "description": "effectiveHeatOfAblation (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RECESSION_DEPTH_U",
+   "name": "HEATING_RECESSION_DEPTH_U",
+   "description": "Recession depth in m, `Q/(q* rho)`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "heatLoad",
+     "description": "heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation",
+     "description": "effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "heatLoad_sd",
+     "description": "standard deviation of heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation_sd",
+     "description": "standard deviation of effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_RECESSION_DEPTH_PROPAGATE",
+   "name": "HEATING_RECESSION_DEPTH_PROPAGATE",
+   "description": "Recession depth in m, `Q/(q* rho)`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "heatLoad",
+     "description": "heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation",
+     "description": "effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "heatLoad_sd",
+     "description": "standard deviation of heatLoad",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "effectiveHeatOfAblation_sd",
+     "description": "standard deviation of effectiveHeatOfAblation",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_SHOCK_STANDOFF_RATIO",
+   "name": "HEATING_SHOCK_STANDOFF_RATIO",
+   "description": "Shock standoff ratio `a exp(b/M^2)` for a Mach number above 1; `a` and `b` have no default.",
+   "parameters": [
+    {
+     "name": "mach",
+     "description": "mach (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "a",
+     "description": "a (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "b",
+     "description": "b (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_SHOCK_STANDOFF_RATIO_U",
+   "name": "HEATING_SHOCK_STANDOFF_RATIO_U",
+   "description": "Shock standoff ratio `a exp(b/M^2)` for a Mach number above 1; `a` and `b` have no default. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "mach",
+     "description": "mach",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "a",
+     "description": "a",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "b",
+     "description": "b",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mach_sd",
+     "description": "standard deviation of mach",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "a_sd",
+     "description": "standard deviation of a",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "b_sd",
+     "description": "standard deviation of b",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "HEATING_SHOCK_STANDOFF_RATIO_PROPAGATE",
+   "name": "HEATING_SHOCK_STANDOFF_RATIO_PROPAGATE",
+   "description": "Shock standoff ratio `a exp(b/M^2)` for a Mach number above 1; `a` and `b` have no default. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "mach",
+     "description": "mach",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "a",
+     "description": "a",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "b",
+     "description": "b",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mach_sd",
+     "description": "standard deviation of mach",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "a_sd",
+     "description": "standard deviation of a",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "b_sd",
+     "description": "standard deviation of b",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_CANOPY_DIAMETER",
+   "name": "PARACHUTE_CANOPY_DIAMETER",
+   "description": "Nominal canopy diameter in m.",
+   "parameters": [
+    {
+     "name": "dragArea",
+     "description": "dragArea (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "dragCoefficient",
+     "description": "dragCoefficient (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_CANOPY_DIAMETER_U",
+   "name": "PARACHUTE_CANOPY_DIAMETER_U",
+   "description": "Nominal canopy diameter in m. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient",
+     "description": "dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient_sd",
+     "description": "standard deviation of dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_CANOPY_DIAMETER_PROPAGATE",
+   "name": "PARACHUTE_CANOPY_DIAMETER_PROPAGATE",
+   "description": "Nominal canopy diameter in m. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient",
+     "description": "dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragCoefficient_sd",
+     "description": "standard deviation of dragCoefficient",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_DESCENT_RATE",
+   "name": "PARACHUTE_DESCENT_RATE",
+   "description": "Steady descent rate in m/s.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_DESCENT_RATE_U",
+   "name": "PARACHUTE_DESCENT_RATE_U",
+   "description": "Steady descent rate in m/s. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_DESCENT_RATE_PROPAGATE",
+   "name": "PARACHUTE_DESCENT_RATE_PROPAGATE",
+   "description": "Steady descent rate in m/s. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_DRAG_AREA_FOR_RATE",
+   "name": "PARACHUTE_DRAG_AREA_FOR_RATE",
+   "description": "Drag area in m^2 for a steady descent rate.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "density",
+     "description": "density (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "rate",
+     "description": "rate (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_DRAG_AREA_FOR_RATE_U",
+   "name": "PARACHUTE_DRAG_AREA_FOR_RATE_U",
+   "description": "Drag area in m^2 for a steady descent rate. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rate",
+     "description": "rate",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rate_sd",
+     "description": "standard deviation of rate",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_DRAG_AREA_FOR_RATE_PROPAGATE",
+   "name": "PARACHUTE_DRAG_AREA_FOR_RATE_PROPAGATE",
+   "description": "Drag area in m^2 for a steady descent rate. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity",
+     "description": "gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density",
+     "description": "density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rate",
+     "description": "rate",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "gravity_sd",
+     "description": "standard deviation of gravity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "density_sd",
+     "description": "standard deviation of density",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "rate_sd",
+     "description": "standard deviation of rate",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_FILLING_TIME",
+   "name": "PARACHUTE_FILLING_TIME",
+   "description": "Filling time in s.",
+   "parameters": [
+    {
+     "name": "fillConstant",
+     "description": "fillConstant (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "nominalDiameter",
+     "description": "nominalDiameter (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "speed",
+     "description": "speed (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_FILLING_TIME_U",
+   "name": "PARACHUTE_FILLING_TIME_U",
+   "description": "Filling time in s. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "fillConstant",
+     "description": "fillConstant",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "nominalDiameter",
+     "description": "nominalDiameter",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "fillConstant_sd",
+     "description": "standard deviation of fillConstant",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "nominalDiameter_sd",
+     "description": "standard deviation of nominalDiameter",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_FILLING_TIME_PROPAGATE",
+   "name": "PARACHUTE_FILLING_TIME_PROPAGATE",
+   "description": "Filling time in s. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "fillConstant",
+     "description": "fillConstant",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "nominalDiameter",
+     "description": "nominalDiameter",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed",
+     "description": "speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "fillConstant_sd",
+     "description": "standard deviation of fillConstant",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "nominalDiameter_sd",
+     "description": "standard deviation of nominalDiameter",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "speed_sd",
+     "description": "standard deviation of speed",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_OPENING_LOAD",
+   "name": "PARACHUTE_OPENING_LOAD",
+   "description": "Opening load in N.",
+   "parameters": [
+    {
+     "name": "dynamicPressure",
+     "description": "dynamicPressure (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "openingLoadFactor",
+     "description": "openingLoadFactor (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "loadReductionFactor",
+     "description": "loadReductionFactor (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_OPENING_LOAD_U",
+   "name": "PARACHUTE_OPENING_LOAD_U",
+   "description": "Opening load in N. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "dynamicPressure",
+     "description": "dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor",
+     "description": "openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor",
+     "description": "loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dynamicPressure_sd",
+     "description": "standard deviation of dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor_sd",
+     "description": "standard deviation of openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor_sd",
+     "description": "standard deviation of loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_OPENING_LOAD_PROPAGATE",
+   "name": "PARACHUTE_OPENING_LOAD_PROPAGATE",
+   "description": "Opening load in N. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "dynamicPressure",
+     "description": "dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor",
+     "description": "openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor",
+     "description": "loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dynamicPressure_sd",
+     "description": "standard deviation of dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor_sd",
+     "description": "standard deviation of openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor_sd",
+     "description": "standard deviation of loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_OPENING_LOAD_G",
+   "name": "PARACHUTE_OPENING_LOAD_G",
+   "description": "Opening load as a multiple of standard gravity.",
+   "parameters": [
+    {
+     "name": "dynamicPressure",
+     "description": "dynamicPressure (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "openingLoadFactor",
+     "description": "openingLoadFactor (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "loadReductionFactor",
+     "description": "loadReductionFactor (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "mass",
+     "description": "mass (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_OPENING_LOAD_G_U",
+   "name": "PARACHUTE_OPENING_LOAD_G_U",
+   "description": "Opening load as a multiple of standard gravity. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "dynamicPressure",
+     "description": "dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor",
+     "description": "openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor",
+     "description": "loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dynamicPressure_sd",
+     "description": "standard deviation of dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor_sd",
+     "description": "standard deviation of openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor_sd",
+     "description": "standard deviation of loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PARACHUTE_OPENING_LOAD_G_PROPAGATE",
+   "name": "PARACHUTE_OPENING_LOAD_G_PROPAGATE",
+   "description": "Opening load as a multiple of standard gravity. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "dynamicPressure",
+     "description": "dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea",
+     "description": "dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor",
+     "description": "openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor",
+     "description": "loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass",
+     "description": "mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dynamicPressure_sd",
+     "description": "standard deviation of dynamicPressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "dragArea_sd",
+     "description": "standard deviation of dragArea",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "openingLoadFactor_sd",
+     "description": "standard deviation of openingLoadFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "loadReductionFactor_sd",
+     "description": "standard deviation of loadReductionFactor",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "mass_sd",
+     "description": "standard deviation of mass",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_CRITICAL_ELECTRON_DENSITY",
+   "name": "PLASMA_CRITICAL_ELECTRON_DENSITY",
+   "description": "Electron density in 1/m^3 at which the plasma frequency equals `frequency_hz`.",
+   "parameters": [
+    {
+     "name": "frequency",
+     "description": "frequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_CRITICAL_ELECTRON_DENSITY_U",
+   "name": "PLASMA_CRITICAL_ELECTRON_DENSITY_U",
+   "description": "Electron density in 1/m^3 at which the plasma frequency equals `frequency_hz`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_CRITICAL_ELECTRON_DENSITY_PROPAGATE",
+   "name": "PLASMA_CRITICAL_ELECTRON_DENSITY_PROPAGATE",
+   "description": "Electron density in 1/m^3 at which the plasma frequency equals `frequency_hz`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_DEBYE_LENGTH",
+   "name": "PLASMA_DEBYE_LENGTH",
+   "description": "Debye length in m.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "electronDensity",
+     "description": "electronDensity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_DEBYE_LENGTH_U",
+   "name": "PLASMA_DEBYE_LENGTH_U",
+   "description": "Debye length in m. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "temperature_sd",
+     "description": "standard deviation of temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_DEBYE_LENGTH_PROPAGATE",
+   "name": "PLASMA_DEBYE_LENGTH_PROPAGATE",
+   "description": "Debye length in m. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "temperature_sd",
+     "description": "standard deviation of temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_ELECTRON_DENSITY",
+   "name": "PLASMA_ELECTRON_DENSITY",
+   "description": "Electron density in 1/m^3 from the Saha equation.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "pressure",
+     "description": "pressure (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "ionizationEnergyEv",
+     "description": "ionizationEnergyEv (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "partitionRatio",
+     "description": "partitionRatio (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_ELECTRON_DENSITY_U",
+   "name": "PLASMA_ELECTRON_DENSITY_U",
+   "description": "Electron density in 1/m^3 from the Saha equation. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure",
+     "description": "pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv",
+     "description": "ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio",
+     "description": "partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "temperature_sd",
+     "description": "standard deviation of temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure_sd",
+     "description": "standard deviation of pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv_sd",
+     "description": "standard deviation of ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio_sd",
+     "description": "standard deviation of partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_ELECTRON_DENSITY_PROPAGATE",
+   "name": "PLASMA_ELECTRON_DENSITY_PROPAGATE",
+   "description": "Electron density in 1/m^3 from the Saha equation. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure",
+     "description": "pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv",
+     "description": "ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio",
+     "description": "partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "temperature_sd",
+     "description": "standard deviation of temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure_sd",
+     "description": "standard deviation of pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv_sd",
+     "description": "standard deviation of ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio_sd",
+     "description": "standard deviation of partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_IONIZATION_FRACTION",
+   "name": "PLASMA_IONIZATION_FRACTION",
+   "description": "Saha ionization fraction in (0, 1) of one kind of atom.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "pressure",
+     "description": "pressure (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "ionizationEnergyEv",
+     "description": "ionizationEnergyEv (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "partitionRatio",
+     "description": "partitionRatio (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_IONIZATION_FRACTION_U",
+   "name": "PLASMA_IONIZATION_FRACTION_U",
+   "description": "Saha ionization fraction in (0, 1) of one kind of atom. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure",
+     "description": "pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv",
+     "description": "ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio",
+     "description": "partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "temperature_sd",
+     "description": "standard deviation of temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure_sd",
+     "description": "standard deviation of pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv_sd",
+     "description": "standard deviation of ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio_sd",
+     "description": "standard deviation of partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_IONIZATION_FRACTION_PROPAGATE",
+   "name": "PLASMA_IONIZATION_FRACTION_PROPAGATE",
+   "description": "Saha ionization fraction in (0, 1) of one kind of atom. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "temperature",
+     "description": "temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure",
+     "description": "pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv",
+     "description": "ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio",
+     "description": "partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "temperature_sd",
+     "description": "standard deviation of temperature",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "pressure_sd",
+     "description": "standard deviation of pressure",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "ionizationEnergyEv_sd",
+     "description": "standard deviation of ionizationEnergyEv",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "partitionRatio_sd",
+     "description": "standard deviation of partitionRatio",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_IS_BLACKED_OUT",
+   "name": "PLASMA_IS_BLACKED_OUT",
+   "description": "Writes 1 to `out_flag` when the frequency is below the plasma frequency (blackout), else 0.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "boolean",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_LAYER_ATTENUATION_DB",
+   "name": "PLASMA_LAYER_ATTENUATION_DB",
+   "description": "Attenuation in dB of a layer of constant density.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "thickness",
+     "description": "thickness (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_LAYER_ATTENUATION_DB_U",
+   "name": "PLASMA_LAYER_ATTENUATION_DB_U",
+   "description": "Attenuation in dB of a layer of constant density. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "thickness",
+     "description": "thickness",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency_sd",
+     "description": "standard deviation of collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "thickness_sd",
+     "description": "standard deviation of thickness",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_LAYER_ATTENUATION_DB_PROPAGATE",
+   "name": "PLASMA_LAYER_ATTENUATION_DB_PROPAGATE",
+   "description": "Attenuation in dB of a layer of constant density. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "thickness",
+     "description": "thickness",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency_sd",
+     "description": "standard deviation of collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "thickness_sd",
+     "description": "standard deviation of thickness",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_ATTENUATION_DB_PER_M",
+   "name": "PLASMA_PLASMA_ATTENUATION_DB_PER_M",
+   "description": "Attenuation of a wave in a plasma in dB/m.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_ATTENUATION_DB_PER_M_U",
+   "name": "PLASMA_PLASMA_ATTENUATION_DB_PER_M_U",
+   "description": "Attenuation of a wave in a plasma in dB/m. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency_sd",
+     "description": "standard deviation of collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_ATTENUATION_DB_PER_M_PROPAGATE",
+   "name": "PLASMA_PLASMA_ATTENUATION_DB_PER_M_PROPAGATE",
+   "description": "Attenuation of a wave in a plasma in dB/m. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency_sd",
+     "description": "standard deviation of collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_FREQUENCY",
+   "name": "PLASMA_PLASMA_FREQUENCY",
+   "description": "Plasma frequency in Hz.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_FREQUENCY_U",
+   "name": "PLASMA_PLASMA_FREQUENCY_U",
+   "description": "Plasma frequency in Hz. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_FREQUENCY_PROPAGATE",
+   "name": "PLASMA_PLASMA_FREQUENCY_PROPAGATE",
+   "description": "Plasma frequency in Hz. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_REFRACTIVE_INDEX",
+   "name": "PLASMA_PLASMA_REFRACTIVE_INDEX",
+   "description": "Refractive index of a cold plasma: real part to `out_re`, imaginary part (at most 0) to `out_im`.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency (a number or a range)",
+     "type": "number",
+     "dimensionality": "matrix"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_REFRACTIVE_INDEX_U",
+   "name": "PLASMA_PLASMA_REFRACTIVE_INDEX_U",
+   "description": "Refractive index of a cold plasma: real part to `out_re`, imaginary part (at most 0) to `out_im`. With a standard deviation for each input; gives value, std_dev and note in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency_sd",
+     "description": "standard deviation of collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "PLASMA_PLASMA_REFRACTIVE_INDEX_PROPAGATE",
+   "name": "PLASMA_PLASMA_REFRACTIVE_INDEX_PROPAGATE",
+   "description": "Refractive index of a cold plasma: real part to `out_re`, imaginary part (at most 0) to `out_im`. With correlation; gives value, std_dev, note and the gradient in one row.",
+   "parameters": [
+    {
+     "name": "electronDensity",
+     "description": "electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency",
+     "description": "frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency",
+     "description": "collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "electronDensity_sd",
+     "description": "standard deviation of electronDensity",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "frequency_sd",
+     "description": "standard deviation of frequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "collisionFrequency_sd",
+     "description": "standard deviation of collisionFrequency",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "correlation",
+     "description": "square range of correlations, or none",
+     "type": "any",
+     "dimensionality": "matrix",
+     "optional": true
+    },
+    {
+     "name": "settings",
+     "description": "a set key, or the text of .yml settings",
+     "type": "any",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "id": "SETTINGS_DEFAULTS",
+   "name": "SETTINGS_DEFAULTS",
+   "description": "Go back to the built-in default settings.",
+   "parameters": [],
+   "result": {
+    "type": "string",
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "id": "SETTINGS_FROM_YAML",
+   "name": "SETTINGS_FROM_YAML",
+   "description": "Apply the text of a .yml settings file to the default settings. Gives the number of lines applied.",
+   "parameters": [
+    {
+     "name": "text",
+     "description": "text",
+     "type": "string",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "id": "SETTINGS_FROM_ENV",
+   "name": "SETTINGS_FROM_ENV",
+   "description": "Apply the text of lines NAME=value with the names RICEMATH_EDL_* to the default settings. Gives the number of lines applied.",
+   "parameters": [
+    {
+     "name": "text",
+     "description": "text",
+     "type": "string",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "type": "number",
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "id": "SETTINGS_SET",
+   "name": "SETTINGS_SET",
+   "description": "Set one number of the default settings, with an optional standard deviation.",
+   "parameters": [
+    {
+     "name": "key",
+     "description": "key",
+     "type": "string",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "value",
+     "description": "value",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "stdDev",
+     "description": "stdDev",
+     "type": "number",
+     "dimensionality": "scalar",
+     "optional": true
+    }
+   ],
+   "result": {
+    "type": "string",
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "id": "SETTINGS_YAML",
+   "name": "SETTINGS_YAML",
+   "description": "Write the default settings as .yml text.",
+   "parameters": [],
+   "result": {
+    "type": "string",
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "id": "SETTINGS_DESCRIBE",
+   "name": "SETTINGS_DESCRIBE",
+   "description": "A table of each setting: key, value, standard deviation and origin.",
+   "parameters": [],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  }
+ ]
+}

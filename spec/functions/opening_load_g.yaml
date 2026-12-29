@@ -1,0 +1,9 @@
+name: opening_load_g
+signature: pub fn opening_load_g(dynamic_pressure: f64, drag_area: f64, opening_load_factor: f64, load_reduction_factor: f64, mass: f64) -> Result<f64, Error>
+formula: "q CdS C_x X_1 / (m g_0)"
+units: "Pa, m^2, none, none, kg; result g"
+range: "as opening_load; mass above 0"
+errors: "OutOfRange; NotFinite; BadSetting"
+settings: "standard_gravity (exact, 9.80665 m/s^2)"
+derivatives: "exact; the setting adds (value/g_0 * sd(g_0))^2 to the variance"
+citation: "derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing"

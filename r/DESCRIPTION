@@ -1,0 +1,16 @@
+Package: ricemathedl
+Type: Package
+Title: Entry, Descent, Heating and Radio Blackout Formulas with Settable Constants
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@example.invalid")
+Description: Short formulas for atmospheric entry, stagnation-point heating, plasma
+    and radio blackout, and parachute descent. Each constant and each fitted
+    coefficient is a setting with a citation; the settings come from a file, from
+    environment variables or from the program. The mathematics is in the C library
+    of ricemath-edl; this package calls it.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes

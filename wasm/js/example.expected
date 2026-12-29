@@ -1,0 +1,4 @@
+descent rate 6.3267 m/s
+with uncertainty 6.3267 +- 0.0316 m/s
+standard_gravity {"value":9.81,"stdDev":0.01}
+error outOfRange: mass

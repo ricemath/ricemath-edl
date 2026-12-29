@@ -1,0 +1,9 @@
+name: recession_depth
+signature: pub fn recession_depth(heat_load: f64, effective_heat_of_ablation: f64, density: f64) -> Result<f64, Error>
+formula: "s = Q / (q* rho)"
+units: "J/m^2, J/kg, kg/m^3; result m"
+range: "all inputs above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all three inputs"
+citation: "derived from the energy balance; read: none; locator: missing"

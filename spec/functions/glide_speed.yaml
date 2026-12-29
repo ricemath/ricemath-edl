@@ -1,0 +1,9 @@
+name: glide_speed
+signature: pub fn glide_speed(radius: f64, gravity: f64, density: f64, ballistic_coefficient: f64, ld: f64, bank: f64) -> Result<f64, Error>
+formula: "V = sqrt(g r / (1 + rho r ld cos(sigma) / (2 beta)))"
+units: "m, m/s^2, kg/m^3, kg/m^2, 1, rad; result m/s"
+range: "radius, gravity, beta above 0; density and ld 0 or more; bank from -pi to pi; divisor above 0"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "exact, all six inputs"
+citation: "Chapman, approximate analytical method (docs/sources/ntrs-19930085059.pdf); read: none; locator: missing"

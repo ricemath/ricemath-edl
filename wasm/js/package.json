@@ -1,0 +1,33 @@
+{
+  "name": "@ricemath/edl",
+  "version": "0.1.0",
+  "description": "Atmospheric entry, heating, radio blackout and parachute formulas with settings and uncertain numbers (WebAssembly).",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./edl.wasm": "./edl.wasm",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "functions.js",
+    "functions.d.ts",
+    "edl.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs ../../target/wasm32-unknown-unknown/release/ricemath_edl_wasm.wasm"
+  }
+}

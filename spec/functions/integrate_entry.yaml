@@ -1,0 +1,9 @@
+name: integrate_entry
+signature: pub fn integrate_entry(model: &EntryModel, start: &[f64; 4], step: f64, max_steps: u32, top_height: f64, store_every: u32, path: &mut [[f64; 5]]) -> Result<EntryOutcome, Error>
+formula: "fixed-step Runge-Kutta of order 4 on entry_rates with rho = rho_0 exp(-h/H)"
+units: "SI"
+range: "model fields in range; step and top_height above 0; max_steps and store_every at least 1"
+errors: "OutOfRange; NotFinite"
+settings: "none"
+derivatives: "plain form only; sample the inputs for an uncertainty"
+citation: "Chapman, approximate analytical method (docs/sources/ntrs-19930085059.pdf); read: none; locator: missing"
