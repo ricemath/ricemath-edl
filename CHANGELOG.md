@@ -3,6 +3,7 @@
 ## Unreleased
 
 - PHP package over the C library: generated FFI calls, readonly results, errors, settings, array calls, replay tests and a user page.
+- Swift 6 package for Linux over the C library: generated calls, Float overloads, uncertainty, batch calls, XCTest replay and a user page.
 
 - Kotlin package over Java: named and default arguments, named results, uncertain calls, replay tests and a user page.
 

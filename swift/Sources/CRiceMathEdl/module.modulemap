@@ -1,0 +1,5 @@
+module CRiceMathEdl [system] {
+    header "../../../capi/include/ricemath_edl.h"
+    link "ricemath_edl_capi"
+    export *
+}
