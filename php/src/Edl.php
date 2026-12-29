@@ -636,4 +636,44 @@ final class Edl
         return Native::call('rm_edl_parachute_filling_time_batch', '{"ret":"int32_t","params":[["const double *","fill_constant"],["const double *","nominal_diameter_m"],["const double *","speed_m_per_s"],["size_t","len"],["double *","out"],["size_t","out_len"],["size_t *","bad_index"],["rm_edl_detail_t *","detail"]],"nin":0}', ['fill_constant' => $fill_constant, 'nominal_diameter_m' => $nominal_diameter_m, 'speed_m_per_s' => $speed_m_per_s]);
     }
 
+    public static function entry_ballistic_coefficient(float $mass, float $drag_coefficient, float $area): float
+    {
+        return self::entry_ballistic_coefficient_u([new Measured($mass, 0.0), new Measured($drag_coefficient, 0.0), new Measured($area, 0.0)])->value;
+    }
+
+    public static function entry_ballistic_entry_speed(float $entry_speed, float $entry_angle, float $density, float $scale_height, float $ballistic_coefficient): float
+    {
+        return self::entry_ballistic_entry_speed_u([new Measured($entry_speed, 0.0), new Measured($entry_angle, 0.0), new Measured($density, 0.0), new Measured($scale_height, 0.0), new Measured($ballistic_coefficient, 0.0)])->value;
+    }
+
+    public static function entry_ballistic_peak_deceleration(float $entry_speed, float $entry_angle, float $scale_height): float
+    {
+        return self::entry_ballistic_peak_deceleration_u([new Measured($entry_speed, 0.0), new Measured($entry_angle, 0.0), new Measured($scale_height, 0.0)])->value;
+    }
+
+    public static function entry_ballistic_peak_deceleration_g(float $entry_speed, float $entry_angle, float $scale_height): float
+    {
+        return self::entry_ballistic_peak_deceleration_g_u(self::settings_default(), [new Measured($entry_speed, 0.0), new Measured($entry_angle, 0.0), new Measured($scale_height, 0.0)])->value;
+    }
+
+    public static function entry_ballistic_peak_density(float $ballistic_coefficient, float $entry_angle, float $scale_height): float
+    {
+        return self::entry_ballistic_peak_density_u([new Measured($ballistic_coefficient, 0.0), new Measured($entry_angle, 0.0), new Measured($scale_height, 0.0)])->value;
+    }
+
+    public static function entry_ballistic_peak_speed(float $entry_speed): float
+    {
+        return self::entry_ballistic_peak_speed_u([new Measured($entry_speed, 0.0)])->value;
+    }
+
+    public static function entry_glide_speed(float $radius, float $gravity, float $density, float $ballistic_coefficient, float $ld, float $bank): float
+    {
+        return self::entry_glide_speed_u([new Measured($radius, 0.0), new Measured($gravity, 0.0), new Measured($density, 0.0), new Measured($ballistic_coefficient, 0.0), new Measured($ld, 0.0), new Measured($bank, 0.0)])->value;
+    }
+
+    public static function entry_glide_range(float $radius, float $gravity, float $speed, float $ld): float
+    {
+        return self::entry_glide_range_u([new Measured($radius, 0.0), new Measured($gravity, 0.0), new Measured($speed, 0.0), new Measured($ld, 0.0)])->value;
+    }
+
 }

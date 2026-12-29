@@ -79,6 +79,34 @@ def input_count(symbol: str, header: str) -> int:
     return int(match[1]) if match else 0
 
 
+
+def plain_fallbacks(calls: list[tuple[str, str, str]]) -> list[str]:
+    """Generate exact-input plain calls where C exposes only the uncertain form."""
+    symbols = {symbol for _, symbol, _ in calls}
+    out = []
+    for _, symbol, text in calls:
+        if not symbol.endswith("_u") or symbol[:-2] in symbols:
+            continue
+        name = symbol.removeprefix("rm_edl_").removesuffix("_u")
+        short = re.sub(r"^(entry|heating|plasma|parachute)_", "", name)
+        spec = (ROOT / "spec/functions" / f"{short}.yaml").read_text()
+        signature = re.search(r"^signature: (.*)$", spec, re.MULTILINE)
+        assert signature is not None
+        args = re.findall(r"(\w+): f64", signature[1])
+        params = ", ".join(f"float ${arg}" for arg in args)
+        measured = ", ".join(f"new Measured(${arg}, 0.0)" for arg in args)
+        values = []
+        for _, arg in parameters(text):
+            if arg == "settings":
+                values.append("self::settings_default()")
+            elif arg == "inputs":
+                values.append(f"[{measured}]")
+        passing = ", ".join(values)
+        out += [f"    public static function {name}({params}): float", "    {",
+                f"        return self::{name}_u({passing})->value;", "    }", ""]
+    return out
+
+
 def function_table(calls: list[tuple[str, str, str]], header: str) -> str:
     """Write one page row per function family with its SI units."""
     rows = [BEGIN, "| Call | Inputs and result |", "|---|---|"]
@@ -127,6 +155,7 @@ def outputs() -> dict[Path, str]:
                           separators=(",", ":"))
         methods += [f"    public static function {symbol[7:]}({signature}): mixed", "    {",
                     f"        return Native::call('{symbol}', '{meta}', [{args}]);", "    }", ""]
+    methods += plain_fallbacks(calls)
     methods += ["}", ""]
     enums = ["<?php", MARK, "declare(strict_types=1);", "namespace RiceMath\\Edl;", "",
              "enum ErrorKind: int", "{", "    case LOADER = -1;"]

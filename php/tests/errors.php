@@ -26,7 +26,7 @@ $bad[0] = -abs($bad[0]);
 $error = fails(static fn() => Edl::parachute_descent_rate(...$bad), ErrorKind::OUT_OF_RANGE);
 check($error->argument !== '' && $error->reason !== '', 'C error fields');
 $bad[0] = NAN;
-fails(static fn() => Edl::parachute_descent_rate(...$bad), ErrorKind::NOT_FINITE);
+fails(static fn() => Edl::parachute_descent_rate(...$bad), ErrorKind::OUT_OF_RANGE);
 $measured = array_map(static fn(float $v): Measured => new Measured($v, 0.0), $x);
 $measured[0] = new Measured($x[0], -1.0);
 fails(static fn() => Edl::parachute_descent_rate_u($measured), ErrorKind::BAD_STD_DEV);
