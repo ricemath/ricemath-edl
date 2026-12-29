@@ -126,7 +126,7 @@ See [the function page](../docs/pages/functions.md) for ranges and formulas.
 | `plasmaAttenuationDbPerM(electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result dB/m |
 | `plasmaFrequency(electronDensity)` | 1/m^3; result Hz |
 | `plasmaRefractiveIndex(electronDensity, frequency, collisionFrequency)` | 1/m^3, Hz, 1/s; result no unit |
-| `mixtureCoefficient(keys, massFractions)` | gas keys, mass fractions 1; result coefficient and standard deviation (SI) |
+| `mixtureCoefficient(keys, massFractions)` | gas keys, mass fractions 1; result K and standard deviation in kg s^-1 m^-3/2 atm^-1/2 |
 | `isBlackedOut(electronDensityPerM3, frequencyHz)` | electron density 1/m^3, frequency Hz; result Boolean |
 | `withinDeploymentLimits(mach, dynamicPressurePa, limits)` | Mach 1, dynamic pressure Pa, limits 1 and Pa; result limit flags |
 | `windDrift(layerHeightsM, descentRatesMPerS, windEastMPerS, windNorthMPerS)` | layer heights m, descent rates m/s, winds m/s; result east m, north m, time s |

@@ -107,7 +107,7 @@ def units(method: Method) -> str:
         return text
     return {
         "mixtureCoefficient": ("gas keys, mass fractions 1; "
-                               "result coefficient and standard deviation (SI)"),
+                               "result K and standard deviation in kg s^-1 m^-3/2 atm^-1/2"),
         "isBlackedOut": "electron density 1/m^3, frequency Hz; result Boolean",
         "withinDeploymentLimits": ("Mach 1, dynamic pressure Pa, limits 1 and Pa; "
                                    "result limit flags"),
@@ -177,8 +177,8 @@ def outputs() -> dict[Path, str]:
         message = "gen_kotlin: missing page table markers"
         raise ValueError(message)
     page = page.split(BEGIN)[0] + table + page.split(END)[1]
-    return {PACKAGE / "Values.kt": preamble + aliases + values,
-            PACKAGE / "Functions.kt": preamble + functions, PAGE: page}
+    return {PACKAGE / "Values.kt": (preamble + aliases + values).rstrip() + "\n",
+            PACKAGE / "Functions.kt": (preamble + functions).rstrip() + "\n", PAGE: page}
 
 
 def main() -> int:

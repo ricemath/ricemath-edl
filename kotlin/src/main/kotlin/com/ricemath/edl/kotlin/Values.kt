@@ -176,4 +176,3 @@ internal fun Warning.toJava(): com.ricemath.edl.Warning =
 
 internal fun com.ricemath.edl.Warning.toKotlin(): Warning =
     Warning(kind(), input())
-

@@ -1045,4 +1045,3 @@ public fun landingEllipse(
     k: Double,
 ): LandingEllipse =
     com.ricemath.edl.Edl.landingEllipse(covarianceM2, k).toKotlin()
-
