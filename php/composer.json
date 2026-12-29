@@ -1,0 +1,8 @@
+{
+    "name": "ricemath/edl",
+    "description": "Atmospheric entry and descent formulas over the RiceMath C library",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {"php": ">=8.2", "ext-ffi": "*"},
+    "autoload": {"files": ["src/autoload.php"]}
+}
