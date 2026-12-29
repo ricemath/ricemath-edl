@@ -86,7 +86,7 @@ Module Program
             callFunction()
         Catch ex As EdlException
             Check(ex.Kind = kind AndAlso ex.Argument = field AndAlso ex.Reason.Length > 0,
-                  $"error detail: {ex.Kind}, {ex.Argument}, {ex.Reason}")
+                  $"expected error {kind}, {field}, with a reason; got {ex.Kind}, {ex.Argument}, {ex.Reason}")
             Return
         End Try
         Throw New InvalidOperationException("expected EdlException")
@@ -95,7 +95,8 @@ Module Program
     Private Sub RejectedInput(root As String)
         Dim x = Numbers(Rows(root, "parachute", "descent_rate")(0)(1))
         ExpectError(Sub() Edl.DescentRate(-x(0), x(1), x(2), x(3)), "OutOfRange", "mass")
-        ExpectError(Sub() Edl.DescentRate(Double.NaN, x(1), x(2), x(3)), "NotFinite", "mass")
+        ' Nonfinite inputs are OutOfRange; NotFinite is for calculation overflow.
+        ExpectError(Sub() Edl.DescentRate(Double.NaN, x(1), x(2), x(3)), "OutOfRange", "mass")
         Console.WriteLine("PASS RejectedInput: exception kind, field and reason")
     End Sub
 
