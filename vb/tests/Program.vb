@@ -106,8 +106,11 @@ Module Program
         Dim pages As New List(Of String) From {page}
         If page.Contains("../csharp/README.md#functions") Then
             Dim csharp = File.ReadAllText(Path.Combine(root, "csharp", "README.md"))
-            pages.Add(csharp.Split("## Functions", StringSplitOptions.None)(1).
-                      Split("## Release notes", StringSplitOptions.None)(0))
+            Dim functions = csharp.Split("## Functions", StringSplitOptions.None)(1).
+                Split("## Release notes", StringSplitOptions.None)(0)
+            ' The table names functions; prose also shows generic Edl.Name(...) notation.
+            pages.Add(String.Join(ControlChars.Lf, functions.Split(ControlChars.Lf).
+                                 Where(Function(line) line.StartsWith("|", StringComparison.Ordinal))))
         End If
         Dim count = 0
         For Each pageText As String In pages
