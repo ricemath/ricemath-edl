@@ -151,8 +151,12 @@ final class PackageTests: XCTestCase {
 
     func testFourThreads() throws {
         // Each worker owns its settings; no mutable object is shared between threads.
-        DispatchQueue.concurrentPerform(iterations: 4) { _ in
-            do {
+        let group = DispatchGroup()
+        let workers = (0..<4).map { _ in
+            group.enter()
+            return Thread {
+                defer { group.leave() }
+                do {
                 let settings = try Settings()
                 let expected = try Edl.debyeLengthWith(settings, 6000, 1e18)
                 for _ in 0..<100 {
@@ -160,8 +164,11 @@ final class PackageTests: XCTestCase {
                     XCTAssertEqual(value.bitPattern, expected.bitPattern)
                     XCTAssertGreaterThan(try Edl.canopyDiameterU([Measured(40, 1), Measured(0.8)]).value, 0)
                 }
-            } catch { XCTFail("thread call failed: \(error)") }
+                } catch { XCTFail("thread call failed: \(error)") }
+            }
         }
+        for worker in workers { worker.start() }
+        XCTAssertEqual(group.wait(timeout: .now() + 5), .success)
     }
 
     func testStructuredCalls() throws {
