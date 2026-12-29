@@ -24,6 +24,14 @@ private fun coverage(header: String, excluded: Map<String, String>) {
             check(excluded.getValue(symbol).isNotBlank()) { "No reason for $symbol" }
             continue
         }
+        if (symbol.startsWith("rm_edl_settings_")) {
+            val suffix = symbol.removePrefix("rm_edl_settings_")
+            val name = if (suffix == "default") "defaults" else camel(suffix)
+            check(Settings::class.java.methods.any { it.name == name }) {
+                "No Java Settings alias call for $symbol"
+            }
+            continue
+        }
         val base = symbol.removePrefix("rm_edl_").substringAfter('_')
         val name = when {
             base.endsWith("_propagate") -> camel(base.removeSuffix("_propagate")) + "U"

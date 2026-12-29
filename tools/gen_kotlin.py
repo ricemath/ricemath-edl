@@ -54,7 +54,8 @@ def records() -> dict[str, list[tuple[str, str]]]:
     files += list(JAVA.parent.glob("*.java"))
     found = {}
     for path in sorted(files):
-        for name, args in re.findall(r"public record (\w+)\((.*?)\)\s*\{", path.read_text(), re.DOTALL):
+        pattern = r"public record (\w+)\((.*?)\)\s*\{"
+        for name, args in re.findall(pattern, path.read_text(), re.DOTALL):
             if name not in {"Spec", "Row"}:
                 found[name] = [tuple(p.strip().split()) for p in args.split(",")]
     return found
