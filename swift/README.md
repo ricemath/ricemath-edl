@@ -52,7 +52,9 @@ do {
 The output is:
 
 ```text
-OUTPUT_PENDING
+plasma frequency: 8.9787e+09 Hz
+canopy diameter: 7.9788 m, std dev 0.1410 m
+error kind: outOfRange, argument: electron_density
 ```
 
 ## Calls and results
