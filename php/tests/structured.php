@@ -41,7 +41,8 @@ $s = Edl::settings_default();
 check(Edl::settings_apply_env_var($s, 'UNRELATED', '1') === 0, 'unrelated environment name');
 check(Edl::settings_apply_env_text($s, 'RICEMATH_EDL_STANDARD_GRAVITY=1') === 1,
     'environment text application');
-Edl::settings_set_named($s, 'constants', 'codata2022');
+check(Edl::settings_get(new RiceMath\Edl\Settings(), 'standard_gravity')->value > 0.0,
+    'direct Settings construction initializes its storage');
 // Verify all array calls against their scalar kernels with oracle inputs.
 foreach (get_class_methods(Edl::class) as $batch) {
     if (!str_ends_with($batch, '_batch')) { continue; }
