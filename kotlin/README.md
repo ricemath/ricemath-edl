@@ -135,14 +135,14 @@ See [the function page](../docs/pages/functions.md) for ranges and formulas.
 | `rm_edl_settings_align` | The Java Settings class hides this C layout or metadata call; use describeRows(). |
 | `rm_edl_settings_info_count` | The Java Settings class hides this C layout or metadata call; use describeRows(). |
 | `rm_edl_settings_info` | The Java Settings class hides this C layout or metadata call; use describeRows(). |
-| `rm_edl_entry_ballistic_entry_speed_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_heating_convective_heat_flux_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_plasma_plasma_attenuation_db_per_m_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_plasma_plasma_frequency_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_parachute_descent_rate_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_parachute_drag_area_for_rate_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_parachute_canopy_diameter_batch` | The Java package does not expose this C batch call; use scalar calls. |
-| `rm_edl_parachute_filling_time_batch` | The Java package does not expose this C batch call; use scalar calls. |
+| `rm_edl_entry_ballistic_entry_speed_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: m/s, rad, kg/m^3, m, kg/m^2; result m/s |
+| `rm_edl_heating_convective_heat_flux_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: kg/m^3, m/s, m; result W/m^2 |
+| `rm_edl_plasma_plasma_attenuation_db_per_m_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: 1/m^3, Hz, 1/s; result dB/m |
+| `rm_edl_plasma_plasma_frequency_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: 1/m^3; result Hz |
+| `rm_edl_parachute_descent_rate_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: kg, m/s^2, kg/m^3, m^2; result m/s |
+| `rm_edl_parachute_drag_area_for_rate_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: kg, m/s^2, kg/m^3, m/s; result m^2 |
+| `rm_edl_parachute_canopy_diameter_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: m^2, none; result m |
+| `rm_edl_parachute_filling_time_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: none, m, m/s; result s |
 <!-- END GENERATED FUNCTIONS -->
 
 ## Release notes

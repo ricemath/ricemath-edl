@@ -2,6 +2,7 @@
 set -euo pipefail
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 cd "$(dirname "$0")/.."
+trap 'exit 1' ERR
 for tool in javac java python3 readlink; do
     command -v "$tool" >/dev/null 2>&1 || { echo "Kotlin: $tool is missing" >&2; exit 1; }
 done

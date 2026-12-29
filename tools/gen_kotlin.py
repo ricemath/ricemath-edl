@@ -150,6 +150,11 @@ def page_table(items: list[Method]) -> str:
     for line in excluded.read_text().splitlines():
         if line and not line.startswith("#"):
             name, reason = line.split("\t")
+            if name.endswith("_batch"):
+                base = name.removeprefix("rm_edl_").split("_", 1)[1].removesuffix("_batch")
+                java_name = re.sub(r"_([a-z])", lambda match: match[1].upper(), base)
+                scalar = next(method for method in items if method.name == java_name)
+                reason += " Inputs are arrays: " + units(scalar)
             rows.append(f"| `{name}` | {reason} |")
     rows.append(END)
     return "\n".join(rows)
