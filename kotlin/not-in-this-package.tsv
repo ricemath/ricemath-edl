@@ -11,3 +11,4 @@ rm_edl_parachute_descent_rate_batch	The Java package does not expose this C batc
 rm_edl_parachute_drag_area_for_rate_batch	The Java package does not expose this C batch call; use scalar calls.
 rm_edl_parachute_canopy_diameter_batch	The Java package does not expose this C batch call; use scalar calls.
 rm_edl_parachute_filling_time_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_settings_apply_env_var	The Java Settings class does not expose the single-variable C call; use applyEnv(Map).

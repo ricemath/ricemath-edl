@@ -143,6 +143,7 @@ See [the function page](../docs/pages/functions.md) for ranges and formulas.
 | `rm_edl_parachute_drag_area_for_rate_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: kg, m/s^2, kg/m^3, m/s; result m^2 |
 | `rm_edl_parachute_canopy_diameter_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: m^2, none; result m |
 | `rm_edl_parachute_filling_time_batch` | The Java package does not expose this C batch call; use scalar calls. Inputs are arrays: none, m, m/s; result s |
+| `rm_edl_settings_apply_env_var` | The Java Settings class does not expose the single-variable C call; use applyEnv(Map). |
 <!-- END GENERATED FUNCTIONS -->
 
 ## Release notes
