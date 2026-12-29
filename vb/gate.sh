@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+trap 'exit 1' ERR
 cd "$(dirname "$0")/.."
 
 # All replay inputs are committed oracle data, as in the C# Replay test.
