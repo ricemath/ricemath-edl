@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PHP package over the C library: generated FFI calls, readonly results, errors, settings, array calls, replay tests and a user page.
+
 - Kotlin package over Java: named and default arguments, named results, uncertain calls, replay tests and a user page.
 
 - Kotlin, PHP, Swift and Visual Basic have preparation pages, shared language links and optional package gate steps.
