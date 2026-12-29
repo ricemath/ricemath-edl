@@ -123,7 +123,7 @@ final class PackageTests: XCTestCase {
         XCTAssertNotEqual(try settings.fingerprint(), original)
         let copy = try Settings()
         try copy.applyYaml(settings.yaml())
-        XCTAssertEqual(try copy.fingerprint(), settings.fingerprint())
+        XCTAssertEqual(try copy.fingerprint(), try settings.fingerprint())
         try copy.validate()
         XCTAssertFalse(try Settings.info().isEmpty)
     }

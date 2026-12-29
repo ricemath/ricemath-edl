@@ -138,8 +138,6 @@ def uncertain_call(symbol: str, params: str, spec: dict[str, str]) -> str:
             inputs.append(f"calibration: String{default}")
             scopes.append("return try withText(calibration) { key in")
             call.append("key.baseAddress")
-        elif arg == "set_key_len":
-            call.append("key.count")
         elif arg == "inputs":
             pre += "let measured = inputs.map { rm_edl_measured_t(value: $0.value, "
             pre += "std_dev: $0.stdDev) }\n"
@@ -154,7 +152,7 @@ def uncertain_call(symbol: str, params: str, spec: dict[str, str]) -> str:
             scopes.append("return try matrix.withUnsafeBufferPointer { matrix in")
             call.append("correlation == nil ? nil : matrix.baseAddress")
         else:
-            call.append("&" + arg)
+            call.append({"set_key_len": "key.count"}.get(arg, "&" + arg))
     pre += f"var out = [rm_edl_uncertain_t](repeating: rm_edl_uncertain_t(), count: {nout})\n"
     if propagate:
         pre += f"var gradient = [Double](repeating: 0, count: {count * nout})\n"
