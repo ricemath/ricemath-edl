@@ -123,10 +123,15 @@ def function_table(calls: list[tuple[str, str, str]], header: str) -> str:
             match = re.search(r"^units: (.*)$", spec.read_text(), re.MULTILINE)
             units = match[1].strip('"') if match else ""
         symbol = "rm_edl_" + base
-        match = re.search(r"/\* ((?:(?!/\*).)*?)\*/\s*(?:int32_t|size_t) "
-                          + re.escape(symbol) + r"\(", header, re.DOTALL)
-        summary = re.sub(r"\s*\n/\*\s*|\s*\*/\s*", " ", match[1]) if match else ""
+        match = re.search(r"((?:/\*[^\n]*\*/\s*)+)(?:int32_t|size_t) "
+                          + re.escape(symbol) + r"\(", header)
+        summary = re.sub(r"/\*|\*/", " ", match[1]) if match else ""
         summary = re.sub(r"\s+", " ", summary).strip()
+        if not summary and spec.exists():
+            formula = re.search(r"^formula: (.*)$", spec.read_text(), re.MULTILINE)
+            summary = formula[1].strip('"') if formula else ""
+        if base not in forms:
+            forms.insert(0, base)
         desc = (units + ". " if units else "") + summary
         label = ", ".join(f"`{form}(...)`" for form in forms)
         rows.append(f"| {label} | {desc.replace('|', '/')} |")
@@ -164,6 +169,8 @@ def outputs() -> dict[Path, str]:
             enums.append(f"    case {name} = {value};")
     enums += ["}", ""]
     page = (PHP / "README.md").read_text()
+    if page.count(BEGIN) != 1 or page.count(END) != 1:
+        sys.exit("PHP page needs exactly one pair of generated function markers")
     page = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END),
                   lambda _: function_table(calls, header), page, flags=re.DOTALL)
     return {PHP / "src/declarations.h": declarations,

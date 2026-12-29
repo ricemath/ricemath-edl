@@ -13,7 +13,7 @@ export RICEMATH_EDL_LIB="$PWD/target/release/libricemath_edl_capi.so"
 for file in php/src/*.php php/tests/*.php; do
     php -l "$file"
 done
-for test in coverage replay errors loader page; do
+for test in coverage replay errors structured loader page; do
     php -d ffi.enable=1 "php/tests/$test.php"
 done
 echo "PHP GATE GREEN"

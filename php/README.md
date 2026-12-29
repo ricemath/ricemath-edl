@@ -102,22 +102,22 @@ Text and settings records have no physical unit. See the C header for the full s
 |---|---|
 | `settings_size(...)` | The size in bytes of the settings block. |
 | `settings_align(...)` | The alignment in bytes of the settings block. |
-| `settings_default(...)` | aligned to `rm_edl_settings_align`). |
+| `settings_default(...)` | Writes the default settings to the block `out` of the caller (`rm_edl_settings_size` bytes, aligned to `rm_edl_settings_align`). |
 | `settings_get(...)` | Reads a number by key. The key `name_sd` gives the standard deviation of `name` as `value`. |
-| `settings_set(...)` | standard deviation. |
+| `settings_set(...)` | Sets a number by key, with its value and standard deviation. For `name_sd`, `value` is the standard deviation. |
 | `settings_set_fraction(...)` | Sets a number by key to the fraction `num/den`. |
 | `settings_set_named(...)` | Selects a named set for a set field. |
 | `settings_apply_yaml(...)` | Applies the text of a `.yml` file; writes the number of lines applied to `applied`. |
 | `settings_apply_env_text(...)` | Applies the text of a `.env` file; writes the number of lines applied to `applied`. |
 | `settings_apply_env_var(...)` | Applies one environment variable; `applied` is 1, or 0 when the name is not for this library. |
-| `settings_yaml(...)` | size in bytes to `needed`. When `needed` is more than `cap`, the text is cut and not complete. |
+| `settings_yaml(...)` | Writes the settings as config text to `buf` (`cap` bytes, no terminating NUL) and the needed size in bytes to `needed`. When `needed` is more than `cap`, the text is cut and not complete. |
 | `settings_fingerprint(...)` | The fingerprint (FNV-1a, 64 bit) of the config text of the settings. |
 | `settings_validate(...)` | Checks that each value is finite and in its range. |
 | `settings_info_count(...)` | The number of entries of the list of settings. |
 | `settings_info(...)` | The entry `index` of the list of settings: key, unit, citation, locator and text. |
-| `heating_convective_heat_flux(...)`, `heating_convective_heat_flux_u(...)`, `heating_convective_heat_flux_propagate(...)` | kg/m^3, m/s, m; result W/m^2. as `sutton_graves_mars` or `tr_r376_air`. |
+| `heating_convective_heat_flux(...)`, `heating_convective_heat_flux_u(...)`, `heating_convective_heat_flux_propagate(...)` | kg/m^3, m/s, m; result W/m^2. Stagnation-point convective heat flux in W/m^2, `k sqrt(rho/R_n) V^3`. `set_key` is a key such as `sutton_graves_mars` or `tr_r376_air`. |
 | `heating_convective_heat_flux_enthalpy(...)`, `heating_convective_heat_flux_enthalpy_u(...)`, `heating_convective_heat_flux_enthalpy_propagate(...)` | Pa, m, J/kg, J/kg; result W/m^2. Convective heat flux in W/m^2 of the form of NASA TR R-376, `K sqrt(p_s/R_n) (h_s - h_w)`. |
-| `heating_mixture_coefficient(...)` | kg s^-1 m^-3/2 atm^-1/2, mass fractions. `keys`, length in `key_lens`) and a mass fraction in `mass_fractions`. |
+| `heating_mixture_coefficient(...)` | kg s^-1 m^-3/2 atm^-1/2, mass fractions. The coefficient `K` of a gas mixture: `count` base gases, each with a set key (pointer in `keys`, length in `key_lens`) and a mass fraction in `mass_fractions`. |
 | `heating_newtonian_velocity_gradient(...)`, `heating_newtonian_velocity_gradient_u(...)`, `heating_newtonian_velocity_gradient_propagate(...)` | m, Pa, Pa, kg/m^3; result 1/s. Newtonian velocity gradient at the stagnation point in 1/s. |
 | `heating_fay_riddell_heat_flux(...)`, `heating_fay_riddell_heat_flux_with(...)`, `heating_fay_riddell_heat_flux_u(...)`, `heating_fay_riddell_heat_flux_propagate(...)` | kg/m^3, Pa s, kg/m^3, Pa s, J/kg, J/kg, J/kg, 1, 1, 1/s; result W/m^2. Fay and Riddell heat flux in W/m^2 with the set `fay_riddell_1958`. |
 | `heating_radiative_heat_flux_venus(...)`, `heating_radiative_heat_flux_venus_with(...)`, `heating_radiative_heat_flux_venus_u(...)`, `heating_radiative_heat_flux_venus_propagate(...)` | kg/m^3, m/s, m; result W/m^2. Radiative heat flux for Venus entry in W/m^2 (speed up to 12000 m/s, nose radius 0.20 to 0.75 m). |
@@ -143,14 +143,14 @@ Text and settings records have no physical unit. See the C header for the full s
 | `parachute_within_deployment_limits(...)` | none, Pa. Checks a Mach number and a dynamic pressure against the limits of the caller. |
 | `parachute_wind_drift(...)` | m, m/s, m/s, m/s; result m, m, s. Drift over `count` layers: heights in m, descent rates in m/s, wind east and north in m/s (four arrays of `count` doubles). |
 | `parachute_landing_ellipse(...)` | m^2, none; result m, m, rad, none. Ellipse of `k` standard deviations of a 2 by 2 covariance in m^2: `covariance_m2` has 4 doubles, row by row. |
-| `entry_ballistic_coefficient_u(...)`, `entry_ballistic_coefficient_propagate(...)` | mass kg, drag_coefficient 1, area m^2; result kg/m^2.  |
-| `entry_ballistic_entry_speed_u(...)`, `entry_ballistic_entry_speed_propagate(...)` | m/s, rad, kg/m^3, m, kg/m^2.  |
-| `entry_ballistic_peak_deceleration_u(...)`, `entry_ballistic_peak_deceleration_propagate(...)` | m/s, rad, m; result m/s^2.  |
-| `entry_ballistic_peak_deceleration_g_u(...)`, `entry_ballistic_peak_deceleration_g_propagate(...)` | m/s, rad, m; result g.  |
-| `entry_ballistic_peak_density_u(...)`, `entry_ballistic_peak_density_propagate(...)` | kg/m^2, rad, m; result kg/m^3.  |
-| `entry_ballistic_peak_speed_u(...)`, `entry_ballistic_peak_speed_propagate(...)` | m/s.  |
-| `entry_glide_speed_u(...)`, `entry_glide_speed_propagate(...)` | m, m/s^2, kg/m^3, kg/m^2, 1, rad; result m/s.  |
-| `entry_glide_range_u(...)`, `entry_glide_range_propagate(...)` | m, m/s^2, m/s, 1; result m.  |
+| `entry_ballistic_coefficient(...)`, `entry_ballistic_coefficient_u(...)`, `entry_ballistic_coefficient_propagate(...)` | mass kg, drag_coefficient 1, area m^2; result kg/m^2. beta = m / (Cd A) |
+| `entry_ballistic_entry_speed(...)`, `entry_ballistic_entry_speed_u(...)`, `entry_ballistic_entry_speed_propagate(...)` | m/s, rad, kg/m^3, m, kg/m^2. V = V_E exp(rho H / (2 beta sin g_E)) |
+| `entry_ballistic_peak_deceleration(...)`, `entry_ballistic_peak_deceleration_u(...)`, `entry_ballistic_peak_deceleration_propagate(...)` | m/s, rad, m; result m/s^2. a = -V_E^2 sin g_E / (2 e H) |
+| `entry_ballistic_peak_deceleration_g(...)`, `entry_ballistic_peak_deceleration_g_u(...)`, `entry_ballistic_peak_deceleration_g_propagate(...)` | m/s, rad, m; result g. a / g_0 with a the peak deceleration |
+| `entry_ballistic_peak_density(...)`, `entry_ballistic_peak_density_u(...)`, `entry_ballistic_peak_density_propagate(...)` | kg/m^2, rad, m; result kg/m^3. rho = -beta sin g_E / H |
+| `entry_ballistic_peak_speed(...)`, `entry_ballistic_peak_speed_u(...)`, `entry_ballistic_peak_speed_propagate(...)` | m/s. V = V_E exp(-1/2) |
+| `entry_glide_speed(...)`, `entry_glide_speed_u(...)`, `entry_glide_speed_propagate(...)` | m, m/s^2, kg/m^3, kg/m^2, 1, rad; result m/s. V = sqrt(g r / (1 + rho r ld cos(sigma) / (2 beta))) |
+| `entry_glide_range(...)`, `entry_glide_range_u(...)`, `entry_glide_range_propagate(...)` | m, m/s^2, m/s, 1; result m. L = (r/2) ld ln(1 / (1 - V^2/(g r))) |
 | `entry_ballistic_entry_speed_batch(...)` | m/s, rad, kg/m^3, m, kg/m^2. Ballistic entry speed in m/s at the density of each element. Inputs are `len` doubles each, in the order of the plain call; `out` has `out_len` = `len` doubles. |
 | `heating_convective_heat_flux_batch(...)` | kg/m^3, m/s, m; result W/m^2. Stagnation-point convective heat flux in W/m^2 for each element. Inputs are `len` doubles each, in the order of the plain call; `out` has `out_len` = `len` doubles. |
 | `plasma_plasma_attenuation_db_per_m_batch(...)` | 1/m^3, Hz, 1/s; result dB/m. Plasma attenuation in dB/m for each element. Inputs are `len` doubles each, in the order of the plain call; `out` has `out_len` = `len` doubles. |
