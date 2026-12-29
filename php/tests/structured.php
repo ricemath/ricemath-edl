@@ -55,9 +55,10 @@ foreach (get_class_methods(Edl::class) as $batch) {
     $i = 0;
     foreach ((new ReflectionMethod(Edl::class, $batch))->getParameters() as $param) {
         if ($param->getName() === 'settings') { $args[] = Edl::settings_default(); }
-        elseif ($param->getName() === 'set_key') { $args[] = $plain[] = 'tr_r376_air'; }
+        elseif ($param->getName() === 'set_key') { $args[] = 'tr_r376_air'; }
         else { $args[] = [$numbers[$i], $numbers[$i]]; $plain[] = $numbers[$i++]; }
     }
+    if ($name === 'convective_heat_flux') { $plain[] = 'tr_r376_air'; }
     $value = Edl::$base(...$plain);
     check(Edl::$batch(...$args) === [$value, $value], 'batch scalar bits: ' . $batch);
 }
