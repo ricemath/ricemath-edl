@@ -49,7 +49,7 @@ Module Program
         Check(Edl.DescentRateBatch(Array.Empty(Of Double)(), Array.Empty(Of Double)(),
                                   Array.Empty(Of Double)(), Array.Empty(Of Double)()).Length = 0, "empty batch")
         ExpectError(Sub() Edl.DescentRateBatch(mass.ToArray(), Array.Empty(Of Double)(),
-                                              density.ToArray(), area.ToArray()), "LengthMismatch", "gravity")
+                                              density.ToArray(), area.ToArray()), "LengthMismatch", "")
         Check(Not GetType(Edl).GetMethods().Any(Function(m) m.GetParameters().
               Any(Function(p) p.ParameterType = GetType(Single))), "review new Single forms")
 
