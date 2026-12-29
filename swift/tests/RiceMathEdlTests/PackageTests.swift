@@ -37,6 +37,22 @@ func uncoveredSymbols(header: String? = nil, wrappers: String? = nil) throws -> 
 }
 
 final class PackageTests: XCTestCase {
+    func testGateWithoutSwift() throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [repository.appendingPathComponent("swift/gate.sh").path]
+        process.environment = ["PATH": ""]
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = output
+        try process.run()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
+        XCTAssertEqual(String(decoding: data, as: UTF8.self),
+                       "SKIPPED: Swift: swift is not installed, nothing was tested\n")
+    }
+
     func testHeaderCoverage() throws {
         let missing = try uncoveredSymbols()
         XCTAssertTrue(missing.isEmpty, "Missing Swift calls: \(missing.joined(separator: ", "))")

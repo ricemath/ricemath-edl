@@ -244,10 +244,12 @@ def replay_dispatch(specs: dict[str, dict[str, str]], decls: dict[str, str]) -> 
 def page_row(fn: str, base: str, params: str, specs: dict[str, dict[str, str]]) -> str:
     """Describe a public function with its named inputs and result units."""
     structured = {
-        "mixture_coefficient": ("keys, fractions", "set keys, mass fractions (1); result coefficient"),
+        "mixture_coefficient": ("keys, fractions",
+                                "set keys, mass fractions (1); result coefficient"),
         "is_blacked_out": ("density, frequency", "1/m^3, Hz; result Bool"),
         "is_blacked_out_with": ("density, frequency, settings:", "1/m^3, Hz; result Bool"),
-        "within_deployment_limits": ("mach, pressurePa, limits", "1, Pa, limits; result Bool fields"),
+        "within_deployment_limits": ("mach, pressurePa, limits",
+                                     "1, Pa, limits; result Bool fields"),
         "wind_drift": ("heightsM, ratesMPerS, eastMPerS, northMPerS",
                        "m, m/s, m/s, m/s; result east m, north m, time s"),
         "landing_ellipse": ("covarianceM2, k", "m^2, 1; result axes m, angle rad, share 1"),
