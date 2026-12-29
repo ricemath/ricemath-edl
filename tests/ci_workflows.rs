@@ -196,3 +196,28 @@ fn no_step_of_the_gate_job_hides_a_failure() {
         );
     }
 }
+
+#[test]
+fn gate_job_uses_the_shared_image_and_fetches_before_the_gate() {
+    let text = workflow("ci.yml");
+    assert!(text.contains("permissions:\n  contents: read\n"));
+    assert!(text.contains("runs-on: ubuntu-24.04\n"));
+    assert!(text.contains("image: ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed\n"));
+    assert!(text.contains("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"));
+    assert!(text.contains("fetch-depth: 0\n"));
+    let setup = text
+        .find("run: bash .github/workflows/gate-setup.sh")
+        .unwrap_or_else(|| panic!("gate setup step missing"));
+    let gate = text
+        .find("run: tools/gate.sh")
+        .unwrap_or_else(|| panic!("gate step missing"));
+    assert!(setup < gate, "gate setup must run before tools/gate.sh");
+}
+
+#[test]
+fn gate_setup_fetches_every_tracked_cargo_lockfile() {
+    let setup = read(".github/workflows/gate-setup.sh");
+    assert!(setup.contains("git ls-files '*Cargo.lock'"));
+    assert!(setup.contains("cargo fetch --locked --manifest-path \"$folder/Cargo.toml\""));
+    assert!(setup.contains("folder=$(dirname \"$lock\")"));
+}
