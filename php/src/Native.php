@@ -43,7 +43,7 @@ final class Native
         throw new EdlException(ErrorKind::LOADER, 'library', 'Tried: ' . implode('; ', $tried));
     }
 
-    private static function text(\FFI\CData $pointer, int $length): string
+    private static function text(?\FFI\CData $pointer, int $length): string
     {
         return $length === 0 ? '' : \FFI::string(self::ffi()->cast('char *', $pointer), $length);
     }
@@ -80,7 +80,8 @@ final class Native
                 continue;
             }
             $item = $value->$field;
-            $fields[] = $item instanceof \FFI\CData
+            $fields[] = array_key_exists($field . '_len', array_fill_keys(
+                self::ffi()->type($kind)->getStructFieldNames(), true))
                 ? self::text($item, $value->{$field . '_len'}) : $item;
         }
         return new $class(...$fields);
