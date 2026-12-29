@@ -111,7 +111,8 @@ Module Program
         End If
         Dim count = 0
         For Each pageText As String In pages
-            For Each match As Match In Regex.Matches(pageText, "\bEdl\.(\w+)")
+            ' Exclude assembly and project paths such as Ricemath.Edl.csproj.
+            For Each match As Match In Regex.Matches(pageText, "(?<![\w./])Edl\.(\w+)")
                 Check(GetType(Edl).GetMethods(BindingFlags.Public Or BindingFlags.Static).
                       Any(Function(m) m.Name = match.Groups(1).Value), "page function " & match.Value)
                 count += 1
