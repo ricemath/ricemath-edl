@@ -153,12 +153,8 @@ def uncertain_call(symbol: str, params: str, spec: dict[str, str]) -> str:
             pre += "let matrix = correlation ?? []\n"
             scopes.append("return try matrix.withUnsafeBufferPointer { matrix in")
             call.append("correlation == nil ? nil : matrix.baseAddress")
-        elif arg == "out":
-            call.append("&out")
-        elif arg == "gradient":
-            call.append("&gradient")
         else:
-            call.append("&detail")
+            call.append("&" + arg)
     pre += f"var out = [rm_edl_uncertain_t](repeating: rm_edl_uncertain_t(), count: {nout})\n"
     if propagate:
         pre += f"var gradient = [Double](repeating: 0, count: {count * nout})\n"
@@ -201,10 +197,8 @@ def batch_call(symbol: str, params: str) -> str:
             call.append("key.count")
         elif arg in {"len", "out_len"}:
             call.append("count")
-        elif arg == "bad_index":
-            call.append("&badIndex")
         else:
-            call.append("&" + arg)
+            call.append("&" + camel(arg))
     pre += "if count == 0 { return [] }\n"
     pre += "var out = [Double](repeating: 0, count: count)\n"
     pre += "var detail = rm_edl_detail_t()\nvar badIndex = 0\n"
@@ -226,14 +220,14 @@ def batch_call(symbol: str, params: str) -> str:
 def replay_dispatch(specs: dict[str, dict[str, str]], decls: dict[str, str]) -> str:
     """Generate replay dispatch that calls the public Swift wrappers."""
     cases, names = [], []
-    for symbol in decls:
+    for symbol, declaration in decls.items():
         if not symbol.endswith("_u"):
             continue
         fn = re.sub(rf"rm_edl_({MODULES})_", "", symbol).removesuffix("_u")
         names.append(fn)
         args = arguments(specs[fn])
         params = ", ".join(f"x[{i}]" for i in range(len(args)))
-        extra = ", calibration: calibration!" if "set_key" in decls[symbol] else ""
+        extra = ", calibration: calibration!" if "set_key" in declaration else ""
         call = f"Edl.{camel(fn)}({params}"
         if "set_key" in decls.get(symbol.removesuffix("_u"), ""):
             call += ", calibration!"
