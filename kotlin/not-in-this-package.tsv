@@ -1,0 +1,13 @@
+# function	reason
+rm_edl_settings_size	The Java Settings class hides this C layout or metadata call; use describeRows().
+rm_edl_settings_align	The Java Settings class hides this C layout or metadata call; use describeRows().
+rm_edl_settings_info_count	The Java Settings class hides this C layout or metadata call; use describeRows().
+rm_edl_settings_info	The Java Settings class hides this C layout or metadata call; use describeRows().
+rm_edl_entry_ballistic_entry_speed_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_heating_convective_heat_flux_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_plasma_plasma_attenuation_db_per_m_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_plasma_plasma_frequency_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_parachute_descent_rate_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_parachute_drag_area_for_rate_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_parachute_canopy_diameter_batch	The Java package does not expose this C batch call; use scalar calls.
+rm_edl_parachute_filling_time_batch	The Java package does not expose this C batch call; use scalar calls.

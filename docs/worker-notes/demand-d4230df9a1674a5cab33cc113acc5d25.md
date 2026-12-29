@@ -2,3 +2,4 @@ I will inspect the Kotlin package against the fixed work packet and repository r
 I will keep changes in Kotlin and its generator, with the requested changelog correction if needed.
 I will run the named Kotlin, page and lint checks and record concrete results.
 The base has only the Kotlin generator and gate scaffold; wrappers, tests and the finished page are absent. I will add tests first, then generate forwarding adapters and verify them.
+The initial Kotlin gate fails because the exclusion table is absent. Added TestMain.kt covering live-header coverage (including an injected missing symbol), Java-data replay, errors and page extraction; completed the page and generated adapters. The first build is running.

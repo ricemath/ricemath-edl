@@ -33,7 +33,7 @@ def methods() -> list[Method]:
     """Read the public Java methods and prefer their options form."""
     pattern = r"/\*\*((?:(?!/\*\*).)*?)\*/\s+public static ([\w.]+) (\w+)\((.*?)\)\s*\{"
     found = {}
-    for doc, result, name, args in re.findall(pattern, JAVA.read_text(), re.S):
+    for doc, result, name, args in re.findall(pattern, JAVA.read_text(), re.DOTALL):
         params = [tuple(p.strip().split()) for p in args.split(",") if p.strip()]
         if name not in found or params[0][0] == "Options":
             found[name] = Method(result, name, params, doc)
@@ -54,7 +54,7 @@ def records() -> dict[str, list[tuple[str, str]]]:
     files += list(JAVA.parent.glob("*.java"))
     found = {}
     for path in sorted(files):
-        for name, args in re.findall(r"public record (\w+)\((.*?)\)\s*\{", path.read_text(), re.S):
+        for name, args in re.findall(r"public record (\w+)\((.*?)\)\s*\{", path.read_text(), re.DOTALL):
             if name not in {"Spec", "Row"}:
                 found[name] = [tuple(p.strip().split()) for p in args.split(",")]
     return found
@@ -105,10 +105,13 @@ def units(method: Method) -> str:
             text += "; result " + extra[method.name]
         return text
     return {
-        "mixtureCoefficient": "gas keys, mass fractions 1; result coefficient and standard deviation (SI)",
+        "mixtureCoefficient": ("gas keys, mass fractions 1; "
+                               "result coefficient and standard deviation (SI)"),
         "isBlackedOut": "electron density 1/m^3, frequency Hz; result Boolean",
-        "withinDeploymentLimits": "Mach 1, dynamic pressure Pa, limits 1 and Pa; result limit flags",
-        "windDrift": "layer heights m, descent rates m/s, winds m/s; result east m, north m, time s",
+        "withinDeploymentLimits": ("Mach 1, dynamic pressure Pa, limits 1 and Pa; "
+                                   "result limit flags"),
+        "windDrift": ("layer heights m, descent rates m/s, winds m/s; "
+                      "result east m, north m, time s"),
         "landingEllipse": "covariance m^2, k 1; result axes m, angle rad, share 1",
     }[method.name]
 

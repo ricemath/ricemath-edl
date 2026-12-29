@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Kotlin package over Java: named and default arguments, named results, uncertain calls, replay tests and a user page.
+
 - Kotlin, PHP, Swift and Visual Basic have preparation pages, shared language links and optional package gate steps.
 - The GitHub gate job (`.github/workflows/ci.yml`) has the condition `if: ${{ !github.event.repository.private }}`, so it runs only when the repository is public; `tests/ci_workflows.rs` checks that the job has this condition and no other, and that no step hides a failure.
 
