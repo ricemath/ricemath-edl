@@ -85,18 +85,18 @@ fn entry_edges() {
     sweeps! {
         // name(argument = good value, ...) => call;
         ballistic_coefficient(m = 100.0, c = 1.5, a = 0.8) => ballistic_coefficient(m, c, a);
-        ballistic_entry_speed(v = 11000.0, g = -0.1134, d = 1.0e-3, h = 7200.0, b = 300.0)
+        ballistic_entry_speed(v = 11_000.0, g = -0.1134, d = 1.0e-3, h = 7200.0, b = 300.0)
             => ballistic_entry_speed(v, g, d, h, b);
-        ballistic_peak_deceleration(v = 11000.0, g = -0.1134, h = 7200.0)
+        ballistic_peak_deceleration(v = 11_000.0, g = -0.1134, h = 7200.0)
             => ballistic_peak_deceleration(v, g, h);
-        ballistic_peak_deceleration_g(v = 11000.0, g = -0.1134, h = 7200.0)
+        ballistic_peak_deceleration_g(v = 11_000.0, g = -0.1134, h = 7200.0)
             => ballistic_peak_deceleration_g(v, g, h);
         ballistic_peak_density(b = 300.0, g = -0.1134, h = 7200.0)
             => ballistic_peak_density(b, g, h);
-        ballistic_peak_speed(v = 11000.0) => ballistic_peak_speed(v);
-        glide_speed(r = 6471000.0, g = 9.5, d = 1.0e-3, b = 300.0, l = 1.2, k = 0.1)
+        ballistic_peak_speed(v = 11_000.0) => ballistic_peak_speed(v);
+        glide_speed(r = 6_471_000.0, g = 9.5, d = 1.0e-3, b = 300.0, l = 1.2, k = 0.1)
             => glide_speed(r, g, d, b, l, k);
-        glide_range(r = 6471000.0, g = 9.5, v = 6000.0, l = 1.2) => glide_range(r, g, v, l);
+        glide_range(r = 6_471_000.0, g = 9.5, v = 6000.0, l = 1.2) => glide_range(r, g, v, l);
     }
 }
 
@@ -105,7 +105,7 @@ fn heating_edges() {
     sweeps! {
         convective_heat_flux(d = 1.0e-4, v = 5000.0, r = 1.0)
             => convective_heat_flux(d, v, r, &SUTTON_GRAVES_MARS);
-        convective_heat_flux_enthalpy(p = 101325.0, r = 1.0, h = 1.0e7, w = 0.0)
+        convective_heat_flux_enthalpy(p = 101_325.0, r = 1.0, h = 1.0e7, w = 0.0)
             => convective_heat_flux_enthalpy(p, r, h, w, &TR_R376_AIR);
         mixture_coefficient(a = 0.3, b = 0.7)
             => mixture_coefficient(&[(TR_R376_CO2, a), (TR_R376_N2, b)]);
@@ -114,7 +114,7 @@ fn heating_edges() {
         fay_riddell_heat_flux(a = 0.01, b = 1.0e-4, c = 1.0, d = 1.0e-4, e = 2.0e7, f = 1.0e6,
             g = 1.0e7, h = 0.71, i = 1.4, j = 5000.0)
             => fay_riddell_heat_flux(a, b, c, d, e, f, g, h, i, j);
-        radiative_heat_flux_venus(d = 2.0e-3, v = 11000.0, r = 0.5)
+        radiative_heat_flux_venus(d = 2.0e-3, v = 11_000.0, r = 0.5)
             => radiative_heat_flux_venus(d, v, r);
         radiative_equilibrium_temperature(q = 1.0e6, e = 0.85)
             => radiative_equilibrium_temperature(q, e);
@@ -147,9 +147,9 @@ fn parachute_edges() {
 #[test]
 fn plasma_edges() {
     sweeps! {
-        ionization_fraction(t = 8000.0, p = 10000.0, e = 14.534, z = 2.25)
+        ionization_fraction(t = 8000.0, p = 10_000.0, e = 14.534, z = 2.25)
             => ionization_fraction(t, p, e, z);
-        electron_density(t = 8000.0, p = 10000.0, e = 14.534, z = 2.25)
+        electron_density(t = 8000.0, p = 10_000.0, e = 14.534, z = 2.25)
             => electron_density(t, p, e, z);
         plasma_frequency(n = 1.0e17) => plasma_frequency(n);
         critical_electron_density(f = 1.5754e9) => critical_electron_density(f);

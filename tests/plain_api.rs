@@ -39,25 +39,25 @@ fn changes(old: &str, new: &str) -> Vec<String> {
 fn entry_calls() -> Vec<(&'static str, String)> {
     pins! {
         ballistic_coefficient(137.3, 1.37, 0.731);
-        ballistic_entry_speed(11234.5, -0.1134, 3.7e-3, 7213.0, 317.9);
-        ballistic_peak_deceleration(10987.6, -0.1171, 7213.0);
-        ballistic_peak_deceleration_g(10987.6, -0.1171, 7213.0);
+        ballistic_entry_speed(11_234.5, -0.1134, 3.7e-3, 7213.0, 317.9);
+        ballistic_peak_deceleration(10_987.6, -0.1171, 7213.0);
+        ballistic_peak_deceleration_g(10_987.6, -0.1171, 7213.0);
         ballistic_peak_density(317.9, -0.1171, 7213.0);
-        ballistic_peak_speed(10987.6);
-        glide_speed(6471013.0, 9.53, 2.9e-3, 301.7, 1.23, 0.17);
-        glide_range(6471013.0, 9.53, 6123.7, 1.23);
+        ballistic_peak_speed(10_987.6);
+        glide_speed(6_471_013.0, 9.53, 2.9e-3, 301.7, 1.23, 0.17);
+        glide_range(6_471_013.0, 9.53, 6_123.7, 1.23);
     }
     .to_vec()
 }
 
 fn heating_calls() -> Vec<(&'static str, String)> {
     pins! {
-        convective_heat_flux(1.3e-4, 5123.7, 0.93, &SUTTON_GRAVES_MARS);
-        convective_heat_flux_enthalpy(101325.7, 0.93, 1.07e7, 3.1e5, &TR_R376_AIR);
+        convective_heat_flux(1.3e-4, 5_123.7, 0.93, &SUTTON_GRAVES_MARS);
+        convective_heat_flux_enthalpy(101_325.7, 0.93, 1.07e7, 3.1e5, &TR_R376_AIR);
         mixture_coefficient(&[(TR_R376_CO2, 0.37), (TR_R376_N2, 0.63)]);
         newtonian_velocity_gradient(0.53, 1.07e5, 311.0, 0.47);
-        fay_riddell_heat_flux(0.0113, 1.1e-4, 1.07, 1.3e-4, 2.1e7, 1.1e6, 1.3e7, 0.71, 1.4, 5123.7);
-        radiative_heat_flux_venus(2.1e-3, 11234.5, 0.53);
+        fay_riddell_heat_flux(0.0113, 1.1e-4, 1.07, 1.3e-4, 2.1e7, 1.1e6, 1.3e7, 0.71, 1.4, 5_123.7);
+        radiative_heat_flux_venus(2.1e-3, 11_234.5, 0.53);
         radiative_equilibrium_temperature(1.07e6, 0.83);
         ablated_mass_per_area(3.07e7, 1.3e7);
         recession_depth(3.07e7, 1.3e7, 1537.0);
@@ -89,8 +89,8 @@ fn parachute_calls() -> Vec<(&'static str, String)> {
 
 fn plasma_calls() -> Vec<(&'static str, String)> {
     pins! {
-        ionization_fraction(8123.0, 10137.0, 14.534, 2.27);
-        electron_density(8123.0, 10137.0, 14.534, 2.27);
+        ionization_fraction(8123.0, 10_137.0, 14.534, 2.27);
+        electron_density(8123.0, 10_137.0, 14.534, 2.27);
         plasma_frequency(1.37e17);
         critical_electron_density(1.5754e9);
         debye_length(6073.0, 1.3e18);
