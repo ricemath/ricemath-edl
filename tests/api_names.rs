@@ -45,21 +45,22 @@ fn plain_functions() -> BTreeSet<String> {
     let entries = register
         .lines()
         .filter_map(|line| line.strip_prefix("[\"")?.strip_suffix("\"]"));
-    let all: BTreeSet<&str> = exports
+    exports
         .chain(entries)
         .map(|name| name.rsplit("::").next().unwrap_or(name))
-        .filter(|name| words(name).count() == 1 && !LAYOUT.contains(name))
-        .collect();
-    let second = |name: &str| {
-        FORMS.iter().any(|form| {
-            name.strip_suffix(form)
-                .is_some_and(|base| all.contains(base))
-        })
-    };
-    all.iter()
-        .filter(|name| !second(name))
+        .filter(|name| words(name).count() == 1)
+        .map(plain_name)
+        .filter(|name| !LAYOUT.contains(name))
         .map(ToString::to_string)
         .collect()
+}
+
+/// A second form (`_u`, `_batch`, ...) has the plain function as its base, also when the header lacks the plain one.
+fn plain_name(name: &str) -> &str {
+    FORMS
+        .iter()
+        .find_map(|form| name.strip_suffix(form))
+        .unwrap_or(name)
 }
 
 fn missing(text: &str) -> Vec<String> {
