@@ -268,6 +268,9 @@ fn publish_job_checks_each_wheel_against_the_tag_version() {
 
 #[test]
 fn version_check_fails_on_a_wheel_of_another_version() {
+    if !available("sh") {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("edl-wheel-check-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("dist")).unwrap();
@@ -290,4 +293,18 @@ fn version_check_fails_on_a_wheel_of_another_version() {
     fs::remove_file(dir.join("dist/pyrmathedl-0.2.0-py3-none-any.whl")).unwrap();
     assert!(run("py-v0.1.0").success(), "matching wheels must pass");
     let _ = fs::remove_dir_all(&dir);
+}
+
+/// False, after a SKIP line, when `program` cannot be started. The gate sets RICEMATH_REPO_TESTS=1,
+/// and then a missing program is a failure.
+fn available(program: &str) -> bool {
+    match std::process::Command::new(program).arg("--version").output() {
+        Ok(_) => true,
+        Err(error) => {
+            let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
+            assert!(!repo, "{program} cannot start: {error}");
+            println!("SKIP: {program} cannot start: {error}");
+            false
+        }
+    }
 }
