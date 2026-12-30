@@ -8,6 +8,17 @@ fn read(rel: &str) -> String {
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
 }
 
+/// The text of a joined file, made at run time by `tools/parts.py` (a fresh clone has no joined file).
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap_or_else(|e| panic!("cannot run tools/parts.py: {e}"));
+    assert!(out.status.success(), "tools/parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap_or_else(|e| panic!("{name} is not UTF-8: {e}"))
+}
+
 /// The text after `key` on the first line that starts with it, without quotes.
 fn value(text: &str, key: &str, quote: char) -> Option<String> {
     let line = text.lines().find(|l| l.trim_start().starts_with(key))?;
@@ -100,7 +111,7 @@ fn two_different_versions_are_found() {
 
 #[test]
 fn changelog_has_one_release_section_and_no_unreleased_lines() {
-    let c = read("CHANGELOG.md");
+    let c = joined("CHANGELOG.md");
     assert_eq!(c.matches("\n## 0.1.0").count(), 1);
     assert!(!c.contains("## Unreleased"));
 }

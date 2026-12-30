@@ -20,6 +20,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
 step "Made files: spec, exact numbers, generators, notices"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
@@ -394,4 +396,9 @@ if [ -f vb/gate.sh ]; then
 else
     echo "Visual Basic: no vb/gate.sh, the package is in preparation"
 fi
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'
