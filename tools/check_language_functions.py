@@ -104,9 +104,11 @@ def names(root: Path, language: str) -> set[str]:
         name = str(path.relative_to(folder))
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
+        module = plain(re.split(r"[-.]", path.stem)[-1])  # `pkg-entry.ads` and `entry.go`: entry
         for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
             pieces = word.split("_")
-            found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
+            own = {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
+            found |= own | {module + x for x in own}  # a module name is the start of a C name
     return found
 
 
@@ -115,7 +117,7 @@ def exceptions(root: Path) -> list[Row]:
     path = root / TABLE
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = [[c.strip(" `") for c in x.strip("| ").split("|", 2)] for x in text.splitlines()]
-    return [(r[0], r[1], r[2]) for r in rows if len(r) == len(Row.__args__) and r[0] in LANGUAGES]
+    return [(r[0], r[1], r[2]) for r in rows if len(r) == 3 and r[0] in LANGUAGES]
 
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
