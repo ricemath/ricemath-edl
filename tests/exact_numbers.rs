@@ -8,6 +8,23 @@ use std::process::Command;
 
 type Row = (String, Option<(i64, i64)>, u64);
 
+/// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
+/// and then a missing program is a failure.
+fn available(program: &str) -> bool {
+    match Command::new(program).arg("--version").output() {
+        Ok(_) => true,
+        Err(error) => {
+            let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
+            assert!(!repo, "{program} cannot start: {error}");
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stdout(),
+                format_args!("SKIP: {program} cannot start: {error}\n"),
+            );
+            false
+        }
+    }
+}
+
 fn fixture() -> Vec<Row> {
     let text = fs::read_to_string(format!(
         "{}/tests/fixtures/exact_numbers.tsv",
@@ -152,6 +169,9 @@ fn negative_fraction_is_written_as_decimal() {
 
 #[test]
 fn the_check_names_file_line_and_literal() {
+    if !available("python3") {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("exact_check_{}", std::process::id()));
     fs::create_dir_all(dir.join("src")).unwrap();
     fs::write(
@@ -172,7 +192,8 @@ fn the_check_names_file_line_and_literal() {
     assert!(!out.status.success());
     let msg = String::from_utf8_lossy(&out.stderr);
     assert!(
-        msg.contains("src/x.rs:2:") && msg.contains("0.3333333333333333"),
+        (msg.contains("src/x.rs:2:") || msg.contains("src\\x.rs:2:"))
+            && msg.contains("0.3333333333333333"),
         "{msg}"
     );
 }

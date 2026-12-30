@@ -93,7 +93,7 @@ if ! command -v ruff >/dev/null 2>&1; then
 fi
 ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
-nice -n 10 cargo test --offline --locked -j 2 --workspace
+RICEMATH_REPO_TESTS=1 nice -n 10 cargo test --offline --locked -j 2 --workspace
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then

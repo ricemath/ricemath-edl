@@ -2,6 +2,23 @@
 use std::fs;
 use std::process::Command;
 
+/// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
+/// and then a missing program is a failure.
+fn available(program: &str) -> bool {
+    match Command::new(program).arg("--version").output() {
+        Ok(_) => true,
+        Err(error) => {
+            let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
+            assert!(!repo, "{program} cannot start: {error}");
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stdout(),
+                format_args!("SKIP: {program} cannot start: {error}\n"),
+            );
+            false
+        }
+    }
+}
+
 fn run_check(root: &std::path::Path) -> (bool, String) {
     let out = Command::new("python3")
         .arg("-I")
@@ -15,6 +32,9 @@ fn run_check(root: &std::path::Path) -> (bool, String) {
 
 #[test]
 fn check_fails_for_page_without_footer() {
+    if !available("python3") {
+        return;
+    }
     let root = std::env::temp_dir().join(format!("edl-pages-{}", std::process::id()));
     fs::create_dir_all(root.join("tools")).unwrap();
     fs::create_dir_all(root.join("docs/pages")).unwrap();
@@ -34,6 +54,9 @@ fn check_fails_for_page_without_footer() {
 
 #[test]
 fn check_passes_for_the_repository() {
+    if !available("python3") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let (ok, text) = run_check(root);
     assert!(ok, "{text}");
@@ -56,6 +79,9 @@ fn readme_has_the_user_sections() {
 
 #[test]
 fn preparation_page_checks_have_a_self_test() {
+    if !available("python3") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_pages.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -93,6 +119,9 @@ fn preparation_pages_name_the_available_interface() {
 
 #[test]
 fn preparation_gate_steps_continue_without_package_scripts() {
+    if !available("bash") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("gate exists");
     let (_, tail) = gate
@@ -117,6 +146,9 @@ fn preparation_gate_steps_continue_without_package_scripts() {
 
 #[test]
 fn user_pages_have_no_stale_preparation_links() {
+    if !available("git") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = Command::new("git")
         .args(["grep", "-l", "-F", "<!-- user-page -->", "--", "*.md"])

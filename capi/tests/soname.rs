@@ -6,6 +6,23 @@ use core::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
+/// and then a missing program is a failure.
+fn available(program: &str) -> bool {
+    match Command::new(program).arg("--version").output() {
+        Ok(_) => true,
+        Err(error) => {
+            let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
+            assert!(!repo, "{program} cannot start: {error}");
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stdout(),
+                format_args!("SKIP: {program} cannot start: {error}\n"),
+            );
+            false
+        }
+    }
+}
+
 const SHORT_NAME: &str = "libricemath_edl_capi.so";
 
 fn manifest_dir() -> PathBuf {
@@ -70,6 +87,9 @@ fn needed(dynamic: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() -> Result<(), Box<dyn Error>> {
+    if !available("readelf") {
+        return Ok(());
+    }
     let library = shared_library()?;
     let dynamic = dynamic_section(&library)?;
     assert_eq!(soname(&dynamic).as_deref(), Some(SHORT_NAME));
@@ -78,6 +98,9 @@ fn shared_library_has_short_soname() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn program_linked_by_full_path_needs_short_name_only() -> Result<(), Box<dyn Error>> {
+    if !available("cc") || !available("readelf") {
+        return Ok(());
+    }
     let library = shared_library()?;
     let out_dir = target_dir().join("soname-test");
     std::fs::create_dir_all(&out_dir)?;
