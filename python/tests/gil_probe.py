@@ -12,7 +12,7 @@ def state() -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = state()
-    import pyrmathedl  # noqa: F401, PLC0415
+    import pyrmathedl  # noqa: F401
 
     print(json.dumps({"before": before, "after": state()}))
 
