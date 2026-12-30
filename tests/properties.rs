@@ -186,15 +186,26 @@ fn uncertain_log10_and_linear_are_inverse_functions() {
 }
 
 #[test]
-fn settings_fraction_and_yaml_round_trips() {
+fn settings_fraction_is_the_quotient() {
     let key = "constants.gravitational_constant";
     law(67, [(1.0, 1.0e6), (1.0, 1.0e6)], |[num, den]| {
         let (num, den) = (num.floor() as i64, den.floor() as i64);
         let mut s = Settings::DEFAULT;
         s.set_fraction(key, num, den).unwrap();
         close("fraction", s.get(key).unwrap().value(), num as f64 / den as f64, 1.0e-15);
-        // The text of the settings gives the same settings back.
+    });
+}
+
+#[test]
+fn settings_text_gives_the_same_settings_back() {
+    // The text round trip takes about 50 ms in a debug build, so this law runs 40 cases and not 2000.
+    let key = "constants.gravitational_constant";
+    let mut random = Random(71);
+    for _ in 0..40 {
+        let (num, den) = (random.number(1.0, 1.0e6).floor(), random.number(1.0, 1.0e6).floor());
+        let mut s = Settings::DEFAULT;
+        s.set_fraction(key, num as i64, den as i64).unwrap();
         let again = Settings::from_yaml(&s.yaml().to_string()).unwrap();
         assert_eq!(again.fingerprint(), s.fingerprint(), "{num}/{den}");
-    });
+    }
 }
