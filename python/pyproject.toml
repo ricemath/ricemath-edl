@@ -12,6 +12,10 @@ license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 dependencies = []
 
+[project.urls]
+Homepage = "https://ricemath.com"
+Repository = "https://github.com/ricemath/ricemath-edl"
+
 [tool.setuptools]
 packages = ["pyrmathedl"]
 
