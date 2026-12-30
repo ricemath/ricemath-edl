@@ -1,0 +1,123 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+entry_ballistic_coefficient_propagate: ada go r
+entry_ballistic_coefficient_u: ada go
+entry_ballistic_entry_speed_batch: ada excel excel-xll fortran go java matlab perl r
+entry_ballistic_entry_speed_propagate: ada go r
+entry_ballistic_entry_speed_u: ada go
+entry_ballistic_peak_deceleration_g_propagate: ada go r
+entry_ballistic_peak_deceleration_g_u: ada go
+entry_ballistic_peak_deceleration_propagate: ada go r
+entry_ballistic_peak_deceleration_u: ada go
+entry_ballistic_peak_density_propagate: ada go r
+entry_ballistic_peak_density_u: ada go
+entry_ballistic_peak_speed_propagate: ada go r
+entry_ballistic_peak_speed_u: ada go
+entry_glide_range_propagate: ada go r
+entry_glide_range_u: ada go
+entry_glide_speed_propagate: ada go r
+entry_glide_speed_u: ada go
+heating_ablated_mass_per_area: ada go
+heating_ablated_mass_per_area_propagate: ada go r
+heating_ablated_mass_per_area_u: ada go
+heating_convective_heat_flux: ada go
+heating_convective_heat_flux_batch: ada excel excel-xll fortran go java matlab perl r
+heating_convective_heat_flux_enthalpy: ada go
+heating_convective_heat_flux_enthalpy_propagate: ada go r
+heating_convective_heat_flux_enthalpy_u: ada go
+heating_convective_heat_flux_propagate: ada go r
+heating_convective_heat_flux_u: ada go
+heating_fay_riddell_heat_flux: ada go
+heating_fay_riddell_heat_flux_propagate: ada go r
+heating_fay_riddell_heat_flux_u: ada go
+heating_fay_riddell_heat_flux_with: ada excel go
+heating_mixture_coefficient: ada excel fortran go matlab perl python r
+heating_newtonian_velocity_gradient: ada go
+heating_newtonian_velocity_gradient_propagate: ada go r
+heating_newtonian_velocity_gradient_u: ada go
+heating_radiative_equilibrium_temperature: ada go matlab r
+heating_radiative_equilibrium_temperature_propagate: ada go r
+heating_radiative_equilibrium_temperature_u: ada go
+heating_radiative_equilibrium_temperature_with: ada excel go
+heating_radiative_heat_flux_venus: ada go
+heating_radiative_heat_flux_venus_propagate: ada go r
+heating_radiative_heat_flux_venus_u: ada go
+heating_radiative_heat_flux_venus_with: ada excel go
+heating_recession_depth: ada go
+heating_recession_depth_propagate: ada go r
+heating_recession_depth_u: ada go
+heating_shock_standoff_ratio: ada go
+heating_shock_standoff_ratio_propagate: ada go r
+heating_shock_standoff_ratio_u: ada go
+parachute_canopy_diameter: ada go
+parachute_canopy_diameter_batch: ada excel excel-xll fortran go java matlab perl r
+parachute_canopy_diameter_propagate: ada go r
+parachute_canopy_diameter_u: ada go
+parachute_descent_rate: ada go
+parachute_descent_rate_batch: ada excel excel-xll fortran go java matlab perl r
+parachute_descent_rate_propagate: ada go r
+parachute_descent_rate_u: ada go
+parachute_drag_area_for_rate: ada go
+parachute_drag_area_for_rate_batch: ada excel excel-xll fortran go java matlab perl r
+parachute_drag_area_for_rate_propagate: ada go r
+parachute_drag_area_for_rate_u: ada go
+parachute_filling_time: ada go
+parachute_filling_time_batch: ada excel excel-xll fortran go java matlab perl r
+parachute_filling_time_propagate: ada go r
+parachute_filling_time_u: ada go
+parachute_landing_ellipse: ada excel fortran go matlab perl python r
+parachute_opening_load: ada go
+parachute_opening_load_g: ada go matlab r
+parachute_opening_load_g_propagate: ada go r
+parachute_opening_load_g_u: ada go
+parachute_opening_load_g_with: ada excel go
+parachute_opening_load_propagate: ada go r
+parachute_opening_load_u: ada go
+parachute_wind_drift: ada excel fortran go matlab perl python r
+parachute_within_deployment_limits: ada excel fortran go matlab perl python r
+plasma_critical_electron_density: ada go matlab r
+plasma_critical_electron_density_propagate: ada go r
+plasma_critical_electron_density_u: ada go
+plasma_critical_electron_density_with: ada excel go
+plasma_debye_length: ada go matlab r
+plasma_debye_length_propagate: ada go r
+plasma_debye_length_u: ada go
+plasma_debye_length_with: ada excel go
+plasma_electron_density: ada go matlab r
+plasma_electron_density_propagate: ada go r
+plasma_electron_density_u: ada go
+plasma_electron_density_with: ada excel go
+plasma_ionization_fraction: ada go matlab r
+plasma_ionization_fraction_propagate: ada go r
+plasma_ionization_fraction_u: ada go
+plasma_ionization_fraction_with: ada excel go
+plasma_is_blacked_out: ada go matlab perl python r
+plasma_is_blacked_out_with: ada excel go matlab perl python r
+plasma_layer_attenuation_db: ada go matlab r
+plasma_layer_attenuation_db_propagate: ada go r
+plasma_layer_attenuation_db_u: ada go
+plasma_layer_attenuation_db_with: ada excel go
+plasma_plasma_attenuation_db_per_m: ada go matlab r
+plasma_plasma_attenuation_db_per_m_batch: ada excel excel-xll fortran go java matlab perl r
+plasma_plasma_attenuation_db_per_m_propagate: ada go r
+plasma_plasma_attenuation_db_per_m_u: ada go
+plasma_plasma_attenuation_db_per_m_with: ada excel go
+plasma_plasma_frequency: ada go matlab r
+plasma_plasma_frequency_batch: ada excel excel-xll fortran go java matlab perl r
+plasma_plasma_frequency_propagate: ada go r
+plasma_plasma_frequency_u: ada go
+plasma_plasma_frequency_with: ada excel go
+plasma_plasma_refractive_index: ada go matlab r
+plasma_plasma_refractive_index_propagate: ada go r
+plasma_plasma_refractive_index_u: ada go
+plasma_plasma_refractive_index_with: ada excel excel-xll go
+settings_apply_yaml: ada excel go
+settings_default: ada excel go
+settings_fingerprint: ada excel excel-xll go matlab
+settings_get: ada excel excel-xll go
+settings_info: ada excel wasm
+settings_info_count: ada excel go wasm
+settings_set: ada excel-xll go
+settings_set_fraction: ada excel excel-xll go matlab wasm
+settings_set_named: ada excel excel-xll go matlab
+settings_validate: ada excel excel-xll fortran go matlab r wasm
+settings_yaml: ada go
