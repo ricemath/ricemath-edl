@@ -60,7 +60,7 @@ ricemath-edl = { version = "0.1.0", default-features = false }
 
 The `std` feature adds `std::error::Error` implementations for the error types; the mathematics is the same without it. The opt-in `simd` feature enables SIMD kernels for batch calls, with the same result bits as the scalar functions.
 
-There is no release yet. The crate is not on crates.io. Use it from a checkout of the repository.
+The crate is on crates.io after the first release. Until then, use it from a checkout of the repository.
 
 ## Quick start
 
@@ -86,7 +86,7 @@ Each function, with its units, range and errors, is on [docs/pages/functions.md]
 
 ## Release notes
 
-- 0.1.0 (not released): the first version. Functions for entry, heating, plasma and parachute descent, settings with their citations, results with an uncertainty, and batch calls.
+- 0.1.0 (after the first release): the first version. Functions for entry, heating, plasma and parachute descent, settings with their citations, results with an uncertainty, and batch calls.
 - Packages for Python, JavaScript, Java, C, C#, Go, R, Perl, Ada, Fortran, COBOL, MATLAB, Octave and Excel use the same core.
 - The full list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
