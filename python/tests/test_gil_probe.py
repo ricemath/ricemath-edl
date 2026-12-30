@@ -1,4 +1,5 @@
 """The import of pyrmathedl does not turn the GIL on: run gil_probe.py in a fresh process."""
+
 import json
 import os
 import subprocess
@@ -25,13 +26,17 @@ def test_import_keeps_gil_state() -> None:
     env = os.environ | {"PYTHONPATH": str(PYTHON_DIR)}
     done = subprocess.run(
         [sys.executable, str(HERE / "gil_probe.py")],
-        capture_output=True, text=True, check=False, env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
     )
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout.strip().splitlines()[-1])
     assert same_state((got["before"], got["after"])), got
     if sysconfig.get_config_var("Py_GIL_DISABLED"):
         assert free_threaded_ok((got["before"], got["after"])), got
+
 
 def test_compare_functions_reject_a_wrong_pair() -> None:
     """The compare functions say no to a pair that turned the GIL on."""

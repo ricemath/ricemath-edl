@@ -1,4 +1,5 @@
 """Print the GIL state before and after the import of pyrmathedl, as JSON (fresh process)."""
+
 import json
 import sys
 
