@@ -8,10 +8,6 @@ use std::process::Command;
 
 /// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
 /// and then a missing program is a failure.
-#[expect(
-    clippy::print_stdout,
-    reason = "the SKIP line reports a missing program"
-)]
 fn available(program: &str) -> bool {
     match Command::new(program).arg("--version").output() {
         Ok(_) => true,
