@@ -8,14 +8,20 @@ use std::process::Command;
 
 /// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
 /// and then a missing program is a failure.
-#[expect(clippy::print_stdout, reason = "the SKIP line reports a missing program")]
+#[expect(
+    clippy::print_stdout,
+    reason = "the SKIP line reports a missing program"
+)]
 fn available(program: &str) -> bool {
     match Command::new(program).arg("--version").output() {
         Ok(_) => true,
         Err(error) => {
             let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
             assert!(!repo, "{program} cannot start: {error}");
-            println!("SKIP: {program} cannot start: {error}");
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stdout(),
+                format_args!("SKIP: {program} cannot start: {error}\n"),
+            );
             false
         }
     }

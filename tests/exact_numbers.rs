@@ -16,7 +16,10 @@ fn available(program: &str) -> bool {
         Err(error) => {
             let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
             assert!(!repo, "{program} cannot start: {error}");
-            println!("SKIP: {program} cannot start: {error}");
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stdout(),
+                format_args!("SKIP: {program} cannot start: {error}\n"),
+            );
             false
         }
     }

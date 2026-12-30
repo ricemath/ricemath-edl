@@ -298,12 +298,18 @@ fn version_check_fails_on_a_wheel_of_another_version() {
 /// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
 /// and then a missing program is a failure.
 fn available(program: &str) -> bool {
-    match std::process::Command::new(program).arg("--version").output() {
+    match std::process::Command::new(program)
+        .arg("--version")
+        .output()
+    {
         Ok(_) => true,
         Err(error) => {
             let repo = std::env::var("RICEMATH_REPO_TESTS").is_ok_and(|v| v == "1");
             assert!(!repo, "{program} cannot start: {error}");
-            println!("SKIP: {program} cannot start: {error}");
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stdout(),
+                format_args!("SKIP: {program} cannot start: {error}\n"),
+            );
             false
         }
     }
