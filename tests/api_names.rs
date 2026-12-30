@@ -10,7 +10,15 @@ const PREFIX: &str = "rm_edl_";
 /// The modules of the C names: the Rust function has no module in its name.
 const MODULES: [&str; 5] = ["entry_", "heating_", "parachute_", "plasma_", "settings_"];
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 7] = ["_u", "_propagate", "_f32", "_batch", "_exact", "_with", "_count"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_with",
+    "_count",
+];
 /// C functions of the memory layout of the settings: no Rust function of the same name.
 const LAYOUT: [&str; 3] = ["size", "align", "default"];
 

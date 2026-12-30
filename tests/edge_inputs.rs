@@ -172,7 +172,10 @@ fn wrong_lengths() {
         wind_drift(&[1.0, 2.0], &[1.0], &[1.0, 1.0], &[1.0, 1.0]).is_err(),
         "wind_drift: lengths"
     );
-    assert!(mixture_coefficient(&[]).is_err(), "mixture_coefficient: empty");
+    assert!(
+        mixture_coefficient(&[]).is_err(),
+        "mixture_coefficient: empty"
+    );
 }
 
 /// The methods of `Settings` with a number or a text.
@@ -184,10 +187,20 @@ fn settings_edges() {
         run("set", &[x], || s.set(key, Measured::exact(x)));
         // NaN is permitted for the value: the documentation of `Measured::new` says the function that receives
         // the value checks its range. The standard deviation is checked, so NaN there is an error.
-        run_nan_ok("Measured::new", &[x], || Measured::new(x, 1.0).map(|m| m.std_dev()));
+        run_nan_ok("Measured::new", &[x], || {
+            Measured::new(x, 1.0).map(|m| m.std_dev())
+        });
         run("Measured::new", &[x], || Measured::new(1.0, x));
     }
-    for (num, den) in [(0, 0), (0, 1), (1, 0), (-1, 1), (i64::MIN, -1), (i64::MAX, i64::MIN), (1, i64::MAX)] {
+    for (num, den) in [
+        (0, 0),
+        (0, 1),
+        (1, 0),
+        (-1, 1),
+        (i64::MIN, -1),
+        (i64::MAX, i64::MIN),
+        (1, i64::MAX),
+    ] {
         let mut s = Settings::DEFAULT;
         let r = catch_unwind(AssertUnwindSafe(|| s.set_fraction(key, num, den)));
         assert!(r.is_ok(), "panic in set_fraction({num}, {den})");
@@ -204,5 +217,8 @@ fn settings_edges() {
         assert!(r.is_ok(), "panic in the settings methods for {text:?}");
         assert!(s.validate().is_ok() || s.validate().is_err());
     }
-    let _ = (Settings::from_yaml("").map(|s| s.fingerprint()), Settings::DEFAULT.yaml().to_string());
+    let _ = (
+        Settings::from_yaml("").map(|s| s.fingerprint()),
+        Settings::DEFAULT.yaml().to_string(),
+    );
 }
