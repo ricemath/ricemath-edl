@@ -13,7 +13,11 @@ fn value(text: &str, key: &str, quote: char) -> Option<String> {
     let line = text.lines().find(|l| l.trim_start().starts_with(key))?;
     let rest = line.trim_start().strip_prefix(key)?;
     let rest = rest.trim_start_matches(|c: char| c == ':' || c == '=' || c.is_whitespace());
-    Some(rest.trim().trim_matches(|c: char| c == quote || c == ',' || c == ';').to_string())
+    Some(
+        rest.trim()
+            .trim_matches(|c: char| c == quote || c == ',' || c == ';')
+            .to_string(),
+    )
 }
 
 fn versions() -> Vec<(&'static str, String)> {
@@ -21,19 +25,50 @@ fn versions() -> Vec<(&'static str, String)> {
     for f in ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml"] {
         v.push((f, value(&read(f), "version", '"').unwrap()));
     }
-    v.push(("CITATION.cff", value(&read("CITATION.cff"), "version", '"').unwrap()));
-    v.push(("ada/alire.toml", value(&read("ada/alire.toml"), "version", '"').unwrap()));
-    v.push(("fortran/fpm.toml", value(&read("fortran/fpm.toml"), "version", '"').unwrap()));
-    v.push(("python/pyproject.toml", value(&read("python/pyproject.toml"), "version", '"').unwrap()));
-    v.push(("python/pyrmathedl/__init__.py", value(&read("python/pyrmathedl/__init__.py"), "__version__", '"').unwrap()));
-    v.push(("r/DESCRIPTION", value(&read("r/DESCRIPTION"), "Version", '"').unwrap()));
-    v.push(("excel/package.json", value(&read("excel/package.json"), "\"version\"", '"').unwrap()));
-    v.push(("wasm/js/package.json", value(&read("wasm/js/package.json"), "\"version\"", '"').unwrap()));
-    for f in ["perl/lib/Math/RiceMath/Edl.pm", "perl/lib/Math/RiceMath/Edl/Functions.pm"] {
+    v.push((
+        "CITATION.cff",
+        value(&read("CITATION.cff"), "version", '"').unwrap(),
+    ));
+    v.push((
+        "ada/alire.toml",
+        value(&read("ada/alire.toml"), "version", '"').unwrap(),
+    ));
+    v.push((
+        "fortran/fpm.toml",
+        value(&read("fortran/fpm.toml"), "version", '"').unwrap(),
+    ));
+    v.push((
+        "python/pyproject.toml",
+        value(&read("python/pyproject.toml"), "version", '"').unwrap(),
+    ));
+    v.push((
+        "python/pyrmathedl/__init__.py",
+        value(&read("python/pyrmathedl/__init__.py"), "__version__", '"').unwrap(),
+    ));
+    v.push((
+        "r/DESCRIPTION",
+        value(&read("r/DESCRIPTION"), "Version", '"').unwrap(),
+    ));
+    v.push((
+        "excel/package.json",
+        value(&read("excel/package.json"), "\"version\"", '"').unwrap(),
+    ));
+    v.push((
+        "wasm/js/package.json",
+        value(&read("wasm/js/package.json"), "\"version\"", '"').unwrap(),
+    ));
+    for f in [
+        "perl/lib/Math/RiceMath/Edl.pm",
+        "perl/lib/Math/RiceMath/Edl/Functions.pm",
+    ] {
         v.push((f, value(&read(f), "our $VERSION", '\'').unwrap()));
     }
     let cs = read("csharp/Ricemath.Edl/Ricemath.Edl.csproj");
-    let cs = cs.split("<Version>").nth(1).and_then(|s| s.split("</Version>").next()).unwrap();
+    let cs = cs
+        .split("<Version>")
+        .nth(1)
+        .and_then(|s| s.split("</Version>").next())
+        .unwrap();
     v.push(("csharp/Ricemath.Edl/Ricemath.Edl.csproj", cs.to_string()));
     // The root package of Cargo.lock and the two workspace members.
     let lock = read("Cargo.lock");
@@ -57,7 +92,10 @@ fn two_different_versions_are_found() {
     let mut list = versions();
     list.push(("wrong", "0.2.0".to_string()));
     let first = list[0].1.clone();
-    assert!(list.iter().any(|(_, v)| *v != first), "a wrong version must differ");
+    assert!(
+        list.iter().any(|(_, v)| *v != first),
+        "a wrong version must differ"
+    );
 }
 
 #[test]
@@ -76,7 +114,18 @@ fn root_package_can_be_published() {
 #[test]
 fn release_page_names_each_registry_tag() {
     let p = read("docs/release-0.1.0.md");
-    for t in ["v0.1.0", "c-v0.1.0", "py-v0.1.0", "go/v0.1.0", "npm", "release-ci", "never delete"] {
-        assert!(p.contains(t) || p.to_lowercase().contains(t), "page lacks {t}");
+    for t in [
+        "v0.1.0",
+        "c-v0.1.0",
+        "py-v0.1.0",
+        "go/v0.1.0",
+        "npm",
+        "release-ci",
+        "never delete",
+    ] {
+        assert!(
+            p.contains(t) || p.to_lowercase().contains(t),
+            "page lacks {t}"
+        );
     }
 }
