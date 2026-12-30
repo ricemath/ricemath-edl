@@ -4,3 +4,4 @@ Plan: make python3-dependent Rust tests SKIP unless RICEMATH_REPO_TESTS=1; accep
 - Edits applied to 4 test files, gate line and CHANGELOG. Next: run cargo test focused, clippy.
 - clippy + tests run
 - 2026-12-30T04:15:08Z launcher: no commit for 60 s; 283 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/soname.rs, docs/worker-notes/demand-fb2e9a8de69d4f1fa60cb7e8cda50c4e.md, tests/ci_workflows.rs, tests/exact_numbers.rs, tests/user_pages.rs, tools/gate.sh.
+- 2026-12-30T04:16:10Z launcher: no commit for 60 s; 345 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/soname.rs, docs/worker-notes/demand-fb2e9a8de69d4f1fa60cb7e8cda50c4e.md, tests/ci_workflows.rs, tests/exact_numbers.rs, tests/user_pages.rs, tools/gate.sh.
