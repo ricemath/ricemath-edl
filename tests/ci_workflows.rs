@@ -247,7 +247,12 @@ fn only_the_publish_job_has_id_token_write() {
     let count = text.matches("id-token: write").count();
     assert_eq!(count, 1, "wheels.yml must grant id-token: write once");
     assert!(publish_job().contains("id-token: write"));
-    for name in ["ci.yml", "platform-wheels.yml", "platform-tests.yml", "release-ci.yml"] {
+    for name in [
+        "ci.yml",
+        "platform-wheels.yml",
+        "platform-tests.yml",
+        "release-ci.yml",
+    ] {
         assert!(!workflow(name).contains("id-token: write"), "{name}");
     }
 }
@@ -278,7 +283,10 @@ fn version_check_fails_on_a_wheel_of_another_version() {
             .status()
             .unwrap()
     };
-    assert!(!run("py-v0.1.0").success(), "a 0.2.0 wheel must fail a 0.1.0 tag");
+    assert!(
+        !run("py-v0.1.0").success(),
+        "a 0.2.0 wheel must fail a 0.1.0 tag"
+    );
     fs::remove_file(dir.join("dist/pyrmathedl-0.2.0-py3-none-any.whl")).unwrap();
     assert!(run("py-v0.1.0").success(), "matching wheels must pass");
     let _ = fs::remove_dir_all(&dir);
