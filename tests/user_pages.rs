@@ -127,8 +127,9 @@ fn preparation_gate_steps_continue_without_package_scripts() {
     let (_, tail) = gate
         .split_once("# Kotlin package tests")
         .expect("preparation steps follow the page checks");
+    let tail = format!("step() {{ printf '\\n== %s\\n' \"$1\"; }}\n{tail}");
     let out = Command::new("bash")
-        .args(["-eu", "-c", tail])
+        .args(["-eu", "-c", &tail])
         .current_dir(root.join("target"))
         .output()
         .expect("preparation gate steps run");

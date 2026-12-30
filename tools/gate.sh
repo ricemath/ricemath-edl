@@ -363,6 +363,7 @@ step "user pages: check"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+# Kotlin package tests
 step "Kotlin: package tests"
 if [ -f kotlin/gate.sh ]; then
     bash kotlin/gate.sh
@@ -370,6 +371,7 @@ else
     echo "Kotlin: no kotlin/gate.sh, the package is in preparation"
 fi
 
+# PHP package tests
 step "PHP: package tests"
 if [ -f php/gate.sh ]; then
     bash php/gate.sh
@@ -377,6 +379,7 @@ else
     echo "PHP: no php/gate.sh, the package is in preparation"
 fi
 
+# Swift package tests
 step "Swift: package tests"
 if [ -f swift/gate.sh ]; then
     bash swift/gate.sh
@@ -384,6 +387,7 @@ else
     echo "Swift: no swift/gate.sh, the package is in preparation"
 fi
 
+# Visual Basic package tests
 step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then
     bash vb/gate.sh
