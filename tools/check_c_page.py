@@ -12,20 +12,26 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BLOCK = re.compile(r"```c\n(.*?)```\n(?:(?!```).*\n)*?```text\n(.*?)```", re.DOTALL)
+FENCE = re.compile(r"```(\w*)\n(.*?)```", re.DOTALL)
 
 
 def programs(text: str) -> list[tuple[str, str]]:
     """Return the pairs of a complete program and its expected output."""
-    return [(code, out) for code, out in BLOCK.findall(text) if "int main" in code]
+    blocks = FENCE.findall(text)
+    return [
+        (code, blocks[i + 1][1])
+        for i, (kind, code) in enumerate(blocks[:-1])
+        if kind == "c" and "int main" in code and blocks[i + 1][0] == "text"
+    ]
 
 
 def run(code: str, library: str, work: Path) -> str:
     """Compile and link a program with the C library, run it, and return its output."""
     source, binary = work / "page.c", work / "page"
     source.write_text(code, encoding="utf-8")
-    cc = ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", f"-I{ROOT / 'capi/include'}"]
-    subprocess.run([*cc, str(source), library, "-lm", "-ldl", "-lpthread", "-o", str(binary)], check=True)  # noqa: S603
+    flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", f"-I{ROOT / 'capi/include'}"]
+    libs = [library, "-lm", "-ldl", "-lpthread", "-o", str(binary)]
+    subprocess.run(["cc", *flags, str(source), *libs], check=True)  # noqa: S603, S607
     return subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout  # noqa: S603
 
 
