@@ -1,0 +1,11 @@
+entry::ballistic_peak_deceleration_g_with	form: ballistic_peak_deceleration_g_u (src/entry.rs), same settings
+heating::fay_riddell_heat_flux_with	form: fay_riddell_heat_flux_u (src/heating.rs, set_forms!), same set
+heating::radiative_heat_flux_venus_with	form: radiative_heat_flux_venus_u (src/heating.rs), same set
+heating::radiative_equilibrium_temperature_with	form: radiative_equilibrium_temperature_u (src/heating.rs, set_forms!), same settings
+parachute::opening_load_g_with	form: opening_load_g_u (src/parachute.rs), same settings
+plasma::plasma_refractive_index_with	form: plasma_refractive_index_u (src/plasma.rs), same settings
+entry::ballistic_peak_with_surface	uncertain: the result holds a yes/no (peak reached above the surface) and its other fields change branch where the peak density equals the surface density; one standard deviation for each field would hide that seam and the shared inputs
+entry::entry_rates	uncertain: the result is the time derivative of a state (radius, angle, speed, flight path angle); its four elements depend on the same inputs, so one number for each element without the correlations is misleading
+entry::integrate_entry	uncertain: the result is a stored path (list of states) from an iteration with a model struct; the states along the path are strongly correlated, so one number for each element without the correlations is misleading
+parachute::within_deployment_limits	uncertain: the result is a set of yes/no checks, and the limits are bounds, not measured values
+parachute::landing_ellipse	uncertain: the input is a covariance matrix and k is a probability scale, not measured values; the result describes a spread already

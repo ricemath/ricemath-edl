@@ -10,6 +10,7 @@ First release.
 - VB.NET: example, offline gate, replay tests and user page over the C# assembly `Ricemath.Edl`.
 - C# settings accept empty environment values and pass them to the C parser with a non-null pointer.
 
+- docs/number-forms-reasons.tsv lists, for 11 functions, the existing `_u` form or the reason that none fits; tests/uncertain_rest.rs checks the list.
 - Rust crate `ricemath-edl` (`no_std`, one dependency): functions for entry, heating, plasma (radio blackout) and parachute descent, each with a plain form and an uncertain form.
 - Module `entry`: ballistic coefficient, entry speed, peak deceleration, equilibrium glide, planar equations of motion, a Runge-Kutta integrator and the entry corridor.
 - Module `heating`: convective heat flux (Sutton-Graves sets, NASA TR R-376 gases and mixtures), Fay and Riddell, Newtonian velocity gradient, radiative heat flux for Venus, radiative equilibrium temperature, ablated mass, recession depth and shock standoff.
