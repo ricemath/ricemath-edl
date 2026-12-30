@@ -3,7 +3,7 @@
 Read README.md and PLAN.md first. CLAUDE.md points here.
 Keep the crate `no_std`. Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
-Read only sources recorded in PROVENANCE.md; record each new source before using it.
+Read only sources recorded in PROVENANCE.md (the folder PROVENANCE.d/); record each new source before using it.
 Do not read, download, run or copy Numerical Recipes, GSL or other GPL/LGPL code.
 Write Rust code from the mathematics; never port upstream code.
 Never type fixture values: generate them with tools/oracle/ generators.
@@ -49,7 +49,7 @@ README.md is for users of the library: plain words, examples that run, nothing a
 
 The crate has lint standard v1 (`tools/lint/`, checked by `tools/lint/check_lints.py` in the gate).
 New code in src/ has no `[i]` index, no unwrap, no panic and no `#[allow]`.
-An exception is an `expect` with a reason, and its line in `tools/lint/baseline.txt` (`check_lints.py --write` makes the file).
+An exception is an `expect` with a reason, and its line in your file of `tools/lint/baseline.d/` (`check_lints.py --write` shows the full list).
 A new Python file has no ruff finding (`tools/lint/ruff.toml`; old findings are in `tools/lint/ruff-baseline.toml`).
 
 ## Sources
@@ -85,3 +85,4 @@ task whose text names the file changes it, and two such tasks never run at the s
 before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
+A Rust test that reads a joined file gets its text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR), because `cargo test --offline` must pass in a fresh clone where `tools/parts.py --write` never ran. Use no `include_str!` and no read_to_string of a joined file.
