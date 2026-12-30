@@ -106,8 +106,8 @@ fn changelog_has_one_release_section_and_no_unreleased_lines() {
 }
 
 #[test]
-fn root_package_can_be_published() {
-    assert!(!read("Cargo.toml").contains("publish = false"));
+fn root_package_keeps_the_publish_guard() {
+    assert!(read("Cargo.toml").contains("publish = false"));
     assert!(read("capi/Cargo.toml").contains("publish = false"));
 }
 

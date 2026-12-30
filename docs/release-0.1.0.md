@@ -2,6 +2,8 @@
 
 A person publishes this release. No tool of this repository publishes, tags or pushes by itself.
 
+The line `publish = false` in the root `Cargo.toml` is the guard of the development branch. Only the release copy on `main` removes that line; nothing else removes it.
+
 ## Before the tags
 
 1. `tools/gate.sh` ends with `GATE GREEN` and the check on GitHub is green.
