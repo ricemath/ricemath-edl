@@ -16,6 +16,7 @@ The planner of the ricemath astronomy libraries read these documents on 2026-12-
 | IAU 2015 Resolution B3, text (Mamajek et al. 2015) | https://arxiv.org/abs/1510.07674 | astronomical unit (Endnote 4); mass in kilograms from the mass parameter (Recommendations 4 and 5) |
 | IAU 2015 Resolution B2 (Mamajek et al. 2015) | https://arxiv.org/abs/1510.06262 | zero point luminosity of the bolometric magnitude scale (Eq. 1) |
 | Rots et al. 2015, time coordinates in FITS | https://arxiv.org/abs/1409.7583 | Julian year of 365.25 days of 86400 s |
+<!-- parts -->
 
 ## Planner records (`spec/calibrations/*.md`)
 
