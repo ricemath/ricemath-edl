@@ -113,6 +113,9 @@ fn settings_calls() -> Vec<(&'static str, String)> {
         Settings::DEFAULT.fingerprint();
         Settings::DEFAULT.yaml().to_string();
         Settings::DEFAULT.get(key);
+        Settings::info().len();
+        { let mut s = Settings::DEFAULT; s.set_named("constants.set", "codata2022_iau2015").map(|()| s.fingerprint()) };
+        { let mut s = Settings::DEFAULT; s.apply_env_text("RICEMATH_EDL_X=1\n") };
     }
     .to_vec()
 }
