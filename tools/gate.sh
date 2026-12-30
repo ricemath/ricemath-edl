@@ -364,6 +364,8 @@ RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-dep
 step "user pages: check"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "user pages: plain words"
+python3 -I tools/check_plain_words.py
 
 # Kotlin package tests
 step "Kotlin: package tests"
