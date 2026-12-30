@@ -6,6 +6,7 @@ rust-version = "1.85"
 description = "Formulas for atmospheric entry, heating, radio blackout and parachute descent with settable constants and uncertainty."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-edl"
 keywords = ["reentry", "aerospace", "parachute", "heating", "plasma"]
 categories = ["science", "mathematics", "no-std"]
 publish = false
