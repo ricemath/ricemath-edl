@@ -220,6 +220,7 @@ PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tes
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_functions.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_batch_describe.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_wheel_contract.py
+PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_gil_probe.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I tools/check_python_readme.py
 step "Java: package com.ricemath.edl (FFM, Java 22 or later), generator"
 python3 -I tools/gen_java.py --check

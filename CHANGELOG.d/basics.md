@@ -1,0 +1,1 @@
+- `tools/check_basics.py` checks the small rules of the repository (needed files, one version, pinned actions, links, words, crate file) in the gate; a release writes a parts list (SBOM) and a build proof for the crate file and the C archives.
