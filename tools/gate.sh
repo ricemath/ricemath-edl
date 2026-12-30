@@ -2,12 +2,25 @@
 # All checks are offline. Run from any directory.
 set -eu
 cd "$(dirname "$0")/.."
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE sh -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
+step() { printf '\n== %s\n' "$1"; }
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Made files: spec, exact numbers, generators, notices"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
@@ -33,15 +46,16 @@ for wf, needle in ((".github/workflows/c-release.yml", 'cp LICENSE-MIT LICENSE-A
     if needle not in pathlib.Path(wf).read_text(encoding="utf-8"):
         raise SystemExit(f"gate: {wf} does not carry NOTICE")
 PY
-echo "== Python types: pyright --verifytypes (100 percent of the public names of pyrmathedl)"
+step "Python: types, pyright --verifytypes (100 percent of the public names of pyrmathedl)"
 if ! command -v pyright >/dev/null 2>&1; then
     echo "gate: pyright is missing" >&2
     exit 1
 fi
 PYTHONPATH=python pyright --verifytypes pyrmathedl --ignoreexternal
+step "Made files: COBOL and R"
 python3 -I tools/gen_cobol.py --check
 python3 -I tools/gen_r.py --check
-echo "== crates.io package: file list and size"
+step "crate package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
 import os
@@ -84,25 +98,30 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+step "cargo fmt: format check"
 nice -n 10 cargo fmt --all --check
-echo "== lint standard v1: tables, exceptions, ruff"
+step "lint: standard v1, tables, exceptions, ruff"
 python3 -I tools/lint/check_lints.py
 if ! command -v ruff >/dev/null 2>&1; then
     echo "gate: ruff is missing" >&2
     exit 1
 fi
 ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
+step "cargo clippy: all targets"
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
+step "cargo test: workspace"
 RICEMATH_REPO_TESTS=1 nice -n 10 cargo test --offline --locked -j 2 --workspace
+step "cargo build: no default features"
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
-echo "== microcontroller: the library builds without the standard library"
+step "no_std: microcontroller build without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
     exit 1
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-edl --no-default-features --target thumbv7em-none-eabihf
+step "SIMD: microcontroller build with simd"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-edl --no-default-features --features simd --target thumbv7em-none-eabihf
-echo "== C99 smoke test"
+step "C library: C99 smoke test"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-edl-capi
 mkdir -p target/capi-smoke
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c target/debug/libricemath_edl_capi.a \
@@ -113,7 +132,7 @@ target/capi-smoke/batch > target/capi-smoke/batch.out
 diff capi/examples/batch.expected target/capi-smoke/batch.out
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-edl-capi --features simd --test batch
 target/capi-smoke/smoke
-echo "== WebAssembly build and replay"
+step "WebAssembly: build and replay"
 sh wasm/build.sh
 if command -v node >/dev/null 2>&1; then
     node wasm/tests/replay.mjs target/wasm32-unknown-unknown/release/ricemath_edl_wasm.wasm
@@ -121,7 +140,7 @@ else
     echo "gate: node is missing" >&2
     exit 1
 fi
-echo "== JavaScript package: generator, types, tests, user page"
+step "WebAssembly: JavaScript package, generator, types, tests, user page"
 python3 tools/gen_wasm_js.py --check
 if ! command -v tsc >/dev/null 2>&1; then
     echo "gate: tsc is missing" >&2
@@ -145,7 +164,7 @@ t = pathlib.Path("wasm/js/README.md").read_text()
 for f in ("example.mjs", "example.expected"):
     assert pathlib.Path("wasm/js", f).read_text() in t, f"README does not show {f}"
 PY
-echo "== Excel (Office.js) package: generator, types, lint, tests, user page"
+step "Excel: Office.js package, generator, types, lint, tests, user page"
 python3 -I tools/gen_excel.py --check
 (cd excel && tsc -p tsconfig.json)
 if ! command -v eslint >/dev/null 2>&1; then
@@ -166,7 +185,7 @@ t = pathlib.Path("excel/README.md").read_text()
 for f in ("example.ts", "example.expected"):
     assert pathlib.Path("excel", f).read_text() in t, f"README does not show {f}"
 PY
-echo "== Excel XLL add-in: generator, host replay, Windows build, exports, user page"
+step "XLL: Excel add-in, generator, host replay, Windows build, exports, user page"
 python3 -I tools/gen_excel_xll.py --check
 if ! command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1; then
     echo "gate: x86_64-w64-mingw32-gcc is missing" >&2
@@ -194,15 +213,15 @@ import pathlib
 t = pathlib.Path("excel-xll/README.md").read_text()
 assert pathlib.Path("excel-xll/example.expected").read_text() in t, "README does not show example.expected"
 PY
-echo "== Python package pyrmathedl (standard library only)"
+step "Python: package pyrmathedl (standard library only)"
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_settings.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_functions.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_batch_describe.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I python/tests/test_wheel_contract.py
 PYRMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" python3 -I tools/check_python_readme.py
-echo "== Java package com.ricemath.edl (FFM, Java 22 or later)"
+step "Java: package com.ricemath.edl (FFM, Java 22 or later), generator"
 python3 -I tools/gen_java.py --check
-echo "== C# package Ricemath.Edl: generator, format, build, tests, user page"
+step "C#: package Ricemath.Edl, generator, format, build, tests, user page"
 python3 -I tools/gen_csharp.py --check
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "gate: dotnet is missing" >&2
@@ -214,7 +233,7 @@ dotnet build csharp/Ricemath.Edl.slnx --nologo -v q
 RMEDL_CSHARP_LIB="$PWD/target/debug/libricemath_edl_capi.so" dotnet run --no-build --project csharp/tests/Ricemath.Edl.Tests/Ricemath.Edl.Tests.csproj
 RMEDL_CSHARP_LIB="$PWD/target/debug/libricemath_edl_capi.so" dotnet run --no-build --project csharp/example/Example.csproj > target/csharp-example.out
 diff csharp/example/example.expected target/csharp-example.out
-echo "== COBOL package (GnuCOBOL, calls the C functions directly)"
+step "COBOL: package (GnuCOBOL, calls the C functions directly)"
 if ! command -v cobc >/dev/null 2>&1; then
     echo "gate: cobc (GnuCOBOL) is missing" >&2
     exit 1
@@ -234,7 +253,7 @@ for f in ("example.cob", "example.expected"):
     assert pathlib.Path("cobol/examples", f).read_text() in t, f"README does not show {f}"
 PY
 
-echo "== Go library: generator, format, vet, lint, tests"
+step "Go: library, generator, format, vet, lint, tests"
 python3 -I tools/gen_go.py --check
 for tool in go gofmt golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -248,9 +267,9 @@ python3 -I - <<'PY'
 import pathlib
 assert pathlib.Path("go/example_test.go").read_text().rstrip() in pathlib.Path("go/README.md").read_text(), "go README does not show example_test.go"
 PY
-echo "== MATLAB package ricemath.edl (GNU Octave)"
+step "MATLAB: package ricemath.edl (GNU Octave), generator"
 python3 -I tools/gen_matlab.py --check
-echo "== Perl package Math::RiceMath::Edl (FFI::Platypus)"
+step "Perl: package Math::RiceMath::Edl (FFI::Platypus)"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export PATH="$HOME/perl5/bin:$PATH"
 for tool in perl prove perlcritic perltidy; do
@@ -288,9 +307,9 @@ for n in names:
 for line in pathlib.Path("perl/MANIFEST").read_text().split():
     assert pathlib.Path("perl", line).exists(), f"MANIFEST names a missing file: {line}"
 PY
-echo "== Ada library ricemath_edl"
+step "Ada: library ricemath_edl"
 sh ada/gate.sh
-echo "== Fortran package ricemath_edl (gfortran, fpm)"
+step "Fortran: generator and tools check"
 python3 -I tools/gen_fortran.py --check
 for tool in javac javadoc java octave-cli mkoctfile gfortran fpm; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -298,6 +317,7 @@ for tool in javac javadoc java octave-cli mkoctfile gfortran fpm; do
         exit 1
     fi
 done
+step "Java: build and tests"
 mkdir -p target/java target/java-test target/javadoc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/com/ricemath/edl/*.java java/generated/com/ricemath/edl/*.java
 javadoc -Xdoclint:all -Werror -quiet -d target/javadoc -sourcepath java/src:java/generated com.ricemath.edl
@@ -306,6 +326,7 @@ for test in ReplayTest CoverageTest ErrorsTest SettingsTest StructuredTest Threa
     JRICEMATHEDL_LIB="$PWD/target/debug/libricemath_edl_capi.so" java --enable-native-access=ALL-UNNAMED \
         -cp target/java-test:target/java "$test"
 done
+step "MATLAB: build, tests, example"
 sh matlab/build.sh target/matlab target/debug
 octave-cli --no-gui --norc matlab/tests/run_tests.m target/matlab
 sh matlab/examples/run.sh target/matlab > target/matlab-example.out
@@ -319,6 +340,7 @@ for p in pathlib.Path("matlab/+ricemath/+edl").glob("*.m"):
     if p.read_text().startswith("% Generated") and f"`{p.stem}(" not in t:
         raise SystemExit(f"matlab/README.md: function {p.stem} is not on the page")
 PY
+step "Fortran: fpm tests and example"
 FLIB="$PWD/target/debug"
 (cd fortran && fpm test --flag "-std=f2018 -Wall -Wextra -Werror" \
     --link-flag "-Wl,--no-as-needed -L$FLIB -lricemath_edl_capi -Wl,-rpath,$FLIB -lm -ldl -lpthread")
@@ -332,40 +354,37 @@ t = pathlib.Path("fortran/README.md").read_text()
 for f in ("example.f90", "example.expected"):
     assert pathlib.Path("fortran/example", f).read_text() in t, f"README does not show {f}"
 PY
-echo "== R package ricemathedl (installed into a temporary library; a missing Rscript is an error)"
+step "R: package ricemathedl (installed into a temporary library; a missing Rscript is an error)"
 sh tools/check_r.sh
 python3 -I tools/check_r_readme.py
+step "cargo doc: no deps"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
-echo "== user pages"
+step "user pages: check"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
-# Kotlin package tests
-echo "== Kotlin package tests"
+step "Kotlin: package tests"
 if [ -f kotlin/gate.sh ]; then
     bash kotlin/gate.sh
 else
     echo "Kotlin: no kotlin/gate.sh, the package is in preparation"
 fi
 
-# PHP package tests
-echo "== PHP package tests"
+step "PHP: package tests"
 if [ -f php/gate.sh ]; then
     bash php/gate.sh
 else
     echo "PHP: no php/gate.sh, the package is in preparation"
 fi
 
-# Swift package tests
-echo "== Swift package tests"
+step "Swift: package tests"
 if [ -f swift/gate.sh ]; then
     bash swift/gate.sh
 else
     echo "Swift: no swift/gate.sh, the package is in preparation"
 fi
 
-# Visual Basic package tests
-echo "== Visual Basic package tests"
+step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then
     bash vb/gate.sh
 else
