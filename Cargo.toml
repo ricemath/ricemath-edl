@@ -13,9 +13,8 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository (they read spec/ or tools/); not in the package.
-    "!/tests/settings_data.rs", "!/tests/exact_numbers.rs", "!/tests/ci_workflows.rs", "!/tests/fixtures/**",
+    "!/tests/settings_data.rs", "!/tests/exact_numbers.rs", "!/tests/ci_workflows.rs", "!/tests/release_version.rs", "!/tests/fixtures/**",
 ]
-publish = false
 
 [workspace]
 members = ["capi", "wasm"]
