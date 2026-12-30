@@ -295,7 +295,7 @@ fn version_check_fails_on_a_wheel_of_another_version() {
     let _ = fs::remove_dir_all(&dir);
 }
 
-/// False, after a SKIP line, when `program` cannot be started. The gate sets RICEMATH_REPO_TESTS=1,
+/// False, after a SKIP line, when `program` cannot be started. The gate sets `RICEMATH_REPO_TESTS=1`,
 /// and then a missing program is a failure.
 fn available(program: &str) -> bool {
     match std::process::Command::new(program).arg("--version").output() {

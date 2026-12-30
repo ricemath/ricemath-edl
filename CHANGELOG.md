@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust tests that start python3, cc, readelf, git, bash or sh print a SKIP line when the program is missing; `tools/gate.sh` sets RICEMATH_REPO_TESTS=1, so a missing program fails the gate.
+
 - The wheels workflow publishes pyrmathedl to PyPI from a `py-v` tag (trusted publishing, one job with id-token write).
 - VB.NET: example, offline gate, replay tests and user page over the C# assembly `Ricemath.Edl`.
 - C# settings accept empty environment values and pass them to the C parser with a non-null pointer.
