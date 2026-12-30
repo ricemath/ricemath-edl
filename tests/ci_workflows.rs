@@ -115,7 +115,7 @@ fn package_names_are_the_cargo_names() {
     assert!(wheels.contains("c-library-dir: capi\n"));
     assert!(wheels.contains("package-kind: ctypes\n"));
     assert!(wheels.contains("python/tests"));
-    assert!(!wheels.contains("publish"));
+    assert!(wheels.contains("publish:\n"));
     let pyproject = read("python/pyproject.toml");
     let py = package_name("python/pyproject.toml");
     assert!(pyproject.contains(&format!("name = \"{py}\"")));
@@ -132,7 +132,8 @@ fn package_names_are_the_cargo_names() {
 fn triggers_and_permissions() {
     for name in ["release-ci.yml", "wheels.yml"] {
         let t = workflow(name);
-        assert!(t.contains("tags: ['v*']"), "{name}");
+        let tag = if name == "wheels.yml" { "py-v*" } else { "v*" };
+        assert!(t.contains(&format!("tags: ['{tag}']")), "{name}");
         assert!(t.contains("workflow_dispatch:"), "{name}");
         assert!(t.contains("permissions:\n  contents: read\n"), "{name}");
     }
@@ -220,4 +221,65 @@ fn gate_setup_fetches_every_tracked_cargo_lockfile() {
     assert!(setup.contains("git ls-files '*Cargo.lock'"));
     assert!(setup.contains("cargo fetch --locked --manifest-path \"$folder/Cargo.toml\""));
     assert!(setup.contains("folder=$(dirname \"$lock\")"));
+}
+
+/// The text of the job `publish` in wheels.yml: from its header line to the end of the file.
+fn publish_job() -> String {
+    let text = workflow("wheels.yml");
+    let start = text
+        .find("\n  publish:\n")
+        .unwrap_or_else(|| panic!("wheels.yml has no job publish"));
+    text[start..].to_string()
+}
+
+#[test]
+fn publish_job_needs_the_wheels_and_runs_only_for_a_py_tag() {
+    let job = publish_job();
+    assert!(job.contains("    needs: platform-wheels\n"));
+    assert!(job.contains("    if: startsWith(github.ref, 'refs/tags/py-v')\n"));
+    assert!(job.contains("    environment: pypi\n"));
+    assert!(!job.contains("github.event_name == 'workflow_dispatch'"));
+}
+
+#[test]
+fn only_the_publish_job_has_id_token_write() {
+    let text = workflow("wheels.yml");
+    let count = text.matches("id-token: write").count();
+    assert_eq!(count, 1, "wheels.yml must grant id-token: write once");
+    assert!(publish_job().contains("id-token: write"));
+    for name in ["ci.yml", "platform-wheels.yml", "platform-tests.yml", "release-ci.yml"] {
+        assert!(!workflow(name).contains("id-token: write"), "{name}");
+    }
+}
+
+#[test]
+fn publish_job_checks_each_wheel_against_the_tag_version() {
+    let job = publish_job();
+    assert!(job.contains("pattern: wheels-*\n"));
+    assert!(job.contains("merge-multiple: true"));
+    assert!(job.contains("packages-dir: dist"));
+    assert!(job.contains("pyrmathedl-\"${GITHUB_REF_NAME#py-v}\"-*"));
+}
+
+#[test]
+fn version_check_fails_on_a_wheel_of_another_version() {
+    let dir = std::env::temp_dir().join(format!("edl-wheel-check-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("dist")).unwrap();
+    fs::write(dir.join("dist/pyrmathedl-0.1.0-py3-none-any.whl"), b"").unwrap();
+    fs::write(dir.join("dist/pyrmathedl-0.2.0-py3-none-any.whl"), b"").unwrap();
+    let script = "test -n \"$(ls dist/*.whl)\"\nfor f in dist/*.whl; do case \"$(basename \"$f\")\" in pyrmathedl-\"${GITHUB_REF_NAME#py-v}\"-*) ;; *) echo \"wrong file: $f\"; exit 1;; esac; done\n";
+    let run = |tag: &str| {
+        std::process::Command::new("sh")
+            .arg("-c")
+            .arg(script)
+            .current_dir(&dir)
+            .env("GITHUB_REF_NAME", tag)
+            .status()
+            .unwrap()
+    };
+    assert!(!run("py-v0.1.0").success(), "a 0.2.0 wheel must fail a 0.1.0 tag");
+    fs::remove_file(dir.join("dist/pyrmathedl-0.2.0-py3-none-any.whl")).unwrap();
+    assert!(run("py-v0.1.0").success(), "matching wheels must pass");
+    let _ = fs::remove_dir_all(&dir);
 }
