@@ -5,6 +5,8 @@
 
 This page lists the types now. The functions come with the next tasks.
 
+For the `_u` forms, read the [guide for numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ## Types
 
 - `Measured<f64>`: a value and its standard deviation (`Measured::new`, `Measured::exact`).
