@@ -9,3 +9,4 @@ Plan: make python3-dependent Rust tests SKIP unless RICEMATH_REPO_TESTS=1; accep
 - 2026-12-30T04:18:19Z launcher: no commit for 61 s; 473 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/soname.rs, docs/worker-notes/demand-fb2e9a8de69d4f1fa60cb7e8cda50c4e.md, tests/ci_workflows.rs, tests/exact_numbers.rs, tests/user_pages.rs, tools/gate.sh.
 - 2026-12-30T04:19:21Z launcher: no commit for 60 s; 535 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/soname.rs, docs/worker-notes/demand-fb2e9a8de69d4f1fa60cb7e8cda50c4e.md, tests/ci_workflows.rs, tests/exact_numbers.rs, tests/user_pages.rs, tools/gate.sh.
 - 2026-12-30T04:20:21Z launcher: no commit for 60 s; 596 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/soname.rs, docs/worker-notes/demand-fb2e9a8de69d4f1fa60cb7e8cda50c4e.md, tests/ci_workflows.rs, tests/exact_numbers.rs, tests/user_pages.rs, tools/gate.sh.
+- Last: gate GREEN (target/gate.out), no SKIP lines. Committing.
