@@ -13,8 +13,8 @@ cp target/debug/libricemath_edl_capi.so "$TMP_BASICS/pkg/lib/"
 python3 -I tools/c_pkg_config.py "$TMP_BASICS/pkg" ricemath_edl_capi
 PKG_CONFIG_PATH="$TMP_BASICS/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_edl_capi
 # shellcheck disable=SC2046
-cc -std=c99 -Wall -Wextra -Werror $(PKG_CONFIG_PATH="$TMP_BASICS/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_edl_capi) \
-    capi/examples/batch.c -o "$TMP_BASICS/batch"
+cc -std=c99 -Wall -Wextra -Werror capi/examples/batch.c -o "$TMP_BASICS/batch" \
+    $(PKG_CONFIG_PATH="$TMP_BASICS/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_edl_capi)
 LD_LIBRARY_PATH="$TMP_BASICS/pkg/lib" "$TMP_BASICS/batch" > "$TMP_BASICS/batch.out"
 diff capi/examples/batch.expected "$TMP_BASICS/batch.out"
 rm -r "$TMP_BASICS"
@@ -22,6 +22,6 @@ rm -r "$TMP_BASICS"
 step "crate package: build the file and test the unpacked crate"
 nice -n 10 cargo package --locked --offline --no-verify --allow-dirty
 TMP_CRATE=$(mktemp -d)
-tar -xzf target/package/ricemath-edl-0.1.0.crate -C "$TMP_CRATE"
-(cd "$TMP_CRATE"/ricemath-edl-0.1.0 && CARGO_TARGET_DIR="$TMP_CRATE/target" nice -n 10 cargo test --offline --locked -j 2)
+tar -xzf target/package/ricemath-edl-*.crate -C "$TMP_CRATE"
+(cd "$TMP_CRATE"/ricemath-edl-[0-9]* && CARGO_TARGET_DIR="$TMP_CRATE/target" nice -n 10 cargo test --offline --locked -j 2)
 rm -r "$TMP_CRATE"
