@@ -31,8 +31,8 @@ def run(code: str, library: str, work: Path) -> str:
     source.write_text(code, encoding="utf-8")
     flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", f"-I{ROOT / 'capi/include'}"]
     libs = [library, "-lm", "-ldl", "-lpthread", "-o", str(binary)]
-    subprocess.run(["cc", *flags, str(source), *libs], check=True)
-    return subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout
+    subprocess.run(["cc", *flags, str(source), *libs], check=True)  # noqa: S603, S607
+    return subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout  # noqa: S603
 
 
 def main() -> None:
