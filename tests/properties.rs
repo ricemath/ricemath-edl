@@ -23,6 +23,16 @@ impl Random {
     }
 }
 
+impl Random {
+    /// A whole number in `1..=high`.
+    fn whole(&mut self, high: u32) -> u32 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        u32::try_from(self.0 >> 32).unwrap() % high + 1
+    }
+}
+
 /// Runs a law with `N` random numbers in the given limits.
 fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
     let mut random = Random(seed);
@@ -301,17 +311,14 @@ fn uncertain_log10_and_linear_are_inverse_functions() {
 #[test]
 fn settings_fraction_is_the_quotient() {
     let key = "constants.gravitational_constant";
-    law(67, [(1.0, 1.0e6), (1.0, 1.0e6)], |[num, den]| {
-        let (num, den) = (num.floor() as i64, den.floor() as i64);
+    let mut random = Random(67);
+    for _ in 0..CASES {
+        let (num, den) = (random.whole(1_000_000), random.whole(1_000_000));
         let mut s = Settings::DEFAULT;
-        s.set_fraction(key, num, den).unwrap();
-        close(
-            "fraction",
-            s.get(key).unwrap().value(),
-            num as f64 / den as f64,
-            1.0e-15,
-        );
-    });
+        s.set_fraction(key, i64::from(num), i64::from(den)).unwrap();
+        let want = f64::from(num) / f64::from(den);
+        close("fraction", s.get(key).unwrap().value(), want, 1.0e-15);
+    }
 }
 
 #[test]
@@ -320,12 +327,9 @@ fn settings_text_gives_the_same_settings_back() {
     let key = "constants.gravitational_constant";
     let mut random = Random(71);
     for _ in 0..40 {
-        let (num, den) = (
-            random.number(1.0, 1.0e6).floor(),
-            random.number(1.0, 1.0e6).floor(),
-        );
+        let (num, den) = (random.whole(1_000_000), random.whole(1_000_000));
         let mut s = Settings::DEFAULT;
-        s.set_fraction(key, num as i64, den as i64).unwrap();
+        s.set_fraction(key, i64::from(num), i64::from(den)).unwrap();
         let again = Settings::from_yaml(&s.yaml().to_string()).unwrap();
         assert_eq!(again.fingerprint(), s.fingerprint(), "{num}/{den}");
     }
