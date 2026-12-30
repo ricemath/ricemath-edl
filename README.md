@@ -82,7 +82,7 @@ descent rate: 6.3267 m/s
 
 ## Functions
 
-Each function, with its units, range and errors, is on [docs/pages/functions.md](docs/pages/functions.md).
+Each function, with its units, range and errors, is on [docs/pages/functions.md](docs/pages/functions.md). The guide for numbers with an uncertainty is [docs/guide/numbers-with-an-uncertainty.md](docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes
 
