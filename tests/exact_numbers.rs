@@ -87,10 +87,6 @@ fn computed_constants_have_the_bits_of_the_generator() {
 }
 
 #[test]
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "small counts convert to f64 exactly"
-)]
 fn fraction_refuses() {
     assert_eq!(fraction(1, 0), None);
     assert_eq!(fraction(1, -3), None);
@@ -99,7 +95,7 @@ fn fraction_refuses() {
     assert_eq!(fraction((1 << 53) + 1, 1), None);
     assert_eq!(fraction(1, (1 << 53) + 1), None);
     assert_eq!(fraction(i64::MAX, i64::MAX), None);
-    assert_eq!(fraction(-(1 << 53), 1), Some(-((1_u64 << 53) as f64)));
+    assert_eq!(fraction(-(1 << 53), 1), Some(-9_007_199_254_740_992.0));
 }
 
 #[test]
