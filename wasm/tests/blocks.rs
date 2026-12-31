@@ -37,6 +37,10 @@ fn settings_block_from_alloc_takes_config_text() {
     let n = rm_edl_settings_size();
     let p = rm_edl_wasm_alloc(n);
     assert!(!p.is_null());
+    #[expect(
+        clippy::cast_ptr_alignment,
+        reason = "the allocator returns a byte pointer whose BLOCK_ALIGN alignment is checked above against Settings"
+    )]
     let s = p.cast::<ricemath_edl::Settings>();
     // SAFETY: allocation has at least the size and alignment required for Settings.
     let status = unsafe { rm_edl_settings_default(s, core::ptr::null_mut()) };

@@ -23,10 +23,9 @@ use std::path::Path;
 
 const FILES: [&str; 4] = ["entry_dynamics", "parachute", "heating", "plasma"];
 
-/// The inputs of a call as a fixed array, read from the comma list of a row; a row with another
-/// count of inputs is a failure.
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
+/// Reads the input array, reporting malformed numbers and wrong arity as test failures.
 fn arity<const N: usize>(text: &str) -> TestResult<[f64; N]> {
     let values = text
         .split(',')
@@ -48,92 +47,92 @@ fn native(
 ) -> TestResult<Option<i32>> {
     let code = match (file, name) {
         ("heating", "ablated_mass_per_area") => {
-            let [x0, x1] = arity::<2>(a);
+            let [x0, x1] = arity::<2>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_heating_ablated_mass_per_area(x0, x1, out, det) }
         }
         ("heating", "newtonian_velocity_gradient") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_heating_newtonian_velocity_gradient(x0, x1, x2, x3, out, det) }
         }
         ("heating", "radiative_equilibrium_temperature") => {
-            let [x0, x1] = arity::<2>(a);
+            let [x0, x1] = arity::<2>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_heating_radiative_equilibrium_temperature(x0, x1, out, det) }
         }
         ("heating", "recession_depth") => {
-            let [x0, x1, x2] = arity::<3>(a);
+            let [x0, x1, x2] = arity::<3>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_heating_recession_depth(x0, x1, x2, out, det) }
         }
         ("heating", "shock_standoff_ratio") => {
-            let [x0, x1, x2] = arity::<3>(a);
+            let [x0, x1, x2] = arity::<3>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_heating_shock_standoff_ratio(x0, x1, x2, out, det) }
         }
         ("plasma", "electron_density") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_electron_density(x0, x1, x2, x3, out, det) }
         }
         ("plasma", "debye_length") => {
-            let [x0, x1] = arity::<2>(a);
+            let [x0, x1] = arity::<2>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_debye_length(x0, x1, out, det) }
         }
         ("plasma", "critical_electron_density") => {
-            let [x0] = arity::<1>(a);
+            let [x0] = arity::<1>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_critical_electron_density(x0, out, det) }
         }
         ("plasma", "ionization_fraction") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_ionization_fraction(x0, x1, x2, x3, out, det) }
         }
         ("plasma", "layer_attenuation_db") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_layer_attenuation_db(x0, x1, x2, x3, out, det) }
         }
         ("plasma", "plasma_attenuation_db_per_m") => {
-            let [x0, x1, x2] = arity::<3>(a);
+            let [x0, x1, x2] = arity::<3>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_plasma_attenuation_db_per_m(x0, x1, x2, out, det) }
         }
         ("plasma", "plasma_frequency") => {
-            let [x0] = arity::<1>(a);
+            let [x0] = arity::<1>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_plasma_plasma_frequency(x0, out, det) }
         }
         ("parachute", "canopy_diameter") => {
-            let [x0, x1] = arity::<2>(a);
+            let [x0, x1] = arity::<2>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_parachute_canopy_diameter(x0, x1, out, det) }
         }
         ("parachute", "descent_rate") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_parachute_descent_rate(x0, x1, x2, x3, out, det) }
         }
         ("parachute", "drag_area_for_rate") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_parachute_drag_area_for_rate(x0, x1, x2, x3, out, det) }
         }
         ("parachute", "filling_time") => {
-            let [x0, x1, x2] = arity::<3>(a);
+            let [x0, x1, x2] = arity::<3>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_parachute_filling_time(x0, x1, x2, out, det) }
         }
         ("parachute", "opening_load") => {
-            let [x0, x1, x2, x3] = arity::<4>(a);
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_parachute_opening_load(x0, x1, x2, x3, out, det) }
         }
         ("parachute", "opening_load_g") => {
-            let [x0, x1, x2, x3, x4] = arity::<5>(a);
+            let [x0, x1, x2, x3, x4] = arity::<5>(a)?;
             // SAFETY: the caller provides writable output and detail records for this call.
             unsafe { rm_edl_parachute_opening_load_g(x0, x1, x2, x3, x4, out, det) }
         }

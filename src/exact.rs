@@ -47,9 +47,8 @@ mod tests {
     const THIRD: f64 = ratio(1, 3);
 
     #[test]
-    #[expect(clippy::float_cmp_const, reason = "the test compares exact bits")]
     fn limits() {
-        assert_eq!(THIRD, 1.0 / 3.0);
+        assert_eq!(THIRD.to_bits(), (1.0_f64 / 3.0).to_bits());
         assert!(fraction(1 << 53, 1).is_some());
         assert!(fraction((1 << 53) + 1, 1).is_none());
         assert!(fraction(1, (1 << 53) + 1).is_none());
