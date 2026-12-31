@@ -127,7 +127,7 @@ def function_text(d):
 
 
 
-def batch_text(d, decls):
+def batch_text(d: dict, decls: dict) -> str:
     """Write the native array form only when the C header declares it."""
     symbol = d["u"][0].removesuffix("_u") + "_batch"
     if symbol not in decls:
@@ -144,14 +144,16 @@ def batch_text(d, decls):
              "<p>Correlation matrices are not supported by batch calls."]
     if prefix == "K":
         lines.append("<p>A calibration key is required in the options.")
-    args_doc = [f"@param {name} the column of {arg} inputs" for name, arg in zip(names, d["spec"]["args"])]
+    args_doc = [f"@param {name} the column of {arg} inputs"
+                for name, arg in zip(names, d["spec"]["args"], strict=True)]
     short = doc(lines + args_doc + ["@return a new result array, empty for empty inputs"])
     longdoc = doc(lines + ["@param options the settings or calibration of the scalar call"] + args_doc
                   + ["@return a new result array, empty for empty inputs"])
     return (short + f"\n    public static double[] {name}({params}) {{\n"
             f"        return {name}(Options.NONE, {passing});\n    }}\n\n" + longdoc
             + f"\n    public static double[] {name}(Options options, {params}) {{\n"
-            f"        return Batch.call({quoted(symbol)}, {quoted(prefix)}, options, {passing});\n    }}\n")
+            f"        return Batch.call({quoted(symbol)}, {quoted(prefix)}, options, "
+            f"{passing});\n    }}\n")
 
 
 def record_text(fn):
