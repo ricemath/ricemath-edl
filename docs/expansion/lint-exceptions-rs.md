@@ -26,7 +26,9 @@ Its regression implementation now lives in `tools/lint/baseline_tests.rs`, loade
 by `tests/exact_numbers.rs`, which the base manifest already excludes from the
 package. There is no manifest change and no skip of the regression in the
 repository. Baseline reductions are in `tools/lint/baseline.d/lint-exceptions.txt`;
-the shared baseline frame is unchanged from the assigned base.
+the shared baseline frame is unchanged from the assigned base. The rebuilt archive
+excludes the regression and its repository-only host target; all 41 selected
+entry, heating, parachute and plasma tests passed from the unpacked crate.
 
 Files with remaining exceptions for the continuation:
 
