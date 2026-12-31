@@ -365,6 +365,7 @@
    "summary": "Vehicle speed at the moment of maximum braking during a steep entry without lift.",
    "other_names": [
     "velocity at peak reentry deceleration",
+    "how fast capsule moves at strongest braking",
     "speed at maximum entry g-load",
     "Allen-Eggers speed at max braking",
     "capsule speed during peak g",
@@ -1293,7 +1294,7 @@
    "summary": "Library settings loaded from a .env configuration file without changing process variables.",
    "other_names": [
     "read dotenv settings file",
-    "parse RICEMATH_EDL_* .env file",
+    "read settings from env file without changing environment variables",
     "load configuration from env file",
     "SETTINGS_FROM_ENV"
    ],
@@ -1577,11 +1578,12 @@
   },
   {
    "function": "plasma_frequency",
-   "summary": "Cutoff radio frequency below which a gas with free electrons blocks electromagnetic waves.",
+   "summary": "Cutoff radio frequency needed to pass through ionized gas of a given electron density.",
    "other_names": [
+    "cutoff frequency in hertz for telemetry blackout",
+    "minimum radio frequency to get through ionized gas layer around spacecraft",
     "radio blackout cutoff frequency Hz",
     "electron oscillation frequency",
-    "minimum radio frequency to pierce plasma",
     "Langmuir electron frequency",
     "RICEMATH.EDL.PLASMA_PLASMA_FREQUENCY",
     "RM_EDL_PLASMA_PLASMA_FREQUENCY"

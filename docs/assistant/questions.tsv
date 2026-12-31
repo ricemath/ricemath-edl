@@ -17,7 +17,7 @@ How thick a layer of ablator material erodes away from the heat load and shield 
 How far ahead of a supersonic blunt nose does the detached bow shock sit relative to radius?	shock_standoff_ratio
 How wide should a round parachute be for a chosen drag area and cloth drag coefficient?	canopy_diameter
 How fast does a payload fall vertically at steady terminal velocity under a parachute?	descent_rate
-What parachute drag area CdS do I need to land a payload at a target touchdown speed?	drag_area_for_rate
+What parachute drag area do I need to bring a payload down at a chosen touchdown speed?	drag_area_for_rate
 How many seconds does a parachute take to inflate with air after leaving its deployment bag?	filling_time
 What is the peak force in newtons on parachute suspension lines when the canopy snaps open?	opening_load
 How many Earth g of deployment shock does a payload feel when the parachute snaps open?	opening_load_g
@@ -29,5 +29,10 @@ How many decibels does a radio link lose passing across a uniform plasma sheath 
 How many decibels per metre does a radio wave lose travelling inside ionized gas?	plasma_attenuation_db_per_m
 Below what cutoff radio frequency in hertz does an ionized gas layer block telemetry waves?	plasma_frequency
 What is the complex wave bending and absorption index of a radio signal in cold ionized gas?	plasma_refractive_index
-How do I read library constants from a dotenv configuration file without changing os.environ?	load_env_file
-Load RICEMATH_EDL_* settings from a .env file into a new configuration object	load_env_file
+How do I read settings from an env configuration file without changing environment variables?	load_env_file
+How can I load library constants from a dotenv file into a new settings object?	load_env_file
+At what speed does a sonde fall steadily under its parachute near sea level?	descent_rate
+How much thermal protection shield thickness burns off during atmospheric reentry?	recession_depth
+What radio frequency is needed to get through an ionized gas layer around a spacecraft?	plasma_frequency
+How many g of braking will a probe experience on a steep ballistic atmospheric entry?	ballistic_peak_deceleration_g
+What temperature does an uncooled nose reach when glowing radiation balances incoming heat?	radiative_equilibrium_temperature
