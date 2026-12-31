@@ -7,6 +7,71 @@ This page lists the types now. The functions come with the next tasks.
 
 For the `_u` forms, read the [guide for numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+## In plain words
+
+This library computes the first estimates for a body that enters an atmosphere: speed, braking, heat, radio loss and parachute descent. Every result can carry an uncertainty.
+
+**What you can do with it:**
+
+- Find the strongest braking of a capsule with [`ballistic_peak_deceleration`](#module-entry-ballistic-and-lifting-entry).
+- Follow a path step by step with [`integrate_entry`](#module-entry-ballistic-and-lifting-entry).
+- Find the heat flux at the nose with [`convective_heat_flux`](#module-heating-stagnation-point-heating-wall-temperature-and-first-heat-shield-estimates).
+- Find the wall temperature with [`radiative_equilibrium_temperature`](#module-heating-stagnation-point-heating-wall-temperature-and-first-heat-shield-estimates).
+- Find the free electrons of a hot gas with [`electron_density`](#module-plasma-ionization-plasma-quantities-and-radio-blackout).
+- Test for radio blackout with [`is_blacked_out`](#module-plasma-ionization-plasma-quantities-and-radio-blackout).
+- Find the descent rate with [`descent_rate`](#module-parachute).
+- Find the drift in wind with [`wind_drift`](#module-parachute).
+
+**Who uses it:**
+
+- A student of flight mechanics, who needs a check of a hand calculation of the peak load of an entry.
+- A designer of a small recovery system, who must size a canopy for a safe landing speed.
+- A thermal engineer, who needs a first estimate of the wall temperature of a blunt nose.
+- A radio engineer, who asks whether a link survives the plasma around a vehicle.
+
+**Main topics:**
+
+- [Atmospheric entry](https://en.wikipedia.org/wiki/Atmospheric_entry): a body falls into an atmosphere and slows down (module `entry`).
+- [Heat shield](https://en.wikipedia.org/wiki/Heat_shield): the heat at the nose of the body and the wall that stands it (module `heating`).
+- [Plasma (physics)](https://en.wikipedia.org/wiki/Plasma_(physics)): hot gas that has free electrons and can stop a radio wave (module `plasma`).
+- [Parachute](https://en.wikipedia.org/wiki/Parachute): a canopy that slows a load and the wind that moves it (module `parachute`).
+
+## Words to know
+
+- **Uncertainty:** how far a result can lie from the true value. See [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+- **Standard deviation:** the usual size of the scatter of a value. See [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+- **Ballistic coefficient:** how well a body keeps its speed in air. See [Ballistic coefficient](https://en.wikipedia.org/wiki/Ballistic_coefficient).
+- **Scale height:** the height over which the air density falls by a factor of e. See [Scale height](https://en.wikipedia.org/wiki/Scale_height).
+- **Lift-to-drag ratio:** the lift of a body divided by its drag. See [Lift-to-drag ratio](https://en.wikipedia.org/wiki/Lift-to-drag_ratio).
+- **Drag coefficient:** a number for the air force on a shape. See [Drag coefficient](https://en.wikipedia.org/wiki/Drag_coefficient).
+- **g (gravity unit):** the pull of gravity on Earth, used as a unit of load. See [g-force](https://en.wikipedia.org/wiki/G-force).
+- **Runge-Kutta method:** a step-by-step way to solve a differential equation. See [Runge-Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+- **Bisection:** a search that halves an interval until it finds the answer. See [Bisection method](https://en.wikipedia.org/wiki/Bisection_method).
+- **Stagnation point:** the point at the nose where the flow stops. See [Stagnation point](https://en.wikipedia.org/wiki/Stagnation_point).
+- **Emissivity:** how well a surface radiates heat. See [Emissivity](https://en.wikipedia.org/wiki/Emissivity).
+- **Stefan-Boltzmann law:** the heat that a hot surface radiates grows with the fourth power of its temperature. See [Stefan\u2013Boltzmann law](https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_law).
+- **Ablation:** a shield that loses material as it takes up heat. See [Ablation](https://en.wikipedia.org/wiki/Ablation).
+- **Mach number:** the speed divided by the speed of sound. See [Mach number](https://en.wikipedia.org/wiki/Mach_number).
+- **Saha equation:** the share of atoms that lose an electron in a hot gas. See [Saha ionization equation](https://en.wikipedia.org/wiki/Saha_ionization_equation).
+- **Plasma frequency:** the frequency below which a plasma stops a radio wave. See [Plasma oscillation](https://en.wikipedia.org/wiki/Plasma_oscillation).
+- **Debye length:** the distance over which electrons hide a charge. See [Debye length](https://en.wikipedia.org/wiki/Debye_length).
+- **Refractive index:** how much a medium bends and slows a wave. See [Refractive index](https://en.wikipedia.org/wiki/Refractive_index).
+- **Decibel (dB):** a log unit for the loss of a signal. See [Decibel](https://en.wikipedia.org/wiki/Decibel).
+- **Dynamic pressure:** the pressure of moving air, `rho V^2 / 2`. See [Dynamic pressure](https://en.wikipedia.org/wiki/Dynamic_pressure).
+- **Covariance matrix:** the table of the scatter of two or more values and how they move together. See [Covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix).
+
+## How the parts fit together
+
+![Map of the four function groups and the usual flow between them](../images/edl-call-map.svg)
+
+![Entry angle of a body: a path that meets the local horizon, negative below it (illustration, not to scale)](../images/entry-angle.svg)
+
+- `entry`: [`ballistic_coefficient`](#module-entry-ballistic-and-lifting-entry) feeds `ballistic_entry_speed` and `ballistic_peak_deceleration`. Use `integrate_entry` in place of the closed forms when gravity and the curve of the path matter.
+- `entry` to `heating`: the speed and the density along the path are the inputs of `convective_heat_flux`. Then `radiative_equilibrium_temperature` turns the flux into a wall temperature, and `ablated_mass_per_area` turns a heat load into a mass.
+- `entry` to `plasma`: the temperature and pressure behind the shock go to `ionization_fraction`, then `electron_density`, then `plasma_frequency` or `is_blacked_out`.
+- `parachute`: `descent_rate` or `drag_area_for_rate` sizes the canopy, `canopy_diameter` gives its size, `opening_load` gives the shock at opening and `wind_drift` gives the drift. `landing_ellipse` turns a covariance into an ellipse.
+- Plain call first. Use `_u` in place of it when inputs have a standard deviation, and `_propagate` when you need the gradient.
+
 ## Types
 
 - `Measured<f64>`: a value and its standard deviation (`Measured::new`, `Measured::exact`).
@@ -27,6 +92,8 @@ assert!(low < value && value < high);
 ## Module `exact`
 
 - `exact::fraction(num, den) -> Option<f64>`: the `f64` nearest to `num/den`; `None` when `den` is below 1 or a part is above 2^53 in size.
+
+**How it fits:** Use `exact::fraction` to build a number from two integers before you pass it to any other function.
 
 ## Module `entry`: ballistic and lifting entry
 
@@ -66,6 +133,8 @@ assert!(u.std_dev > 0.9 && u.std_dev < 1.2);
 The peak deceleration does not depend on the ballistic coefficient; the coefficient sets the height of the peak. The closed forms use a straight path and no gravity. `integrate_entry` keeps gravity and the curvature of the path. Its peaks are taken at the step points: use a small step. `entry_corridor` stops each bisection when the bracket is narrower than `tolerance`.
 
 When not to use this: entry with strong changes of drag with Mach number, winds, three-dimensional paths or a certified safety analysis; use a trajectory program.
+
+**How it fits:** Call `ballistic_coefficient` before `ballistic_entry_speed`. Use `integrate_entry` in place of the closed forms when gravity matters, and `entry_corridor` after it to find the limits of the angle. It uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) and a [Runge-Kutta method](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods). Pass the speed to [`convective_heat_flux`](#module-heating-stagnation-point-heating-wall-temperature-and-first-heat-shield-estimates).
 
 ## Module `heating`: stagnation-point heating, wall temperature and first heat shield estimates
 
@@ -107,6 +176,8 @@ The wall temperature for this flux and an emissivity of 0.85 (standard deviation
 
 When not to use this: the design of a heat shield. The relations are for one point, a cold wall and gas in equilibrium; use flow simulation and material tests.
 
+**How it fits:** Call [`ballistic_entry_speed`](#module-entry-ballistic-and-lifting-entry) or `integrate_entry` first, to get the speed at a height. Then call `convective_heat_flux`, then `radiative_equilibrium_temperature` for the wall. Use `mixture_coefficient` in place of one gas set for a gas mixture.
+
 ## Module `plasma`: ionization, plasma quantities and radio blackout
 
 This module computes how many free electrons a hot gas has and what they do to a radio wave: the plasma frequency, the density at which a wave of a given frequency is stopped, the Debye length, the refractive index and the loss of a wave in a layer. It is for a first check of whether a radio link (for example GPS L1 at 1575.42 MHz) can pass a plasma layer.
@@ -142,6 +213,8 @@ assert!(is_blacked_out(1e17, 1575.42e6).unwrap());
 
 When not to use this: a prediction of the blackout of a real vehicle. That needs the flow field with chemistry. A magnetic field and edges with reflection are left out.
 
+**How it fits:** Call `ionization_fraction` before `electron_density`, and `electron_density` before `plasma_frequency` and `is_blacked_out`. The [Saha ionization equation](https://en.wikipedia.org/wiki/Saha_ionization_equation) sets the fraction. The temperature of the gas comes from your flow model, not from [`convective_heat_flux`](#module-heating-stagnation-point-heating-wall-temperature-and-first-heat-shield-estimates).
+
 ## Module `parachute`
 
 This module computes how fast a parachute descends, how large the canopy is, how long it takes to fill, how large the load at opening is and how far the wind carries the load. A designer of a small recovery system or a student of descent and landing needs these numbers for a first estimate.
@@ -175,6 +248,8 @@ assert!((u.std_dev / u.value - 0.025).abs() < 1e-9);
 ```
 
 When not to use this: a parachute that carries a person, or any jump. Use the data of the maker, drop tests and the rules of the authority.
+
+**How it fits:** Call `descent_rate` before `canopy_diameter` and `filling_time`, and `filling_time` before `opening_load`. Use `drag_area_for_rate` in place of `descent_rate` when the target rate is known. Call `wind_drift` before `landing_ellipse`. Use [`plasma_frequency`](#module-plasma-ionization-plasma-quantities-and-radio-blackout) only when you also study radio.
 
 ## Java
 

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330" role="img">
+<title>Map of the function groups</title>
+<desc>Four groups of functions: entry gives speed and deceleration, heating gives heat flux and wall temperature, plasma gives electron density and attenuation, parachute gives descent rate and drift. Arrows show which group feeds which.</desc>
+<style>
+rect{fill:#f3f6fa;stroke:#4a6fa5;stroke-width:2}
+text{font:14px sans-serif;fill:#1b2a41}
+path{stroke:#4a6fa5;stroke-width:2;fill:none}
+@media (prefers-color-scheme:dark){rect{fill:#1e2733;stroke:#8fb4e8}text{fill:#e6edf5}path{stroke:#8fb4e8}}
+</style>
+<rect x="20" y="20" width="270" height="110" rx="8"/>
+<text x="35" y="48">entry</text>
+<text x="35" y="72">ballistic_entry_speed</text>
+<text x="35" y="94">ballistic_peak_deceleration</text>
+<text x="35" y="116">integrate_entry</text>
+<rect x="350" y="20" width="270" height="110" rx="8"/>
+<text x="365" y="48">heating</text>
+<text x="365" y="72">convective_heat_flux</text>
+<text x="365" y="94">radiative_equilibrium_temperature</text>
+<text x="365" y="116">recession_depth</text>
+<rect x="20" y="200" width="270" height="110" rx="8"/>
+<text x="35" y="228">plasma</text>
+<text x="35" y="252">electron_density</text>
+<text x="35" y="274">plasma_frequency</text>
+<text x="35" y="296">is_blacked_out</text>
+<rect x="350" y="200" width="270" height="110" rx="8"/>
+<text x="365" y="228">parachute</text>
+<text x="365" y="252">descent_rate</text>
+<text x="365" y="274">opening_load</text>
+<text x="365" y="296">wind_drift</text>
+<path d="M290 75 H350 M342 68 L350 75 L342 82"/>
+<path d="M155 130 V200 M148 192 L155 200 L162 192"/>
+<path d="M485 130 V165 H155"/>
+<path d="M290 255 H350 M342 248 L350 255 L342 262"/>
+</svg>
