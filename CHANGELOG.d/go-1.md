@@ -1,0 +1,1 @@
+- Add eight Go batch calls with oracle replay tests, length checks and indexed element errors; document the existing settings equivalents.

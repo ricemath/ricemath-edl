@@ -13,3 +13,7 @@ this brings back lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | settings_apply_yaml | the name is `Settings.ApplyYAML` |
+| go | settings_fingerprint | the name is `Settings.Fingerprint` |
+| go | settings_info_count | the name is `len(SettingsInfo())` |
+| go | settings_yaml | the name is `Settings.YAML` |
