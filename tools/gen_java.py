@@ -146,9 +146,9 @@ def batch_text(d: dict, decls: dict) -> str:
         lines.append("<p>A calibration key is required in the options.")
     args_doc = [f"@param {name} the column of {arg} inputs"
                 for name, arg in zip(names, d["spec"]["args"], strict=True)]
-    short = doc(lines + args_doc + ["@return a new result array, empty for empty inputs"])
-    longdoc = doc(lines + ["@param options the settings or calibration of the scalar call"] + args_doc
-                  + ["@return a new result array, empty for empty inputs"])
+    short = doc([*lines, *args_doc, "@return a new result array, empty for empty inputs"])
+    longdoc = doc([*lines, "@param options the settings or calibration of the scalar call",
+                   *args_doc, "@return a new result array, empty for empty inputs"])
     return (short + f"\n    public static double[] {name}({params}) {{\n"
             f"        return {name}(Options.NONE, {passing});\n    }}\n\n" + longdoc
             + f"\n    public static double[] {name}(Options options, {params}) {{\n"
