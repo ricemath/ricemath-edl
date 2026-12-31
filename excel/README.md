@@ -77,6 +77,8 @@ The default settings are in the library. These functions change them for the who
 | `SETTINGS_FROM_YAML(text)` | applies the text of a `.yml` file; gives the number of lines applied |
 | `SETTINGS_FROM_ENV(text)` | applies lines `RICEMATH_EDL_NAME=value`; gives the number of lines applied |
 | `SETTINGS_SET(key, value, std_dev)` | sets one number, with an optional standard deviation |
+| `SETTINGS_SET_FRACTION(key, numerator, denominator)` | sets one number as an exact fraction; resets its standard deviation to zero |
+| `SETTINGS_VALIDATE()` | validates the current settings through the core parser; gives true on success |
 | `SETTINGS_YAML()` | gives the settings as text in YAML format |
 | `SETTINGS_DESCRIBE()` | gives a table: key, value, std_dev and origin (`default`, `text`, `program` or the file or variable) |
 
@@ -86,8 +88,13 @@ In Node code you also have `settingsFromFile(path)` (a `.yml` or `.env` file) an
 ## Functions
 
 Each function has the plain form, and the forms `_U` and `_PROPAGATE` where they are listed. Units are SI.
-Calls with arrays or structures (`*_batch`, `parachute_wind_drift`, `parachute_landing_ellipse`,
-`heating_mixture_coefficient`) are not in this version.
+The C `_batch` calls use the corresponding plain worksheet function with range inputs; a scalar input is broadcast to every cell.
+The C `_with` calls use the corresponding plain function with its optional final `settings` argument.
+The exported `Settings` class provides `new Settings()`, `applyYaml(text)`, `get(key)`, `setNamed(key, setKey)` and
+`fingerprint()` (a BigInt in JavaScript). Dispose each instance when finished.
+The WebAssembly JavaScript bridge cannot marshal the structured calls `heating_mixture_coefficient`,
+`parachute_wind_drift`, `parachute_landing_ellipse` and `parachute_within_deployment_limits`, or the C setting-info catalogue.
+[Language coverage](../docs/language-coverage.md) gives the reason for each excluded call and the names of the existing calls.
 
 ### entry
 
