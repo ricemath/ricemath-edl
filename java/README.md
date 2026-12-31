@@ -10,6 +10,39 @@ another unit is in the name of the argument.
 
 ## Install
 
+Add one dependency. The jar holds the native library of each platform, so no C library is needed.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-edl</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-edl:0.1.0'
+```
+
+Run your program with `--enable-native-access=ALL-UNNAMED`. The jar holds libraries for these platforms:
+
+- linux-x86_64
+- linux-aarch64
+- macos-x86_64
+- macos-aarch64
+- windows-x86_64
+
+With no setting, the package reads `native/<os>-<arch>/<file>` from the jar, writes it to a private
+temporary folder, loads it and removes it at the end. A platform that the jar does not hold gives an
+error that names the platform and the property `ricemath.edl.lib`. A library path in the system property
+`ricemath.edl.lib` or in the variable `JRICEMATHEDL_LIB` goes first.
+
+## Build from source
+
 Build the C library, then compile the package from the source folder. No network is needed.
 
 ```sh
@@ -18,10 +51,8 @@ mkdir -p build
 javac --release 22 -d build java/src/com/ricemath/edl/*.java java/generated/com/ricemath/edl/*.java
 ```
 
-Put the folder `build` on the class path and run your program with
-`--enable-native-access=ALL-UNNAMED`. The package looks for the C library in the system property
-`ricemath.edl.lib`, in the variable `JRICEMATHEDL_LIB`, in `java/lib/`, then in `target/release` and
-`target/debug` of a checkout (the current folder and each folder above it).
+Put the folder `build` on the class path. In a checkout the package also looks in `java/lib/`, then in
+`target/release` and `target/debug` (the current folder and each folder above it).
 
 ## First call
 
