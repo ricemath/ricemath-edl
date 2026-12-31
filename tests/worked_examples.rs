@@ -20,6 +20,10 @@ fn worked_examples_check_passes_and_catches_a_wrong_number() {
         .current_dir(root)
         .output()
         .expect("checker runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains("worked examples self-test: ok"));
 }
