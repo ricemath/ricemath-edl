@@ -1,0 +1,1 @@
+- Let offline npm packaging subprocesses share the existing 55-second test deadline, with cancellation and retained failure diagnostics, instead of imposing a separate 20-second limit on each command.

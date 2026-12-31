@@ -9,10 +9,24 @@ import { promisify } from 'node:util';
 
 const root = resolve(import.meta.dirname, '../..');
 
-test('subprocess cancellation stops work when the packaging deadline expires', async () => {
+test('subprocess cancellation stops work when the packaging deadline expires', { timeout: 1000 }, async () => {
   await assert.rejects(async () => run(
     process.execPath, ['-e', 'process.stdout.write("unexpected")'], root, AbortSignal.abort(),
   ), { name: 'AbortError' });
+});
+
+test('subprocess deadline cancels a running child', { timeout: 1000 }, async () => {
+  await assert.rejects(run(
+    process.execPath, ['-e', 'setInterval(() => {}, 1000)'], root, AbortSignal.timeout(50),
+  ), { name: 'AbortError' });
+});
+
+test('subprocess failure preserves exit status and diagnostics', { timeout: 1000 }, async () => {
+  await assert.rejects(run(process.execPath, ['-e', `
+    process.stdout.write('stdout diagnostic');
+    process.stderr.write('stderr diagnostic');
+    process.exitCode = 7;
+  `], root), { code: 7, stdout: 'stdout diagnostic', stderr: 'stderr diagnostic' });
 });
 
 const execute = promisify(execFile);
