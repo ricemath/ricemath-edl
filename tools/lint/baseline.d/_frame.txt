@@ -2,10 +2,10 @@
 capi/src/batch.rs 1
 capi/src/forms.rs 1
 capi/src/lib.rs 5
-capi/tests/batch.rs 2
-capi/tests/config_cases.rs 5
+capi/tests/batch.rs 1
+capi/tests/config_cases.rs 4
 capi/tests/heating.rs 4
-capi/tests/plasma_parachute.rs 7
+capi/tests/plasma_parachute.rs 6
 capi/tests/uncertain.rs 5
 examples/heating.rs 2
 examples/read_config.rs 1
@@ -18,8 +18,7 @@ src/parachute.rs 4
 src/plasma.rs 5
 src/settings.rs 1
 src/uncertain.rs 3
-tests/exact_numbers.rs 1
 tests/heating.rs 1
 wasm/src/lib.rs 1
 wasm/tests/blocks.rs 2
-wasm/tests/native_bits.rs 4
+wasm/tests/native_bits.rs 3
