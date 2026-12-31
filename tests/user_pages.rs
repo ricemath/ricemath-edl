@@ -215,4 +215,3 @@ fn assistant_python(arguments: &[&str]) {
         String::from_utf8_lossy(&result.stderr)
     );
 }
-
