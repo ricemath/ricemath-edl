@@ -1,7 +1,6 @@
 //! Tests of the `_batch` exports: bits of the plain call, length error, bad element, 4 threads.
 #![expect(
     clippy::multiple_unsafe_ops_per_block,
-    clippy::borrow_as_ptr,
     reason = "the test calls the C functions with raw pointers"
 )]
 
@@ -29,10 +28,10 @@ fn block(yaml: &str) -> Vec<u64> {
     let mut d = detail();
     // SAFETY: `b` is aligned to 8 bytes and has the size of the block; the text pointer is valid.
     unsafe {
-        assert_eq!(rm_edl_settings_default(s, &mut d), RM_EDL_OK);
+        assert_eq!(rm_edl_settings_default(s, &raw mut d), RM_EDL_OK);
         let mut n = 0;
         assert_eq!(
-            rm_edl_settings_apply_yaml(s, yaml.as_ptr(), yaml.len(), &mut n, &mut d),
+            rm_edl_settings_apply_yaml(s, yaml.as_ptr(), yaml.len(), &raw mut n, &raw mut d),
             RM_EDL_OK
         );
     }
@@ -58,8 +57,8 @@ fn descent_rate_batch_has_the_bits_of_the_plain_call() {
             100,
             out.as_mut_ptr(),
             100,
-            &mut bad,
-            &mut d,
+            &raw mut bad,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_EDL_OK);
@@ -84,7 +83,7 @@ fn length_error_leaves_the_output_unchanged() {
             out.as_mut_ptr(),
             3,
             core::ptr::null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_EDL_LENGTH_MISMATCH);
@@ -99,7 +98,7 @@ fn length_error_leaves_the_output_unchanged() {
             out.as_mut_ptr(),
             4,
             core::ptr::null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_EDL_NULL_POINTER);
@@ -121,8 +120,8 @@ fn bad_element_gives_nan_status_and_index() {
             3,
             out.as_mut_ptr(),
             3,
-            &mut bad,
-            &mut d,
+            &raw mut bad,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_EDL_OUT_OF_RANGE);
@@ -147,7 +146,7 @@ fn four_threads_with_own_settings_match_the_single_thread() {
                 out.as_mut_ptr(),
                 n.len(),
                 core::ptr::null_mut(),
-                &mut d,
+                &raw mut d,
             )
         };
         assert_eq!(st, RM_EDL_OK);
@@ -169,7 +168,7 @@ fn four_threads_with_own_settings_match_the_single_thread() {
                             out.as_mut_ptr(),
                             n.len(),
                             core::ptr::null_mut(),
-                            &mut d,
+                            &raw mut d,
                         )
                     };
                     assert_eq!(st, RM_EDL_OK);

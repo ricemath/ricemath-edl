@@ -4,7 +4,6 @@
 #![expect(
     clippy::undocumented_unsafe_blocks,
     clippy::multiple_unsafe_ops_per_block,
-    clippy::borrow_as_ptr,
     clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::too_many_lines,
@@ -111,30 +110,42 @@ fn plasma_reference_rows_match_rust_bits() {
                     rm_edl_plasma_ionization_fraction(x[0], x[1], x[2], x[3], o, d)
                 }),
                 ok(|o, d| unsafe {
-                    rm_edl_plasma_ionization_fraction_with(&s, x[0], x[1], x[2], x[3], o, d)
+                    rm_edl_plasma_ionization_fraction_with(
+                        &raw const s,
+                        x[0],
+                        x[1],
+                        x[2],
+                        x[3],
+                        o,
+                        d,
+                    )
                 }),
                 plasma::ionization_fraction(x[0], x[1], x[2], x[3]).unwrap(),
             ),
             "electron_density" => (
                 ok(|o, d| unsafe { rm_edl_plasma_electron_density(x[0], x[1], x[2], x[3], o, d) }),
                 ok(|o, d| unsafe {
-                    rm_edl_plasma_electron_density_with(&s, x[0], x[1], x[2], x[3], o, d)
+                    rm_edl_plasma_electron_density_with(&raw const s, x[0], x[1], x[2], x[3], o, d)
                 }),
                 plasma::electron_density(x[0], x[1], x[2], x[3]).unwrap(),
             ),
             "plasma_frequency" => (
                 ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency(x[0], o, d) }),
-                ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&s, x[0], o, d) }),
+                ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&raw const s, x[0], o, d) }),
                 plasma::plasma_frequency(x[0]).unwrap(),
             ),
             "critical_electron_density" => (
                 ok(|o, d| unsafe { rm_edl_plasma_critical_electron_density(x[0], o, d) }),
-                ok(|o, d| unsafe { rm_edl_plasma_critical_electron_density_with(&s, x[0], o, d) }),
+                ok(|o, d| unsafe {
+                    rm_edl_plasma_critical_electron_density_with(&raw const s, x[0], o, d)
+                }),
                 plasma::critical_electron_density(x[0]).unwrap(),
             ),
             "debye_length" => (
                 ok(|o, d| unsafe { rm_edl_plasma_debye_length(x[0], x[1], o, d) }),
-                ok(|o, d| unsafe { rm_edl_plasma_debye_length_with(&s, x[0], x[1], o, d) }),
+                ok(|o, d| unsafe {
+                    rm_edl_plasma_debye_length_with(&raw const s, x[0], x[1], o, d)
+                }),
                 plasma::debye_length(x[0], x[1]).unwrap(),
             ),
             "plasma_attenuation_db_per_m" => (
@@ -142,7 +153,14 @@ fn plasma_reference_rows_match_rust_bits() {
                     rm_edl_plasma_plasma_attenuation_db_per_m(x[0], x[1], x[2], o, d)
                 }),
                 ok(|o, d| unsafe {
-                    rm_edl_plasma_plasma_attenuation_db_per_m_with(&s, x[0], x[1], x[2], o, d)
+                    rm_edl_plasma_plasma_attenuation_db_per_m_with(
+                        &raw const s,
+                        x[0],
+                        x[1],
+                        x[2],
+                        o,
+                        d,
+                    )
                 }),
                 plasma::plasma_attenuation_db_per_m(x[0], x[1], x[2]).unwrap(),
             ),
@@ -151,7 +169,15 @@ fn plasma_reference_rows_match_rust_bits() {
                     rm_edl_plasma_layer_attenuation_db(x[0], x[1], x[2], x[3], o, d)
                 }),
                 ok(|o, d| unsafe {
-                    rm_edl_plasma_layer_attenuation_db_with(&s, x[0], x[1], x[2], x[3], o, d)
+                    rm_edl_plasma_layer_attenuation_db_with(
+                        &raw const s,
+                        x[0],
+                        x[1],
+                        x[2],
+                        x[3],
+                        o,
+                        d,
+                    )
                 }),
                 plasma::layer_attenuation_db(x[0], x[1], x[2], x[3]).unwrap(),
             ),
@@ -170,7 +196,13 @@ fn plasma_reference_rows_match_rust_bits() {
                     );
                     assert_eq!(
                         rm_edl_plasma_plasma_refractive_index_with(
-                            &s, x[0], x[1], x[2], &raw mut c, &raw mut e, &raw mut d
+                            &raw const s,
+                            x[0],
+                            x[1],
+                            x[2],
+                            &raw mut c,
+                            &raw mut e,
+                            &raw mut d
                         ),
                         RM_EDL_OK
                     );
@@ -199,7 +231,7 @@ fn plasma_blackout_matches_rust_and_flags() {
                 RM_EDL_OK
             );
             assert_eq!(
-                rm_edl_plasma_is_blacked_out_with(&s, n, f, &raw mut b, &raw mut d),
+                rm_edl_plasma_is_blacked_out_with(&raw const s, n, f, &raw mut b, &raw mut d),
                 RM_EDL_OK
             );
         }
@@ -214,7 +246,7 @@ fn plasma_blackout_matches_rust_and_flags() {
             RM_EDL_OUT_OF_RANGE
         );
         assert_eq!(
-            rm_edl_plasma_is_blacked_out_with(&s, 1e17, -1.0, &raw mut a, &raw mut d),
+            rm_edl_plasma_is_blacked_out_with(&raw const s, 1e17, -1.0, &raw mut a, &raw mut d),
             RM_EDL_OUT_OF_RANGE
         );
         assert_eq!(
@@ -230,25 +262,25 @@ fn plasma_invalid_inputs_and_changed_settings() {
     let s = block();
     bad(|o, d| unsafe { rm_edl_plasma_ionization_fraction(-1.0, 1e4, 14.5, 2.25, o, d) });
     bad(|o, d| unsafe {
-        rm_edl_plasma_ionization_fraction_with(&s, 8000.0, 0.0, 14.5, 2.25, o, d)
+        rm_edl_plasma_ionization_fraction_with(&raw const s, 8000.0, 0.0, 14.5, 2.25, o, d)
     });
     bad(|o, d| unsafe { rm_edl_plasma_electron_density(8000.0, 1e4, -1.0, 2.25, o, d) });
     bad(|o, d| unsafe {
-        rm_edl_plasma_electron_density_with(&s, 8000.0, 1e4, 14.5, f64::NAN, o, d)
+        rm_edl_plasma_electron_density_with(&raw const s, 8000.0, 1e4, 14.5, f64::NAN, o, d)
     });
     bad(|o, d| unsafe { rm_edl_plasma_plasma_frequency(-1.0, o, d) });
-    bad(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&s, f64::NAN, o, d) });
+    bad(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&raw const s, f64::NAN, o, d) });
     bad(|o, d| unsafe { rm_edl_plasma_critical_electron_density(0.0, o, d) });
-    bad(|o, d| unsafe { rm_edl_plasma_critical_electron_density_with(&s, -1.0, o, d) });
+    bad(|o, d| unsafe { rm_edl_plasma_critical_electron_density_with(&raw const s, -1.0, o, d) });
     bad(|o, d| unsafe { rm_edl_plasma_debye_length(0.0, 1e18, o, d) });
-    bad(|o, d| unsafe { rm_edl_plasma_debye_length_with(&s, 6000.0, 0.0, o, d) });
+    bad(|o, d| unsafe { rm_edl_plasma_debye_length_with(&raw const s, 6000.0, 0.0, o, d) });
     bad(|o, d| unsafe { rm_edl_plasma_plasma_attenuation_db_per_m(1e17, 0.0, 1e9, o, d) });
     bad(|o, d| unsafe {
-        rm_edl_plasma_plasma_attenuation_db_per_m_with(&s, 1e17, 1e9, -1.0, o, d)
+        rm_edl_plasma_plasma_attenuation_db_per_m_with(&raw const s, 1e17, 1e9, -1.0, o, d)
     });
     bad(|o, d| unsafe { rm_edl_plasma_layer_attenuation_db(1e17, 2e9, 1e9, -0.1, o, d) });
     bad(|o, d| unsafe {
-        rm_edl_plasma_layer_attenuation_db_with(&s, 1e17, 2e9, 1e9, f64::NAN, o, d)
+        rm_edl_plasma_layer_attenuation_db_with(&raw const s, 1e17, 2e9, 1e9, f64::NAN, o, d)
     });
     let (mut a, mut b) = (1.5, 2.5);
     let mut d = detail();
@@ -262,7 +294,13 @@ fn plasma_invalid_inputs_and_changed_settings() {
         );
         assert_ne!(
             rm_edl_plasma_plasma_refractive_index_with(
-                &s, 1e17, 0.0, 1e9, &raw mut a, &raw mut b, &raw mut d
+                &raw const s,
+                1e17,
+                0.0,
+                1e9,
+                &raw mut a,
+                &raw mut b,
+                &raw mut d
             ),
             RM_EDL_OK
         );
@@ -278,8 +316,9 @@ fn plasma_invalid_inputs_and_changed_settings() {
     let mut t = block();
     set(&mut t, "constants.elementary_charge", 1.7e-19);
     let rust = plasma::plasma_frequency_with(&t, 1e17).unwrap();
-    let base = ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&s, 1e17, o, d) });
-    let changed = ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&t, 1e17, o, d) });
+    let base = ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&raw const s, 1e17, o, d) });
+    let changed =
+        ok(|o, d| unsafe { rm_edl_plasma_plasma_frequency_with(&raw const t, 1e17, o, d) });
     assert_ne!(base, changed);
     assert_eq!(changed.to_bits(), rust.to_bits());
 }
@@ -353,7 +392,16 @@ fn parachute_reference_rows_match_rust_bits() {
                     rm_edl_parachute_opening_load_g(x[0], x[1], x[2], x[3], x[4], o, d)
                 });
                 let with = ok(|o, d| unsafe {
-                    rm_edl_parachute_opening_load_g_with(&s, x[0], x[1], x[2], x[3], x[4], o, d)
+                    rm_edl_parachute_opening_load_g_with(
+                        &raw const s,
+                        x[0],
+                        x[1],
+                        x[2],
+                        x[3],
+                        x[4],
+                        o,
+                        d,
+                    )
                 });
                 assert_eq!(with.to_bits(), want.to_bits());
                 (plain, want)
@@ -374,17 +422,19 @@ fn parachute_limits_ellipse_invalid_and_changed_settings() {
     bad(|o, d| unsafe { rm_edl_parachute_filling_time(1.0, -1.0, 50.0, o, d) });
     bad(|o, d| unsafe { rm_edl_parachute_opening_load(f64::NAN, 4.0, 1.5, 0.5, o, d) });
     bad(|o, d| unsafe { rm_edl_parachute_opening_load_g(2e3, 4.0, 1.5, 0.5, 0.0, o, d) });
-    bad(|o, d| unsafe { rm_edl_parachute_opening_load_g_with(&s, 2e3, 4.0, 1.5, 0.5, -1.0, o, d) });
+    bad(|o, d| unsafe {
+        rm_edl_parachute_opening_load_g_with(&raw const s, 2e3, 4.0, 1.5, 0.5, -1.0, o, d)
+    });
 
     // Changed setting: standard gravity.
     let mut t = block();
     set(&mut t, "standard_gravity", 9.0);
     let rust = parachute::opening_load_g_with(&t, 2e3, 40.0, 1.5, 0.5, 100.0).unwrap();
     let base = ok(|o, d| unsafe {
-        rm_edl_parachute_opening_load_g_with(&s, 2e3, 40.0, 1.5, 0.5, 100.0, o, d)
+        rm_edl_parachute_opening_load_g_with(&raw const s, 2e3, 40.0, 1.5, 0.5, 100.0, o, d)
     });
     let changed = ok(|o, d| unsafe {
-        rm_edl_parachute_opening_load_g_with(&t, 2e3, 40.0, 1.5, 0.5, 100.0, o, d)
+        rm_edl_parachute_opening_load_g_with(&raw const t, 2e3, 40.0, 1.5, 0.5, 100.0, o, d)
     });
     assert_ne!(base, changed);
     assert_eq!(changed.to_bits(), rust.to_bits());
@@ -415,7 +465,13 @@ fn parachute_limits_ellipse_invalid_and_changed_settings() {
         for (m, q) in [(1.0, 500.0), (3.0, 100.0)] {
             let want = parachute::within_deployment_limits(m, q, &rl).unwrap();
             assert_eq!(
-                rm_edl_parachute_within_deployment_limits(m, q, &lim, &raw mut out, &raw mut d),
+                rm_edl_parachute_within_deployment_limits(
+                    m,
+                    q,
+                    &raw const lim,
+                    &raw mut out,
+                    &raw mut d
+                ),
                 RM_EDL_OK
             );
             assert_eq!(
@@ -437,7 +493,13 @@ fn parachute_limits_ellipse_invalid_and_changed_settings() {
         }
         out.all = 9;
         assert_ne!(
-            rm_edl_parachute_within_deployment_limits(-1.0, 500.0, &lim, &raw mut out, &raw mut d),
+            rm_edl_parachute_within_deployment_limits(
+                -1.0,
+                500.0,
+                &raw const lim,
+                &raw mut out,
+                &raw mut d
+            ),
             RM_EDL_OK
         );
         assert_eq!(out.all, 9);
