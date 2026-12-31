@@ -315,6 +315,13 @@ The package `ricemath.edl` in `matlab/` has the functions of this page that take
 ## Other languages
 
 The functions of this page are also in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`, package `Math::RiceMath::Edl`), with the same names, units and errors.
+Perl also has eight array calls (`ballistic_entry_speed_batch`, `convective_heat_flux_batch`,
+`canopy_diameter_batch`, `descent_rate_batch`, `drag_area_for_rate_batch`, `filling_time_batch`,
+`plasma_attenuation_db_per_m_batch`, `plasma_frequency_batch`) and the record or flag calls
+`mixture_coefficient`, `within_deployment_limits`, `wind_drift`, `landing_ellipse` and
+`is_blacked_out`. Their argument and result forms are in [the Perl page](../../perl/README.md#arrays-and-records).
+
+
 Fortran: each function has the same name in the Fortran package `ricemath_edl` (`fortran/README.md`), for plain numbers and for `measured` numbers.
 
 ---
@@ -323,9 +330,3 @@ Fortran: each function has the same name in the Fortran package `ricemath_edl` (
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-edl/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-edl/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Perl also has eight array calls (`ballistic_entry_speed_batch`, `convective_heat_flux_batch`,
-`canopy_diameter_batch`, `descent_rate_batch`, `drag_area_for_rate_batch`, `filling_time_batch`,
-`plasma_attenuation_db_per_m_batch`, `plasma_frequency_batch`) and the record or flag calls
-`mixture_coefficient`, `within_deployment_limits`, `wind_drift`, `landing_ellipse` and
-`is_blacked_out`. Their argument and result forms are in [the Perl page](../../perl/README.md#arrays-and-records).
