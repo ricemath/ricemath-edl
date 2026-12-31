@@ -5,10 +5,6 @@
     clippy::indexing_slicing,
     reason = "table rows are indexed by their own positions"
 )]
-#![expect(
-    clippy::unreadable_literal,
-    reason = "literals are written as generated"
-)]
 
 use crate::config::{ConfigError, ConfigErrorKind, Spec};
 use crate::uncertain::Measured;
@@ -76,22 +72,22 @@ impl Constants {
         key: "codata2022_iau2015",
         citation: "CODATA 2022, arXiv:2409.03787 (Tables XXXII, XXXIII); IAU 2015 B3, arXiv:1605.09788 (Table 1, Section 5); IAU 2015 B2, arXiv:1510.06262 (Eq. 1); IAU 2012 B2, arXiv:1510.07674 (Endnote 4); arXiv:1409.7583 (list of time units); read: direct",
         gravitational_constant: m(6.67430e-11, 0.00015e-11),
-        speed_of_light: m(299792458.0, 0.0),
-        planck_constant: m(6.62607015e-34, 0.0),
-        boltzmann_constant: m(1.380649e-23, 0.0),
-        elementary_charge: m(1.602176634e-19, 0.0),
-        stefan_boltzmann_constant: m(5.6703744191844294e-08, 0.0),
-        proton_mass: m(1.67262192595e-27, 0.00000000052e-27),
-        electron_mass: m(9.1093837139e-31, 0.0000000028e-31),
-        atomic_mass_constant: m(1.66053906892e-27, 0.00000000052e-27),
-        thomson_cross_section: m(6.6524587051e-29, 0.0000000062e-29),
-        solar_mass_parameter: m(1.3271244e20, 0.0),
+        speed_of_light: m(299_792_458.0, 0.0),
+        planck_constant: m(6.626_070_15e-34, 0.0),
+        boltzmann_constant: m(1.380_649e-23, 0.0),
+        elementary_charge: m(1.602_176_634e-19, 0.0),
+        stefan_boltzmann_constant: m(5.670_374_419_184_429_4e-08, 0.0),
+        proton_mass: m(1.672_621_925_95e-27, 0.000_000_000_52e-27),
+        electron_mass: m(9.109_383_713_9e-31, 0.000_000_002_8e-31),
+        atomic_mass_constant: m(1.660_539_068_92e-27, 0.000_000_000_52e-27),
+        thomson_cross_section: m(6.652_458_705_1e-29, 0.000_000_006_2e-29),
+        solar_mass_parameter: m(1.327_124_4e20, 0.0),
         solar_luminosity: m(3.828e26, 0.0),
         solar_radius: m(6.957e8, 0.0),
         bolometric_zero_point_luminosity: m(3.0128e28, 0.0),
-        astronomical_unit: m(149597870700.0, 0.0),
-        parsec: m(3.085677581491367e+16, 0.0),
-        julian_year: m(31557600.0, 0.0),
+        astronomical_unit: m(149_597_870_700.0, 0.0),
+        parsec: m(3.085_677_581_491_367e+16, 0.0),
+        julian_year: m(31_557_600.0, 0.0),
     };
 
     /// Keys of the named sets.
@@ -340,7 +336,7 @@ impl Settings {
     pub const DEFAULT: Self = Self {
         constants: Constants::CODATA2022_IAU2015,
         standard_gravity: m(9.80665, 0.0),
-        vacuum_permittivity: m(8.8541878188e-12, 0.0000000014e-12),
+        vacuum_permittivity: m(8.854_187_818_8e-12, 0.000_000_001_4e-12),
     };
 
     /// One entry for each numeric field and set field, in the order of `spec/settings.tsv`.

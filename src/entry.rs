@@ -16,9 +16,8 @@
     reason = "fixed-size arrays are indexed by constant or loop-bounded positions"
 )]
 #![expect(
-    clippy::many_single_char_names,
     clippy::float_cmp,
-    reason = "names follow the symbols of the formulas; tests and exact fixtures compare bits on purpose"
+    reason = "tests and exact fixtures compare bits on purpose"
 )]
 
 use crate::error::Error;

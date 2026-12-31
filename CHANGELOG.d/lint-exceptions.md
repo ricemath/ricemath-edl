@@ -1,0 +1,3 @@
+- Lint exceptions: removed `unreadable_literal` from `src/heating.rs`, `src/settings.rs` and `tests/entry_dynamics.rs` (underscores, same bits).
+- Check lint exception counts against the assembled writer parts once, including replacements and removals, even before generated files exist.
+- Run the lint-baseline regression in the repository-only exact-number test target, so packaged tests do not require unshipped tools. Keep baseline reductions in the lint-exceptions writer part.

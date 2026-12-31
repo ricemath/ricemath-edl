@@ -23,10 +23,9 @@
     reason = "fixed-size arrays are indexed by constant or loop-bounded positions"
 )]
 #![expect(
-    clippy::many_single_char_names,
     clippy::struct_excessive_bools,
     clippy::manual_midpoint,
-    reason = "names follow the symbols of the formulas; the record mirrors the flags of the settings; the form of the formula is kept for the same bits"
+    reason = "the record mirrors the flags of the settings; the form of the formula is kept for the same bits"
 )]
 
 use crate::entry::{Interval, POSITIVE, check, finite, propagate};

@@ -1,14 +1,15 @@
 //! Tests of the module `heating`: fixtures of `tools/oracle/heating.py` and the checks of the task text.
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::many_single_char_names,
-    clippy::unreadable_literal,
-    reason = "small counts convert to f64 exactly; names follow the symbols of the formulas; literals are written as generated"
-)]
 
 use ricemath_edl::heating::*;
 use ricemath_edl::{Error, Measured, Settings, UncertainError, WarningKind};
 use std::fs;
+
+/// The top 53 bits of `v` as a number in (0, 1), exact in f64.
+fn unit53(v: u64) -> f64 {
+    let hi = u32::try_from(v >> 43).unwrap_or(0);
+    let lo = u32::try_from((v >> 11) & 0xFFFF_FFFF).unwrap_or(0);
+    (f64::from(hi) * 4_294_967_296.0 + f64::from(lo) + 0.5) / 9_007_199_254_740_992.0
+}
 
 fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / b.abs().max(f64::MIN_POSITIVE)
@@ -162,7 +163,7 @@ fn check_value(name: &str) -> f64 {
 #[test]
 fn temperature_check_value() {
     let t = radiative_equilibrium_temperature(1.0e6, 0.85).unwrap();
-    assert!((t - 2134.235475).abs() < 5e-7);
+    assert!((t - 2_134.235_475).abs() < 5e-7);
     assert!(rel(t, check_value("check_temperature_1e6_0.85")) < 1e-12);
 }
 
@@ -333,7 +334,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        unit53(self.0)
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.next(), self.next());

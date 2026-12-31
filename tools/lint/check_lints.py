@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import runpy
 import sys
 import tomllib
 
@@ -63,9 +64,10 @@ def main() -> None:
             counts[rel] = counts.get(rel, 0) + len(re.findall(r"[\w:]+", names))
     text = "# Lint exceptions: path and count. A new exception adds its line.\n"
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
-    if "--write" in sys.argv:
+    if "--write" in sys.argv and BASE.is_file():
         BASE.write_text(text, encoding="utf-8")
-    old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
+    parts = runpy.run_path(str(ROOT / "tools/parts.py"))
+    old = parts["joined"](parts["here"](), parts["text_of"])["tools/lint/baseline.txt"]
     lines = [x for x in old.splitlines() if x and x[0] != "#"]
     if sorted(lines) != sorted(text.splitlines()[1:]):
         bad.append("tools/lint/baseline.txt: does not agree with the expect attributes")

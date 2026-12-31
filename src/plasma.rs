@@ -20,11 +20,10 @@
     reason = "fixed-size arrays are indexed by constant or loop-bounded positions"
 )]
 #![expect(
-    clippy::many_single_char_names,
     clippy::similar_names,
     clippy::trivially_copy_pass_by_ref,
     clippy::manual_midpoint,
-    reason = "names follow the symbols of the formulas; the signature is kept for the public call form; the form of the formula is kept for the same bits"
+    reason = "the signature is kept for the public call form; the form of the formula is kept for the same bits"
 )]
 
 use crate::entry::{Interval, NON_NEGATIVE, POSITIVE, check, finite, propagate};

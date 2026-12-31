@@ -1,16 +1,17 @@
 //! Tests of the module `entry`: fixtures of `tools/oracle/entry_dynamics.py` and the checks of the task text.
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::many_single_char_names,
-    clippy::unreadable_literal,
-    reason = "small counts convert to f64 exactly; names follow the symbols of the formulas; literals are written as generated"
-)]
 
 use ricemath_edl::entry::*;
 use ricemath_edl::{Error, Measured, Settings, UncertainError, WarningKind};
 use std::fs;
 
 const DEG: f64 = core::f64::consts::PI / 180.0;
+
+/// The top 53 bits of `v` as a number in (0, 1), exact in f64.
+fn unit53(v: u64) -> f64 {
+    let hi = u32::try_from(v >> 43).unwrap_or(0);
+    let lo = u32::try_from((v >> 11) & 0xFFFF_FFFF).unwrap_or(0);
+    (f64::from(hi) * 4_294_967_296.0 + f64::from(lo) + 0.5) / 9_007_199_254_740_992.0
+}
 
 fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / b.abs().max(f64::MIN_POSITIVE)
@@ -124,7 +125,7 @@ fn check_value(name: &str) -> f64 {
 fn numbers_of_the_task_text() {
     let a = ballistic_peak_deceleration_g(11000.0, -6.5 * DEG, 7200.0).unwrap();
     assert!(rel(a, check_value("check_peak_g_11000_6.5deg_7200")) < 1e-12);
-    assert!((a - 35.68342044).abs() < 1e-8);
+    assert!((a - 35.683_420_44).abs() < 1e-8);
     // The same number is the maximum of rho V(rho)^2 / (2 beta) over rho, for each beta.
     for beta in [50.0, 300.0, 4000.0] {
         let mut best = 0.0_f64;
@@ -137,7 +138,7 @@ fn numbers_of_the_task_text() {
         let rho_peak = ballistic_peak_density(beta, -6.5 * DEG, 7200.0).unwrap();
         let v = ballistic_entry_speed(11000.0, -6.5 * DEG, rho_peak, 7200.0, beta).unwrap();
         assert!(rel(rho_peak * v * v / (2.0 * beta) / 9.80665, a) < 1e-12);
-        assert!(rel(v / 11000.0, 0.6065306597) < 1e-9);
+        assert!(rel(v / 11000.0, 0.606_530_659_7) < 1e-9);
     }
     assert!(rel(check_value("check_max_over_density_g"), a) < 1e-12);
     assert!(
@@ -169,7 +170,7 @@ fn ranges_and_errors() {
 fn peak_with_surface_density() {
     let p = ballistic_peak_with_surface(11000.0, -6.5 * DEG, 1.2, 7200.0, 300.0).unwrap();
     assert!(p.reached);
-    assert!(rel(p.deceleration / 9.80665, 35.68342044) < 1e-9);
+    assert!(rel(p.deceleration / 9.80665, 35.683_420_44) < 1e-9);
     let q = ballistic_peak_with_surface(7000.0, -0.2, 1.2, 8000.0, 1.0e5).unwrap();
     assert!(!q.reached);
     assert_eq!(q.density, 1.2);
@@ -310,7 +311,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        unit53(self.0)
     }
 
     fn normal(&mut self) -> f64 {
