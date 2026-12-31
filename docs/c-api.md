@@ -108,6 +108,34 @@ cc -std=c99 -Icapi/include capi/examples/batch.c target/debug/libricemath_edl_ca
 ./batch
 ```
 
+## A complete program
+
+This program asks for the plasma frequency of one electron density with the default settings.
+
+```c
+#include <stdio.h>
+#include "ricemath_edl.h"
+
+int main(void) {
+  double block[64];
+  rm_edl_settings *s = (rm_edl_settings *)block;
+  rm_edl_detail_t d;
+  const double density = 1e16;
+  double hz = 0.0;
+  if (rm_edl_settings_size() > sizeof block) return 1;
+  if (rm_edl_settings_default(s, &d) != RM_EDL_OK) return 1;
+  if (rm_edl_plasma_plasma_frequency_batch(s, &density, 1, &hz, 1, NULL, &d) != RM_EDL_OK) return 1;
+  printf("plasma frequency %.3e 1/m^3 -> %.6e Hz\n", density, hz);
+  return 0;
+}
+```
+
+Output:
+
+```text
+plasma frequency 1.000e+16 1/m^3 -> 8.978663e+08 Hz
+```
+
 ## Other languages over this interface
 
 `python/` (ctypes), `wasm/` (WebAssembly) and `excel-xll/` (an XLL add-in for 64-bit Excel, static link; `excel-xll/build.sh`) call this header. `tools/gen_excel_xll.py` reads it to write the list of Excel functions.
