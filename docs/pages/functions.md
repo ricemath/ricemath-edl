@@ -93,7 +93,7 @@ assert!(low < value && value < high);
 
 - `exact::fraction(num, den) -> Option<f64>`: the `f64` nearest to `num/den`; `None` when `den` is below 1 or a part is above 2^53 in size.
 
-**How it fits:** Call `exact::fraction` before any function that needs an exact ratio as an input.
+**How it fits:** Use `exact::fraction` to build a number from two integers before you pass it to any other function.
 
 ## Module `entry`: ballistic and lifting entry
 
