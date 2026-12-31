@@ -50,7 +50,7 @@
 .apply <- function(s, fn, text, origin_text, file = NULL) {
   out <- .new_settings(.Call(C_edl_settings_copy, s$ptr), s$origin)
   before <- .Call(C_edl_settings_yaml, s$ptr)
-  res <- .edl_check(fn(out$ptr, text), file = file, text = text)
+  .edl_check(fn(out$ptr, text), file = file, text = text)
   out$origin <- .mark(before, .Call(C_edl_settings_yaml, out$ptr), origin_text, out$origin)
   out
 }

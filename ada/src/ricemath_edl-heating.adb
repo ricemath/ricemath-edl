@@ -204,6 +204,7 @@ package body Ricemath_Edl.Heating is
      ((Status => Kind, Arg => Names.To_Bounded_String (Arg), others => <>));
 
    --  The formulas of src/heating.rs. G gets the partial derivatives; Extra the variance of the set.
+   pragma Annotate (gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "The branch count follows the formula table of one function; a split would hide the formula.");
    function Core (F : Func; C : Ctx; V : Real_Array) return Core_Out is
       N : constant Positive := N_In (F);
       X : constant Real_Array (1 .. N) := V;
@@ -363,6 +364,7 @@ package body Ricemath_Edl.Heating is
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Fail (Not_Finite, Input_Name (F, 1));
    end Core;
+   pragma Annotate (gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Plain (F : Func; C : Ctx; V : Real_Array) return Result is
       O : constant Core_Out := Core (F, C, V);
