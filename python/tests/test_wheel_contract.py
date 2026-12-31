@@ -35,7 +35,10 @@ def missing_tool() -> str | None:
 
 class WheelContract(unittest.TestCase):  # noqa
     def test_assistant_resource(self):
-        sys.path.insert(0, str(ROOT / "python"))
+        try:
+            import pyrmathedl  # noqa: F401
+        except ModuleNotFoundError:
+            sys.path.insert(0, str(ROOT / "python"))
         resource = importlib.resources.files("pyrmathedl").joinpath("assistant.json")
         raw = resource.read_bytes()
         self.assertEqual(raw, (ROOT / "docs/assistant/functions.json").read_bytes())
