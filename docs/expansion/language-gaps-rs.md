@@ -22,3 +22,8 @@ public Rust signatures are unchanged.
 Focused validation uses `nice -n 10 mw-test --full tests/language_parity.rs
 --locked -j 2`, the checker and its self-test, Rust formatting, and Python lint.
 The full gate is left to merge tests, as required by the run instructions.
+
+Validation result: all nine Rust tests passed in about two seconds. Targeted
+Clippy, Python lint, Rust formatting, the checker, and its self-test passed.
+An actual `--write` retained all 11 registers byte for byte with unchanged
+modification times. No full-gate result is claimed.
