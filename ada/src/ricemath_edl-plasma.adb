@@ -153,6 +153,7 @@ package body Ricemath_Edl.Plasma is
    end Index_Core;
 
    --  Value, partials in the inputs (G) and the settings (GS) of one function.
+   pragma Annotate (gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "The branch count follows the formula table of one function; a split would hide the formula.");
    procedure Core
      (F : Func; C : Consts; X : Real_Array; Val : out Long_Float; G : out Grad4; GS : out Set6;
       Err : out Status_Kind; Arg : out Names.Bounded_String)
@@ -322,6 +323,7 @@ package body Ricemath_Edl.Plasma is
          Arg := Finite_Name (F);
       end if;
    end Core;
+   pragma Annotate (gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Fail (Kind : Status_Kind; Arg, Reason : Names.Bounded_String) return Result is
      (Status => Kind, Value => 0.0, Argument => Arg, Reason => Reason);

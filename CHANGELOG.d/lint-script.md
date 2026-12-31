@@ -1,0 +1,1 @@
+- `tools/lint.sh` lints the languages other than Rust and Python; with no argument it takes only the languages that the branch changed, and the gate runs it with `--all`. A missing tool is an error. `ada/gnatcheck.rules` holds the Ada rules.
