@@ -1,0 +1,1 @@
+- Add task guides for entry drag, stagnation heating, plasma frequency and parachute descent, with a question index and checked Rust and Python examples.
