@@ -6,11 +6,11 @@ block runs with the C library named by PYRMATHEDL_LIB. Both printed results must
 ```text block. `--self-test` checks that a wrong number fails.
 """
 
+import asyncio
 import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from itertools import pairwise
@@ -36,6 +36,20 @@ def examples(text: str) -> list[dict[str, str]]:
     return out
 
 
+def run_command(
+    argv: list[str], cwd: pathlib.Path, env: dict[str, str] | None = None
+) -> tuple[int, str, str]:
+    """Run `argv` without a shell and return its exit code, stdout and stderr as text."""
+    async def go() -> tuple[int, str, str]:
+        pipe = asyncio.subprocess.PIPE
+        proc = await asyncio.create_subprocess_exec(
+            *argv, cwd=cwd, env=env, stdout=pipe, stderr=pipe
+        )
+        out, err = await proc.communicate()
+        return proc.returncode or 0, out.decode("utf-8"), err.decode("utf-8")
+    return asyncio.run(go())
+
+
 def run_rust(body: str, work: pathlib.Path) -> str:
     """Build a small cargo crate that uses this library, run the Rust body and return its output."""
     crate = work / "crate"
@@ -51,14 +65,14 @@ def run_rust(body: str, work: pathlib.Path) -> str:
         "fn main() -> Result<(), Box<dyn core::error::Error>> {\n" + body + "\nOk(())\n}\n",
         encoding="utf-8",
     )
-    run = subprocess.run(
+    code, out, err = run_command(
         [CARGO, "run", "--offline", "-q", "-j", "2", "--manifest-path", str(crate / "Cargo.toml"),
          "--target-dir", str(ROOT / "target")],
-        capture_output=True, text=True, check=False, cwd=work,
+        work,
     )
-    if run.returncode != 0:
-        return "RUST BUILD OR RUN FAILED\n" + run.stderr
-    return run.stdout
+    if code != 0:
+        return "RUST BUILD OR RUN FAILED\n" + err
+    return out
 
 
 def run_python(body: str, work: pathlib.Path) -> str:
@@ -67,11 +81,8 @@ def run_python(body: str, work: pathlib.Path) -> str:
     head = f"import sys\nsys.path.insert(0, {str(ROOT / 'python')!r})\n"
     source.write_text(head + body + "\n", encoding="utf-8")
     env = os.environ | {"PYRMATHEDL_LIB": str(DEBUG / "libricemath_edl_capi.so")}
-    run = subprocess.run(
-        [sys.executable, "-I", str(source)], capture_output=True, text=True,
-        check=False, cwd=work, env=env,
-    )
-    return run.stdout + ("" if run.returncode == 0 else "PYTHON RUN FAILED\n" + run.stderr)
+    code, out, err = run_command([sys.executable, "-I", str(source)], work, env)
+    return out + ("" if code == 0 else "PYTHON RUN FAILED\n" + err)
 
 
 def check(text: str) -> list[str]:
