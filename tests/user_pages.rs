@@ -171,6 +171,7 @@ fn user_pages_have_no_stale_preparation_links() {
     }
 }
 
+// Keep this contract in the repository-only target: Rust packages omit docs/ and python/.
 #[test]
 fn catalogue_sources_resolve_and_forms_match_the_package() {
     assistant_python(&[
