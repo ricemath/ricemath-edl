@@ -8,7 +8,7 @@ src/plasma.rs 4
 src/settings.rs 1
 -tests/entry_dynamics.rs
 -tests/exact_numbers.rs
-tests/heating.rs 1
+-tests/heating.rs
 -tests/parachute.rs
 -tests/plasma.rs
 wasm/tests/native_bits.rs 3
