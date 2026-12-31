@@ -5,6 +5,7 @@ use Carp           qw(croak);
 use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
+use FFI::CheckLib ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer          qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::Edl::Functions ();
@@ -26,21 +27,29 @@ my $LIB_NAME =
   :                    'libricemath_edl_capi.so';
 my ($FFI, %FN);
 
-sub _candidates {
+sub _library {
+    return $ENV{MATH_RICEMATH_EDL_LIB}
+      if $ENV{MATH_RICEMATH_EDL_LIB} && -f $ENV{MATH_RICEMATH_EDL_LIB};
+    my $alien = eval {
+        require Alien::RiceMath;
+        my @paths = Alien::RiceMath->dynamic_libs;
+        my ($path) = grep { -f } @paths;
+        $path;
+    };
+    return $alien if defined $alien;
+    my $system = FFI::CheckLib::find_lib(lib => 'ricemath_edl_capi');
+    return $system if defined $system;
     my $here = dirname(File::Spec->rel2abs(__FILE__));
-    my @found;
-    push @found, $ENV{MATH_RICEMATH_EDL_LIB} if $ENV{MATH_RICEMATH_EDL_LIB};
-    push @found, File::Spec->catfile($here, 'Edl', 'auto', $LIB_NAME);
     my $root = File::Spec->catdir($here, (File::Spec->updir) x 4);
-    push @found, map { File::Spec->catfile($root, 'target', $_, $LIB_NAME) } qw(release debug);
-    return @found;
+    my ($path) = grep { -f } map { File::Spec->catfile($root, 'target', $_, $LIB_NAME) } qw(release debug);
+    return $path;
 }
 
 sub _ffi {
     return $FFI if $FFI;
-    my @tried = _candidates();
-    my ($path) = grep { -f } @tried;
-    croak 'Math::RiceMath::Edl: C library not found; looked in: ' . join q{, }, @tried
+    my $path = _library();
+    croak 'Math::RiceMath::Edl: install the ricemath-edl C library or optional Alien::RiceMath; '
+      . 'set MATH_RICEMATH_EDL_LIB to the shared library file'
       if !defined $path;
     $FFI = FFI::Platypus->new(api => 2, lib => $path);
     return $FFI;
