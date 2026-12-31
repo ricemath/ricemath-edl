@@ -6,12 +6,6 @@
 //! Columns: file, row (index among the non-empty, non-comment rows of the file, from 0), function,
 //! status, and the result as 16 hex digits of the bits, `NaN` for a NaN, or `-` when the status is
 //! not 0.
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::expect_used,
-    clippy::panic,
-    reason = "the helper calls the C functions with raw pointers and stops on a wrong reference row"
-)]
 
 use core::fmt::Write as _;
 use ricemath_edl_capi::{
@@ -29,110 +23,132 @@ use std::path::Path;
 
 const FILES: [&str; 4] = ["entry_dynamics", "parachute", "heating", "plasma"];
 
-/// The inputs of a call as a fixed array, read from the comma list of a row; a row with another
-/// count of inputs is a failure.
-fn arity<const N: usize>(text: &str) -> [f64; N] {
-    let a: Vec<f64> = text
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
+
+/// Reads the input array, reporting malformed numbers and wrong arity as test failures.
+fn arity<const N: usize>(text: &str) -> TestResult<[f64; N]> {
+    let values = text
         .split(',')
         .filter(|s| !s.is_empty())
-        .map(|s| s.parse().expect("a number of a reference row"))
-        .collect();
-    a.try_into()
-        .unwrap_or_else(|_| panic!("expected {N} inputs, got {text}"))
+        .map(str::parse)
+        .collect::<Result<Vec<f64>, _>>()?;
+    values
+        .try_into()
+        .map_err(|_| format!("expected {N} inputs, got {text}").into())
 }
 
 /// Makes the plain call of `file` and `name` natively. `None` when the table has no such call.
-fn native(file: &str, name: &str, a: &str, out: *mut f64, det: *mut RmEdlDetail) -> Option<i32> {
-    // SAFETY: `out` and `det` are valid for the write of one `f64` and one `RmEdlDetail`, as the
-    // caller makes them; each function below is an exported C function of the same crate.
-    let code = unsafe {
-        match (file, name) {
-            ("heating", "ablated_mass_per_area") => {
-                let [x0, x1] = arity::<2>(a);
-                rm_edl_heating_ablated_mass_per_area(x0, x1, out, det)
-            }
-            ("heating", "newtonian_velocity_gradient") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_heating_newtonian_velocity_gradient(x0, x1, x2, x3, out, det)
-            }
-            ("heating", "radiative_equilibrium_temperature") => {
-                let [x0, x1] = arity::<2>(a);
-                rm_edl_heating_radiative_equilibrium_temperature(x0, x1, out, det)
-            }
-            ("heating", "recession_depth") => {
-                let [x0, x1, x2] = arity::<3>(a);
-                rm_edl_heating_recession_depth(x0, x1, x2, out, det)
-            }
-            ("heating", "shock_standoff_ratio") => {
-                let [x0, x1, x2] = arity::<3>(a);
-                rm_edl_heating_shock_standoff_ratio(x0, x1, x2, out, det)
-            }
-            ("plasma", "electron_density") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_plasma_electron_density(x0, x1, x2, x3, out, det)
-            }
-            ("plasma", "debye_length") => {
-                let [x0, x1] = arity::<2>(a);
-                rm_edl_plasma_debye_length(x0, x1, out, det)
-            }
-            ("plasma", "critical_electron_density") => {
-                let [x0] = arity::<1>(a);
-                rm_edl_plasma_critical_electron_density(x0, out, det)
-            }
-            ("plasma", "ionization_fraction") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_plasma_ionization_fraction(x0, x1, x2, x3, out, det)
-            }
-            ("plasma", "layer_attenuation_db") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_plasma_layer_attenuation_db(x0, x1, x2, x3, out, det)
-            }
-            ("plasma", "plasma_attenuation_db_per_m") => {
-                let [x0, x1, x2] = arity::<3>(a);
-                rm_edl_plasma_plasma_attenuation_db_per_m(x0, x1, x2, out, det)
-            }
-            ("plasma", "plasma_frequency") => {
-                let [x0] = arity::<1>(a);
-                rm_edl_plasma_plasma_frequency(x0, out, det)
-            }
-            ("parachute", "canopy_diameter") => {
-                let [x0, x1] = arity::<2>(a);
-                rm_edl_parachute_canopy_diameter(x0, x1, out, det)
-            }
-            ("parachute", "descent_rate") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_parachute_descent_rate(x0, x1, x2, x3, out, det)
-            }
-            ("parachute", "drag_area_for_rate") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_parachute_drag_area_for_rate(x0, x1, x2, x3, out, det)
-            }
-            ("parachute", "filling_time") => {
-                let [x0, x1, x2] = arity::<3>(a);
-                rm_edl_parachute_filling_time(x0, x1, x2, out, det)
-            }
-            ("parachute", "opening_load") => {
-                let [x0, x1, x2, x3] = arity::<4>(a);
-                rm_edl_parachute_opening_load(x0, x1, x2, x3, out, det)
-            }
-            ("parachute", "opening_load_g") => {
-                let [x0, x1, x2, x3, x4] = arity::<5>(a);
-                rm_edl_parachute_opening_load_g(x0, x1, x2, x3, x4, out, det)
-            }
-            _ => return None,
+fn native(
+    file: &str,
+    name: &str,
+    a: &str,
+    out: *mut f64,
+    det: *mut RmEdlDetail,
+) -> TestResult<Option<i32>> {
+    let code = match (file, name) {
+        ("heating", "ablated_mass_per_area") => {
+            let [x0, x1] = arity::<2>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_heating_ablated_mass_per_area(x0, x1, out, det) }
         }
+        ("heating", "newtonian_velocity_gradient") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_heating_newtonian_velocity_gradient(x0, x1, x2, x3, out, det) }
+        }
+        ("heating", "radiative_equilibrium_temperature") => {
+            let [x0, x1] = arity::<2>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_heating_radiative_equilibrium_temperature(x0, x1, out, det) }
+        }
+        ("heating", "recession_depth") => {
+            let [x0, x1, x2] = arity::<3>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_heating_recession_depth(x0, x1, x2, out, det) }
+        }
+        ("heating", "shock_standoff_ratio") => {
+            let [x0, x1, x2] = arity::<3>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_heating_shock_standoff_ratio(x0, x1, x2, out, det) }
+        }
+        ("plasma", "electron_density") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_electron_density(x0, x1, x2, x3, out, det) }
+        }
+        ("plasma", "debye_length") => {
+            let [x0, x1] = arity::<2>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_debye_length(x0, x1, out, det) }
+        }
+        ("plasma", "critical_electron_density") => {
+            let [x0] = arity::<1>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_critical_electron_density(x0, out, det) }
+        }
+        ("plasma", "ionization_fraction") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_ionization_fraction(x0, x1, x2, x3, out, det) }
+        }
+        ("plasma", "layer_attenuation_db") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_layer_attenuation_db(x0, x1, x2, x3, out, det) }
+        }
+        ("plasma", "plasma_attenuation_db_per_m") => {
+            let [x0, x1, x2] = arity::<3>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_plasma_attenuation_db_per_m(x0, x1, x2, out, det) }
+        }
+        ("plasma", "plasma_frequency") => {
+            let [x0] = arity::<1>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_plasma_plasma_frequency(x0, out, det) }
+        }
+        ("parachute", "canopy_diameter") => {
+            let [x0, x1] = arity::<2>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_parachute_canopy_diameter(x0, x1, out, det) }
+        }
+        ("parachute", "descent_rate") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_parachute_descent_rate(x0, x1, x2, x3, out, det) }
+        }
+        ("parachute", "drag_area_for_rate") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_parachute_drag_area_for_rate(x0, x1, x2, x3, out, det) }
+        }
+        ("parachute", "filling_time") => {
+            let [x0, x1, x2] = arity::<3>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_parachute_filling_time(x0, x1, x2, out, det) }
+        }
+        ("parachute", "opening_load") => {
+            let [x0, x1, x2, x3] = arity::<4>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_parachute_opening_load(x0, x1, x2, x3, out, det) }
+        }
+        ("parachute", "opening_load_g") => {
+            let [x0, x1, x2, x3, x4] = arity::<5>(a)?;
+            // SAFETY: the caller provides writable output and detail records for this call.
+            unsafe { rm_edl_parachute_opening_load_g(x0, x1, x2, x3, x4, out, det) }
+        }
+        _ => return Ok(None),
     };
-    Some(code)
+    Ok(Some(code))
 }
 
 #[test]
-fn native_bits_of_reference_rows() {
+fn native_bits_of_reference_rows() -> TestResult {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut text = String::from("# file\trow\tfunction\tstatus\tbits\n");
     let mut written = 0usize;
     for file in FILES {
         let path = root.join("tests/data").join(format!("{file}.tsv"));
-        let data = std::fs::read_to_string(&path).expect("reference file");
+        let data = std::fs::read_to_string(&path)?;
         let rows = data
             .lines()
             .filter(|l| !l.is_empty() && !l.starts_with('#'));
@@ -153,7 +169,7 @@ fn native_bits_of_reference_rows() {
                 start: 0,
                 end: 0,
             };
-            let Some(status) = native(file, name, cols[1], &raw mut out, &raw mut det) else {
+            let Some(status) = native(file, name, cols[1], &raw mut out, &raw mut det)? else {
                 continue;
             };
             let bits = if status != 0 {
@@ -163,11 +179,12 @@ fn native_bits_of_reference_rows() {
             } else {
                 format!("{:016x}", out.to_bits())
             };
-            writeln!(text, "{file}\t{row}\t{name}\t{status}\t{bits}").expect("text");
+            writeln!(text, "{file}\t{row}\t{name}\t{status}\t{bits}")?;
             written += 1;
         }
     }
     assert!(written >= 8, "native rows written: {written}");
-    std::fs::create_dir_all(root.join("target")).expect("target folder");
-    std::fs::write(root.join("target/wasm-native-bits.tsv"), text).expect("native bits file");
+    std::fs::create_dir_all(root.join("target"))?;
+    std::fs::write(root.join("target/wasm-native-bits.tsv"), text)?;
+    Ok(())
 }
