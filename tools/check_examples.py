@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from itertools import pairwise
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs" / "pages" / "examples.md"
@@ -25,7 +26,7 @@ def examples(text: str) -> list[dict[str, str]]:
     """Return the blocks of each example section, keyed by the block language."""
     starts = [m.start() for m in SECTION.finditer(text)] + [len(text)]
     out = []
-    for begin, end in zip(starts, starts[1:]):
+    for begin, end in pairwise(starts):
         part = text[begin:end]
         blocks = {lang: body for lang, body in BLOCK.findall(part)}
         if set(blocks) == {"rust", "python", "text"}:
@@ -62,7 +63,7 @@ def run_python(body: str, work: pathlib.Path) -> str:
     source = work / "example.py"
     head = f"import sys\nsys.path.insert(0, {str(ROOT / 'python')!r})\n"
     source.write_text(head + body + "\n", encoding="utf-8")
-    env = dict(os.environ, PYRMATHEDL_LIB=str(DEBUG / "libricemath_edl_capi.so"))
+    env = os.environ | {"PYRMATHEDL_LIB": str(DEBUG / "libricemath_edl_capi.so")}
     run = subprocess.run(
         [sys.executable, "-I", str(source)], capture_output=True, text=True,
         check=False, cwd=work, env=env,
@@ -89,7 +90,7 @@ def check(text: str) -> list[str]:
 def self_test() -> None:
     """Check that a wrong number in an example makes the check fail."""
     text = PAGE.read_text(encoding="utf-8")
-    assert check(text) == [], "the page must pass"
+    assert not check(text), "the page must pass"
     wrong = text.replace("descent rate: 6.33 m/s", "descent rate: 6.34 m/s", 1)
     assert wrong != text, "the test number is on the page"
     assert check(wrong), "a wrong number must fail"
