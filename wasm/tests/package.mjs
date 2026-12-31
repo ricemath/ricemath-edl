@@ -1,10 +1,11 @@
 // Given the built package, pack and install it offline outside the checkout, then call load().
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 
 const root = resolve(import.meta.dirname, '../..');
 
@@ -14,17 +15,23 @@ test('subprocess cancellation stops work when the packaging deadline expires', a
   ), { name: 'AbortError' });
 });
 
-function run(command, args, cwd) {
-  const result = spawnSync(command, args, {
-    cwd, encoding: 'utf8', timeout: 20000,
-    env: { ...process.env, npm_config_offline: 'true' },
+const execute = promisify(execFile);
+async function run(command, args, cwd, signal) {
+  // Share the test deadline: synchronous children prevent Node from enforcing it.
+  const { stdout } = await execute(command, args, {
+    cwd, encoding: 'utf8', signal,
+    env: {
+      ...process.env,
+      npm_config_offline: 'true',
+      npm_config_update_notifier: 'false',
+      npm_config_audit: 'false',
+      npm_config_fund: 'false',
+    },
   });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, `${command}: ${result.stdout}\n${result.stderr}`);
-  return result.stdout;
+  return stdout;
 }
 
-test('installed npm archive includes only declared files and load() matches a recorded result', { timeout: 55000 }, () => {
+test('installed npm archive includes only declared files and load() matches a recorded result', { timeout: 55000 }, async (context) => {
   const work = mkdtempSync(join(tmpdir(), 'edl-npm-'));
   try {
     const source = join(root, 'wasm/js');
@@ -37,18 +44,18 @@ test('installed npm archive includes only declared files and load() matches a re
     assert.equal(pkg.engines.node, '>=22');
     assert.equal(pkg.repository.url, 'git+https://github.com/ricemath/ricemath-edl.git');
     assert.equal(pkg.repository.directory, 'wasm/js');
-    const [packed] = JSON.parse(run('npm', ['pack', '--offline', '--json', '--cache', join(work, 'cache'), '--pack-destination', work], source));
+    const [packed] = JSON.parse(await run('npm', ['pack', '--offline', '--json', '--cache', join(work, 'cache'), '--pack-destination', work], source, context.signal));
     const archive = join(work, packed.filename);
     // package.json is always included by npm, in addition to the explicit files list.
     const expected = [...pkg.files, 'package.json'].sort();
     assert.deepEqual(packed.files.map(({ path }) => path).sort(), expected);
-    const entries = run('tar', ['-tzf', archive], work).trim().split('\n');
+    const entries = (await run('tar', ['-tzf', archive], work, context.signal)).trim().split('\n');
     assert.deepEqual(entries.map((path) => path.replace(/^package\//, '')).sort(), expected);
     assert.ok(expected.includes('edl.wasm'));
     for (const name of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
       assert.equal(readFileSync(join(source, name), 'utf8'), readFileSync(join(root, name), 'utf8'));
     }
-    run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', '--cache', join(work, 'cache'), archive], work);
+    await run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', '--cache', join(work, 'cache'), archive], work, context.signal);
     // Use the oracle-generated reference row, with no copied fixture numbers.
     const row = readFileSync(join(root, 'tests/data/parachute.tsv'), 'utf8')
       .split('\n').find((line) => line.startsWith('descent_rate\t')).split('\t');
@@ -91,7 +98,7 @@ try {
 console.log('installed package: load(), bytes, Module, Response, browser fetch and HTTP failure OK');
 `);
     const fixture = JSON.stringify([row[1].split(',').map(Number), Number(row[2])]);
-    const output = run('node', ['check.mjs', fixture], work);
+    const output = await run(process.execPath, ['check.mjs', fixture], work, context.signal);
     assert.match(output, /installed package:/);
   } finally {
     rmSync(work, { recursive: true, force: true });
