@@ -1,6 +1,10 @@
 //! Exact numbers: `exact::fraction`, the fixture of `tools/oracle/exact_numbers.py`, `set_fraction`,
 //! the written text of `yaml()` and the check `tools/check_exact_numbers.py`.
 
+// Repository tooling tests share this target, which is excluded from the crate package.
+#[path = "../tools/lint/baseline_tests.rs"]
+mod lint_baseline;
+
 use ricemath_edl::exact::fraction;
 use ricemath_edl::{ConfigErrorKind, Measured, Settings};
 use std::fs;
