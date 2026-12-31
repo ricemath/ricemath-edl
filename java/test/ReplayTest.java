@@ -4,11 +4,16 @@ import com.ricemath.edl.Measured;
 import com.ricemath.edl.Options;
 import com.ricemath.edl.Spec;
 import com.ricemath.edl.Uncertain;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Replay of the reference data of tests/data/*.tsv, read in place. */
@@ -71,6 +76,107 @@ public final class ReplayTest {
             }
         }
         T.check(count > 30, "replayed rows: " + count);
+        batchReplay(files);
         T.done("ReplayTest (" + count + " rows)");
     }
+
+    private static Method batchMethod(String name, int inputs, boolean options) throws Exception {
+        Class<?>[] types = new Class<?>[inputs + (options ? 1 : 0)];
+        Arrays.fill(types, double[].class);
+        if (options) {
+            types[0] = Options.class;
+        }
+        String[] words = name.split("_");
+        StringBuilder method = new StringBuilder(words[0]);
+        for (int i = 1; i < words.length; i++) {
+            method.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
+        }
+        return Edl.class.getMethod(method + "Batch", types);
+    }
+
+    private static double[] batch(String name, Options options, double[][] inputs) throws Exception {
+        Object[] args = new Object[inputs.length + 1];
+        args[0] = options;
+        System.arraycopy(inputs, 0, args, 1, inputs.length);
+        try {
+            return (double[]) batchMethod(name, inputs.length, true).invoke(null, args);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException cause) {
+                throw cause;
+            }
+            throw e;
+        }
+    }
+
+    private static void batchReplay(List<Path> files) throws Exception {
+        // Given oracle rows, when each batch runs, then it matches the oracle and scalar bits.
+        Set<String> names = Set.of("ballistic_entry_speed", "convective_heat_flux", "canopy_diameter",
+            "descent_rate", "drag_area_for_rate", "filling_time", "plasma_attenuation_db_per_m",
+            "plasma_frequency");
+        Map<String, List<String[]>> groups = new LinkedHashMap<>();
+        Set<String> tested = new java.util.HashSet<>();
+        for (Path file : files) {
+            for (String line : Files.readAllLines(file)) {
+                String[] cols = line.split("\t");
+                String fn = (String) ROWS.getOrDefault(cols[0], new Object[] {cols[0], null, -1})[0];
+                if (cols.length >= 3 && names.contains(fn)) {
+                    groups.computeIfAbsent(cols[0], key -> new ArrayList<>()).add(cols);
+                }
+            }
+        }
+        for (var group : groups.entrySet()) {
+            Object[] mapping = ROWS.getOrDefault(group.getKey(), new Object[] {group.getKey(), null, -1});
+            String fn = (String) mapping[0];
+            Options options = mapping[1] == null ? Options.NONE : Options.NONE.withCalibration((String) mapping[1]);
+            List<String[]> rows = group.getValue();
+            int nin = Edl.SPECS.get(fn).nin();
+            double[][] inputs = new double[nin][rows.size()];
+            for (int i = 0; i < rows.size(); i++) {
+                double[] values = numbers(rows.get(i)[1]);
+                for (int j = 0; j < nin; j++) {
+                    inputs[j][i] = values[j];
+                }
+            }
+            double[][] original = Arrays.stream(inputs).map(double[]::clone).toArray(double[][]::new);
+            double[] got = batch(fn, options, inputs);
+            T.equal(got.length, rows.size(), fn + " batch length");
+            for (int i = 0; i < got.length; i++) {
+                double want = Double.parseDouble(rows.get(i)[2]);
+                T.check(Math.abs(got[i] - want) <= Math.abs(want) * 1e-12 + 1e-300, fn + " batch oracle");
+                double scalar = Call.plain(Edl.SPECS.get(fn), options, numbers(rows.get(i)[1]))[0];
+                T.equal(Double.doubleToLongBits(got[i]), Double.doubleToLongBits(scalar), fn + " batch bits");
+            }
+            T.check(Arrays.deepEquals(inputs, original), fn + " batch leaves inputs unchanged");
+            if (mapping[1] == null) {
+                double[] defaults = (double[]) batchMethod(fn, nin, false).invoke(null, (Object[]) inputs);
+                T.check(Arrays.equals(got, defaults), fn + " default overload");
+            }
+            double[][] empty = new double[nin][0];
+            T.equal(batch(fn, options, empty).length, 0, fn + " empty batch");
+            double[][] single = Arrays.stream(inputs).map(a -> new double[] {a[0]}).toArray(double[][]::new);
+            T.equal(batch(fn, options, single).length, 1, fn + " singleton batch");
+            if (nin > 1) {
+                double[][] wrong = inputs.clone();
+                wrong[nin - 1] = new double[0];
+                try {
+                    batch(fn, options, wrong);
+                    throw new AssertionError(fn + " accepted unequal lengths");
+                } catch (com.ricemath.edl.EdlException e) {
+                    T.equal(e.kind(), "LengthMismatch", fn + " unequal lengths");
+                }
+            }
+            double[][] invalid = Arrays.stream(inputs).map(double[]::clone).toArray(double[][]::new);
+            invalid[0][invalid[0].length - 1] = Double.NaN;
+            try {
+                batch(fn, options, invalid);
+                throw new AssertionError(fn + " accepted NaN");
+            } catch (com.ricemath.edl.EdlException e) {
+                T.check(!e.argument().isEmpty(), fn + " invalid input detail");
+                T.check(e.reason().contains("index " + (rows.size() - 1)), fn + " bad element index");
+            }
+            tested.add(fn);
+        }
+        T.equal(tested, names, "all eight batches replayed");
+    }
+
 }
