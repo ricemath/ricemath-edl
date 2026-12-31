@@ -7,5 +7,5 @@ The exported Settings class supplies the existing object methods listed in the l
 
 Replay tests use the generated entry, heating, parachute and plasma reference data, with relative tolerance 1e-12.
 Fraction tests replay the existing config cases and compare against the core Settings parser, including errors and unchanged fingerprints.
-The structured C calls and C setting-info catalogue remain excluded because the JavaScript bridge lacks the required marshalling;
+The structured C calls, two-output refractive-index `_with` ABI and C setting-info catalogue remain excluded because the JavaScript bridge lacks the required marshalling;
 individual reasons are in docs/language-coverage.md.

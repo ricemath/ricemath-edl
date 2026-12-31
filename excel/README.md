@@ -93,7 +93,7 @@ The C `_with` calls use the corresponding plain function with its optional final
 The exported `Settings` class provides `new Settings()`, `applyYaml(text)`, `get(key)`, `setNamed(key, setKey)` and
 `fingerprint()` (a BigInt in JavaScript). Dispose each instance when finished.
 The WebAssembly JavaScript bridge cannot marshal the structured calls `heating_mixture_coefficient`,
-`parachute_wind_drift`, `parachute_landing_ellipse` and `parachute_within_deployment_limits`, or the C setting-info catalogue.
+`parachute_wind_drift`, `parachute_landing_ellipse` and `parachute_within_deployment_limits`, or the C setting-info catalogue. The refractive-index `_with` call also needs two output buffers, which the scalar bridge cannot supply.
 [Language coverage](../docs/language-coverage.md) gives the reason for each excluded call and the names of the existing calls.
 
 ### entry

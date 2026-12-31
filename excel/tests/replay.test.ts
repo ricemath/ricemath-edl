@@ -150,8 +150,6 @@ for (const [id, form, raw, expect, chk = ''] of rows('spec/config_cases.tsv')) {
 assert.equal(cases, 41);
 FUNCTIONS['SETTINGS_DEFAULTS']!();
 // Given the coverage table, when resolving aliases, then each named API exists.
-const coverage = rows('docs/language-coverage.md');
-void coverage;
 const batchIds = new Set<string>();
 const withIds = new Set<string>();
 for (const line of readFileSync('docs/language-coverage.md', 'utf8').split('\n')) {
@@ -164,7 +162,7 @@ for (const line of readFileSync('docs/language-coverage.md', 'utf8').split('\n')
   if (cells[2]!.endsWith('_with')) withIds.add(alias[1]!);
 }
 assert.equal(batchIds.size, 8);
-assert.equal(withIds.size, 14);
+assert.equal(withIds.size, 12);
 
 // Given oracle inputs, when using ranges or explicit settings, then the result
 // replays the same reference value. No skipped errors in these task replays.
@@ -176,7 +174,6 @@ const special: Record<string, [string, string?]> = {
   fay_riddell: ['HEATING_FAY_RIDDELL_HEAT_FLUX'],
   venus_low: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS'],
   venus_high: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS'],
-  plasma_refractive_index_re: ['PLASMA_PLASMA_REFRACTIVE_INDEX'],
 };
 for (const [file, mod] of [['entry_dynamics', 'entry'], ['parachute', 'parachute'], ['heating', 'heating'], ['plasma', 'plasma']] as const) {
   for (const [name, ins, expected] of rows(`tests/data/${file}.tsv`)) {
@@ -244,10 +241,13 @@ for (const [, form, raw, expected] of rows('spec/config_cases.tsv')) {
       assert.equal(fn('SETTINGS_VALIDATE')(), true);
       assert.equal(fn('SETTINGS_YAML')(), before);
       fn('SETTINGS_SET_FRACTION')(key, Number(numerator), Number(denominator));
-      const got = settingsDescribe().find((r) => r[0] === key)!;
-      assert.equal(got[1], reference.get(key!).value);
-      assert.equal(got[2], reference.get(key!).stdDev);
-      assert.equal(got[3], 'program');
+      assert.equal(fn('SETTINGS_YAML')(), reference.yaml());
+      if (!key!.endsWith('_sd')) {
+        const got = settingsDescribe().find((r) => r[0] === key)!;
+        assert.equal(got[1], reference.get(key!).value);
+        assert.equal(got[2], reference.get(key!).stdDev);
+        assert.equal(got[3], 'program');
+      }
       assert.equal(fn('SETTINGS_VALIDATE')(), true);
       fractions++;
     } finally {

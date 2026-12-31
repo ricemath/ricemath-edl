@@ -37,7 +37,7 @@ this brings back lines of finished functions.
 | excel | plasma_plasma_attenuation_db_per_m_with | the name is RICEMATH.EDL.PLASMA_PLASMA_ATTENUATION_DB_PER_M (optional final settings argument) |
 | excel | plasma_plasma_frequency_batch | the name is RICEMATH.EDL.PLASMA_PLASMA_FREQUENCY (range inputs, with scalar broadcasting) |
 | excel | plasma_plasma_frequency_with | the name is RICEMATH.EDL.PLASMA_PLASMA_FREQUENCY (optional final settings argument) |
-| excel | plasma_plasma_refractive_index_with | the name is RICEMATH.EDL.PLASMA_PLASMA_REFRACTIVE_INDEX (optional final settings argument) |
+| excel | plasma_plasma_refractive_index_with | The C call writes separate real and imaginary output buffers; the WebAssembly JavaScript scalar bridge supplies only one output buffer, so its worksheet name cannot represent this two-output ABI. |
 | excel | settings_apply_yaml | the name is Settings.applyYaml(text) |
 | excel | settings_default | the name is new Settings() |
 | excel | settings_fingerprint | the name is Settings.fingerprint() |
