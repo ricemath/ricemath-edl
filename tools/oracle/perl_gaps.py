@@ -33,7 +33,10 @@ def generate(library: str) -> dict:
     drift = None
     for path in sorted(Path("tests/data").glob("*.tsv")):
         for line in path.read_text().splitlines():
-            name, inputs, value, *_ = line.split("\t")
+            columns = line.split("\t")
+            if len(columns) < 3:
+                continue
+            name, inputs, value, *_ = columns
             if name in batches:
                 fn = "convective_heat_flux" if name.startswith("convective_") else name
                 options = {}

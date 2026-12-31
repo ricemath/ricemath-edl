@@ -8,15 +8,30 @@ fn perl_gap_replays() {
     }
     let bindings = std::fs::read_to_string(root.join("perl/lib/Math/RiceMath/Edl/Functions.pm"))
         .expect("generated Perl bindings must be present");
-    for name in ["ballistic_entry_speed_batch", "convective_heat_flux_batch",
-        "canopy_diameter_batch", "descent_rate_batch", "drag_area_for_rate_batch", "filling_time_batch",
-        "plasma_attenuation_db_per_m_batch", "plasma_frequency_batch", "mixture_coefficient",
-        "landing_ellipse", "wind_drift", "within_deployment_limits", "is_blacked_out", "is_blacked_out_with"] {
+    for name in [
+        "ballistic_entry_speed_batch",
+        "convective_heat_flux_batch",
+        "canopy_diameter_batch",
+        "descent_rate_batch",
+        "drag_area_for_rate_batch",
+        "filling_time_batch",
+        "plasma_attenuation_db_per_m_batch",
+        "plasma_frequency_batch",
+        "mixture_coefficient",
+        "landing_ellipse",
+        "wind_drift",
+        "within_deployment_limits",
+        "is_blacked_out",
+        "is_blacked_out_with",
+    ] {
         assert!(bindings.contains(name), "missing Perl binding: {name}");
     }
     if !root.join("target/debug/libricemath_edl_capi.so").is_file()
-        && std::env::var_os("MATH_RICEMATH_EDL_LIB").is_none() {
-        println!("C shared library is absent; the Perl gate runs the replay tests after building it");
+        && std::env::var_os("MATH_RICEMATH_EDL_LIB").is_none()
+    {
+        println!(
+            "C shared library is absent; the Perl gate runs the replay tests after building it"
+        );
         return;
     }
     let output = std::process::Command::new("prove")
@@ -24,5 +39,10 @@ fn perl_gap_replays() {
         .current_dir(root)
         .output()
         .expect("Perl replay runner must be installed");
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
