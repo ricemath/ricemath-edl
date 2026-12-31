@@ -388,4 +388,157 @@ def main():
     print("not generated (hand-written or in ricemath_edl_base):", ", ".join(s[7:] for s in left))
 
 
+EXTRA_TYPES = """
+  public :: mixture_coefficient, within_deployment_limits, wind_drift, landing_ellipse
+  type, bind(c), public :: deployment_limits
+    real(c_double) :: mach_min, mach_max, dynamic_pressure_min_pa, dynamic_pressure_max_pa
+  end type
+  type, bind(c), public :: limit_check
+    integer(c_int32_t) :: mach_min, mach_max, dynamic_pressure_min, dynamic_pressure_max, all
+  end type
+  type, bind(c), public :: wind_drift_t
+    real(c_double) :: east_m, north_m, time_s
+  end type
+  type, bind(c), public :: landing_ellipse_t
+    real(c_double) :: major_m, minor_m, angle_rad, share_inside
+  end type
+"""
+
+EXTRA_INTERFACES = """
+    function c_mixture(keys, lens, fractions, count, out, detail) &
+        bind(c, name='rm_edl_heating_mixture_coefficient') result(r)
+      import :: c_ptr, c_size_t, c_double, measured, c_detail, c_int32_t
+      type(c_ptr), intent(in) :: keys(*)
+      integer(c_size_t), intent(in) :: lens(*)
+      real(c_double), intent(in) :: fractions(*)
+      integer(c_size_t), value :: count
+      type(measured), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_limits(mach, pressure, limits, out, detail) &
+        bind(c, name='rm_edl_parachute_within_deployment_limits') result(r)
+      import :: c_double, deployment_limits, limit_check, c_detail, c_int32_t
+      real(c_double), value :: mach, pressure
+      type(deployment_limits), intent(in) :: limits
+      type(limit_check), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_drift(heights, rates, east, north, count, out, detail) &
+        bind(c, name='rm_edl_parachute_wind_drift') result(r)
+      import :: c_double, c_size_t, wind_drift_t, c_detail, c_int32_t
+      real(c_double), intent(in) :: heights(*), rates(*), east(*), north(*)
+      integer(c_size_t), value :: count
+      type(wind_drift_t), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_ellipse(covariance, k, out, detail) &
+        bind(c, name='rm_edl_parachute_landing_ellipse') result(r)
+      import :: c_double, landing_ellipse_t, c_detail, c_int32_t
+      real(c_double), intent(in) :: covariance(*)
+      real(c_double), value :: k
+      type(landing_ellipse_t), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+"""
+
+EXTRA_WRAPPERS = """
+  !> Mixture coefficient for calibration keys and their mass fractions.
+  function mixture_coefficient(keys, mass_fractions, stat, errmsg) result(r)
+    character(len=*), intent(in) :: keys(:)
+    real(dp), intent(in) :: mass_fractions(:)
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(measured) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    character(kind=c_char), target :: chars(len(keys), size(keys))
+    type(c_ptr) :: ptrs(size(keys))
+    integer(c_size_t) :: lens(size(keys))
+    integer :: i, j
+    r = measured(0.0_dp, 0.0_dp)
+    det = new_detail()
+    if (size(keys) /= size(mass_fractions)) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    do i = 1, size(keys)
+      lens(i) = len_trim(keys(i), kind=c_size_t)
+      ptrs(i) = c_null_ptr
+      if (len(keys) > 0) ptrs(i) = c_loc(chars(1, i))
+      do j = 1, len(keys)
+        chars(j, i) = keys(i)(j:j)
+      end do
+    end do
+    st = c_mixture(ptrs, lens, mass_fractions, size(keys, kind=c_size_t), out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function mixture_coefficient
+
+  !> Check Mach and pressure against caller-supplied limits.
+  function within_deployment_limits(mach, dynamic_pressure_pa, limits, stat, errmsg) result(r)
+    real(dp), intent(in) :: mach, dynamic_pressure_pa
+    type(deployment_limits), intent(in) :: limits
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(limit_check) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    r = limit_check(0, 0, 0, 0, 0)
+    det = new_detail()
+    st = c_limits(mach, dynamic_pressure_pa, limits, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function within_deployment_limits
+
+  !> Integrate drift across layers; heights in m, rates and winds in m/s.
+  function wind_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s, &
+      stat, errmsg) result(r)
+    real(dp), intent(in) :: layer_heights_m(:), descent_rates_m_per_s(:)
+    real(dp), intent(in) :: wind_east_m_per_s(:), wind_north_m_per_s(:)
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(wind_drift_t) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: n
+    r = wind_drift_t(0.0_dp, 0.0_dp, 0.0_dp)
+    det = new_detail()
+    n = size(layer_heights_m, kind=c_size_t)
+    if (size(descent_rates_m_per_s, kind=c_size_t) /= n .or. &
+        size(wind_east_m_per_s, kind=c_size_t) /= n .or. size(wind_north_m_per_s, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s, n, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function wind_drift
+
+  !> Ellipse of a 2 by 2 covariance in m^2 and a dimensionless scale k.
+  function landing_ellipse(covariance_m2, k, stat, errmsg) result(r)
+    real(dp), intent(in) :: covariance_m2(:, :), k
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(landing_ellipse_t) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    real(c_double) :: cov(4)
+    r = landing_ellipse_t(0.0_dp, 0.0_dp, 0.0_dp, 0.0_dp)
+    det = new_detail()
+    if (size(covariance_m2, 1) /= 2 .or. size(covariance_m2, 2) /= 2) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    cov = reshape(transpose(covariance_m2), [4])
+    st = c_ellipse(cov, k, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function landing_ellipse
+"""
+
+
 main()
