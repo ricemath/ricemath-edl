@@ -5,10 +5,6 @@
     clippy::indexing_slicing,
     reason = "table rows are indexed by their own positions"
 )]
-#![expect(
-    clippy::unreadable_literal,
-    reason = "literals are written as generated"
-)]
 
 use crate::config::{ConfigError, ConfigErrorKind, Spec};
 use crate::uncertain::Measured;

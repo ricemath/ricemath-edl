@@ -14,9 +14,8 @@
 //! from the definition; read: none; locator: missing.
 #![expect(
     clippy::too_many_arguments,
-    clippy::unreadable_literal,
     clippy::doc_markdown,
-    reason = "formulas take one argument for each physical quantity; literals are written as generated; names of symbols in the docs are not code"
+    reason = "formulas take one argument for each physical quantity; names of symbols in the docs are not code"
 )]
 
 use crate::entry::{Interval, NON_NEGATIVE, POSITIVE, check, finite, propagate};
