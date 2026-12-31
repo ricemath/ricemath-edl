@@ -4,6 +4,8 @@
 
 Formulas for atmospheric entry, heating, radio blackout and parachute descent with settable constants and uncertainty.
 
+Worked examples with their printed results: [Worked examples](docs/pages/examples.md).
+
 This library holds the short formulas for the way from orbit to the ground: ballistic and lifting entry, peak deceleration, stagnation-point heating, heat shield estimates, plasma and radio blackout, parachute size and opening load, and wind drift.
 
 ## Why

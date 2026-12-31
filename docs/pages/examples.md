@@ -58,13 +58,14 @@ The probe lands at 6.33 m/s. The landing system must absorb that speed.
 A plasma layer holds 1e17 electrons per m^3. A radio link works at 2.2875 GHz (2.2875e9 Hz). The plasma frequency is the frequency at which the plasma reflects the wave.
 
 ```rust
-use ricemath_edl::plasma::{is_blacked_out, plasma_frequency};
+use ricemath_edl::plasma::{critical_electron_density, plasma_frequency};
 
 let n = 1e17;
 let link = 2.2875e9;
 let f_plasma = plasma_frequency(n)?;
 println!("plasma frequency: {:.2} GHz", f_plasma / 1e9);
-println!("blacked out: {}", is_blacked_out(n, link)?);
+let n_critical = critical_electron_density(link)?;
+println!("critical electron density: {:.2}e16 per m^3", n_critical / 1e16);
 ```
 
 ```python
@@ -74,12 +75,13 @@ n = 1e17
 link = 2.2875e9
 f_plasma = edl.plasma_frequency(n)
 print(f"plasma frequency: {f_plasma / 1e9:.2f} GHz")
-print(f"blacked out: {str(edl.is_blacked_out(n, link)).lower()}")
+n_critical = edl.critical_electron_density(link)
+print(f"critical electron density: {n_critical / 1e16:.2f}e16 per m^3")
 ```
 
 ```text
 plasma frequency: 2.84 GHz
-blacked out: true
+critical electron density: 6.49e16 per m^3
 ```
 
-The plasma frequency is above the link frequency. The link loses its signal while the layer lasts.
+The layer holds more electrons than the critical density. The wave at 2.2875 GHz is reflected, and the link fails while the layer lasts.

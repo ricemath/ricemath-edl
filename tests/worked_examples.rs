@@ -1,0 +1,25 @@
+//! The worked examples page: its checker runs each example and fails for a wrong number.
+use std::process::Command;
+
+#[test]
+fn worked_examples_check_passes_and_catches_a_wrong_number() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).expect("page exists");
+    assert!(page.starts_with("# Worked examples\n"));
+    assert!(page.contains("<!-- user-page -->"));
+    let program = Command::new("python3").arg("--version").output();
+    if program.is_err() {
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stdout(),
+            format_args!("SKIP: python3 cannot start\n"),
+        );
+        return;
+    }
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_examples.py", "--self-test"])
+        .current_dir(root)
+        .output()
+        .expect("checker runs");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("worked examples self-test: ok"));
+}

@@ -1,8 +1,7 @@
 """Run the worked examples of docs/pages/examples.md and compare their printed results (the gate runs this).
 
 Each `## ` section holds a ```rust block, a ```python block and a ```text block. The Rust block is
-the body of `fn main`; it is compiled with rustc against target/debug (run `cargo build --lib` and
-`cargo build -p ricemath-edl-capi` first). The Python block runs with the C library named by
+the body of `fn main` of a small cargo crate that depends on this library by path. The Python block runs with the C library named by
 PYRMATHEDL_LIB. Both printed results must equal the ```text block. `--self-test` checks that a wrong
 number fails.
 """
@@ -35,25 +34,27 @@ def examples(text: str) -> list[dict[str, str]]:
 
 
 def run_rust(body: str, work: pathlib.Path) -> str:
-    """Compile the Rust body with rustc against the library and return its output."""
-    source = work / "main.rs"
-    source.write_text(
+    """Build a small cargo crate that uses this library, run the Rust body and return its output."""
+    crate = work / "crate"
+    (crate / "src").mkdir(parents=True)
+    (crate / "Cargo.toml").write_text(
+        '[package]\nname = "worked-example"\nversion = "0.0.0"\nedition = "2024"\n'
+        '[dependencies]\nricemath-edl = { path = "' + str(ROOT) + '" }\n',
+        encoding="utf-8",
+    )
+    (crate / "Cargo.lock").write_text((ROOT / "Cargo.lock").read_text(encoding="utf-8"), encoding="utf-8")
+    (crate / "src" / "main.rs").write_text(
         "fn main() -> Result<(), Box<dyn core::error::Error>> {\n" + body + "\nOk(())\n}\n",
         encoding="utf-8",
     )
-    exe = work / "example-rust"
-    build = subprocess.run(
-        [
-            "rustc", "--edition", "2024", "-o", str(exe), str(source),
-            "-L", f"dependency={DEBUG / 'deps'}",
-            "--extern", f"ricemath_edl={DEBUG / 'libricemath_edl.rlib'}",
-        ],
-        capture_output=True, text=True, check=False,
+    run = subprocess.run(
+        ["cargo", "run", "--offline", "-q", "-j", "2", "--manifest-path", str(crate / "Cargo.toml"),
+         "--target-dir", str(ROOT / "target")],
+        capture_output=True, text=True, check=False, cwd=work,
     )
-    if build.returncode != 0:
-        return "RUST BUILD FAILED\n" + build.stderr
-    run = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
-    return run.stdout + ("" if run.returncode == 0 else "RUST RUN FAILED\n" + run.stderr)
+    if run.returncode != 0:
+        return "RUST BUILD OR RUN FAILED\n" + run.stderr
+    return run.stdout
 
 
 def run_python(body: str, work: pathlib.Path) -> str:
