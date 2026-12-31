@@ -307,7 +307,7 @@ def invalid_cases(fn, f):
     return cases
 
 
-def render_batch_dispatch():
+def render_batch_dispatch() -> str:
     """Replay each batch with the same oracle rows as its scalar form."""
     lines = ["  function call_batch(fn, x, key, stat) result(r)",
              "    character(len=*), intent(in) :: fn, key", "    real(dp), intent(in) :: x(:)",
@@ -324,7 +324,16 @@ def render_batch_dispatch():
     return "\n".join(lines + ["    end select", "    r = out(1)", "  end function call_batch", ""])
 
 
-def render_batch_edges():
+def batch_test_call(fn: str, has_key: bool, slices: list[str], output: str) -> str:
+    """Render one test call with consistent error outputs."""
+    args = [*slices, output]
+    if has_key:
+        args.append("calibration=key")
+    args += ["bad_index=bad", "stat=st", "errmsg=msg"]
+    return wrap("      ", f"call {fn}({', '.join(args)})")
+
+
+def render_batch_edges() -> str:
     """Generate shape, empty, strided and failure-index checks for every array binding."""
     lines = ["  subroutine check_batch_edges(fn, x, key, want)",
              "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
@@ -335,26 +344,21 @@ def render_batch_edges():
     for sym, sig in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
         fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
         n = len(re.findall(r"const double \*", sig))
-        def call(slices, output):
-            args = slices + [output]
-            if "set_key" in sig:
-                args.append("calibration=key")
-            args += ["bad_index=bad", "stat=st", "errmsg=msg"]
-            return wrap("      ", f"call {fn}({', '.join(args)})")
         slices = [f"rows(1:4:2, {i + 1})" for i in range(n)]
-        lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", call(slices, "out(1:4:2)"),
+        lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", batch_test_call(fn, "set_key" in sig, slices, "out(1:4:2)"),
                   "      if (st /= 0 .or. bad /= 0) error stop 'strided batch status'",
                   "      if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'",
                   "      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'"]
         for i in range(n):
             mismatch = slices.copy()
             mismatch[i] = f"rows(1:1, {i + 1})"
-            lines += [call(mismatch, "out(1:2)"), "      if (st /= 4) error stop 'batch input length mismatch'"]
-        lines += [call(slices, "out(1:1)"), "      if (st /= 4) error stop 'batch output length mismatch'",
-                  call([f"rows(1:0, {i + 1})" for i in range(n)], "out(1:0)"),
+            lines += [batch_test_call(fn, "set_key" in sig, mismatch, "out(1:2)"), "      if (st /= 4) error stop 'batch input length mismatch'"]
+        lines += [batch_test_call(fn, "set_key" in sig, slices, "out(1:1)"), "      if (st /= 4) error stop 'batch output length mismatch'",
+                  batch_test_call(fn, "set_key" in sig,
+                                  [f"rows(1:0, {i + 1})" for i in range(n)], "out(1:0)"),
                   "      if (st /= 0 .or. bad /= 0) error stop 'empty batch'",
                   "      rows(3, 1) = ieee_value(0.0_dp, ieee_quiet_nan)", "      out = -1.0_dp",
-                  call(slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
+                  batch_test_call(fn, "set_key" in sig, slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
                   "      if (len_trim(msg) == 0) error stop 'batch error message'",
                   "      if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'",
                   "      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'"]
@@ -410,7 +414,7 @@ def render_src(decls, used, pubs, generic, texts):
     return "\n".join(src)
 
 
-def batch_bindings():
+def batch_bindings() -> tuple[list[str], list[str], list[str]]:
     """Generate array bindings directly from the batch declarations in the C header."""
     ifaces, texts, pubs = [], [], []
     for sym, signature in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
@@ -423,20 +427,16 @@ def batch_bindings():
                  f"        bind(c, name='{sym}') result(r)",
                  "      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail"]
         for name in params:
+            declarations = {
+                "out": "real(c_double), intent(inout) :: out(*)",
+                "detail": "type(c_detail), intent(inout) :: detail",
+                "bad_index": "integer(c_size_t), intent(out) :: bad_index",
+                "settings": "type(c_ptr), value :: settings",
+                "set_key": "character(kind=c_char), intent(in) :: set_key(*)",
+            }
+            decl = declarations.get(name, f"integer(c_size_t), value :: {name}")
             if name in arrays:
                 decl = f"real(c_double), intent(in) :: {name}(*)"
-            elif name == "out":
-                decl = "real(c_double), intent(inout) :: out(*)"
-            elif name == "detail":
-                decl = "type(c_detail), intent(inout) :: detail"
-            elif name == "bad_index":
-                decl = "integer(c_size_t), intent(out) :: bad_index"
-            elif name == "settings":
-                decl = "type(c_ptr), value :: settings"
-            elif name == "set_key":
-                decl = "character(kind=c_char), intent(in) :: set_key(*)"
-            else:
-                decl = f"integer(c_size_t), value :: {name}"
             iface.append("      " + decl)
         iface += ["      integer(c_int32_t) :: r", f"    end function c_{fn}"]
         ifaces.append("\n".join(iface))
@@ -453,12 +453,10 @@ def batch_bindings():
                              "    integer(c_size_t) :: bad, n", "    det = new_detail()",
                              "    if (present(bad_index)) bad_index = 0", "    bad = huge(0_c_size_t)",
                              f"    n = size({arrays[0]}, kind=c_size_t)"]
-        cond = " .or. ".join(f"size({name}, kind=c_size_t) /= n" for name in arrays[1:] + ["out"])
-        body += [wrap("    ", f"if ({cond}) then", 110),
+        condition = " .or. &\n        ".join(
+            f"size({name}, kind=c_size_t) /= n" for name in [*arrays[1:], "out"])
+        body += ["    if (" + condition + ") then",
                  "      call finish(4_c_int32_t, det, stat, errmsg)", "      return", "    end if"]
-        # Conditions need continuation at logical operators, not commas.
-        body[-4] = "    if (" + " .or. &\n        ".join(
-            f"size({name}, kind=c_size_t) /= n" for name in arrays[1:] + ["out"]) + ") then"
         actual = {"len": "n", "out_len": "size(out, kind=c_size_t)", "bad_index": "bad", "detail": "det",
                   "set_key": "calibration", "set_key_len": "len(calibration, c_size_t)",
                   "settings": "settings_c_ptr(settings)"}
