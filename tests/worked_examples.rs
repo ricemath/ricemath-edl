@@ -4,6 +4,13 @@ use std::process::Command;
 #[test]
 fn worked_examples_check_passes_and_catches_a_wrong_number() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs/pages").is_dir() {
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stdout(),
+            format_args!("SKIP: docs/pages is not in the packaged crate\n"),
+        );
+        return;
+    }
     let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).expect("page exists");
     assert!(page.starts_with("# Worked examples\n"));
     assert!(page.contains("<!-- user-page -->"));
