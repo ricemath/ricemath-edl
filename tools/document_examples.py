@@ -19,20 +19,6 @@ BLOCK = re.compile(r"^```([^\n]*)\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 LINK = re.compile(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 
 
-def run(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> str:
-    """Run one local command and retain its output for the example check."""
-    result = subprocess.run(
-        ["/usr/bin/env", *command],
-        cwd=cwd,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=45,
-    )
-    return result.stdout
-
-
 def pages() -> list[Path]:
     """Require an index entry for every task guide and both complete examples."""
     folder = ROOT / "docs/guide"
@@ -72,10 +58,11 @@ def blocks(text: str) -> list[tuple[str, str]]:
     return found
 
 
-def build() -> tuple[Path, Path, list[Path]]:
+def build() -> tuple[Path, Path, Path]:
     """Find the freshly built Rust and C libraries from Cargo's artifact records."""
-    output = run(
+    output = subprocess.run(
         [
+            "/usr/bin/env",
             "nice",
             "-n",
             "10",
@@ -92,7 +79,11 @@ def build() -> tuple[Path, Path, list[Path]]:
             "--message-format=json",
         ],
         cwd=ROOT,
-    )
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=45,
+    ).stdout
     files = [
         Path(name)
         for line in output.splitlines()
@@ -111,36 +102,54 @@ def build() -> tuple[Path, Path, list[Path]]:
         for path in files
         if "ricemath_edl_capi" in path.name and path.suffix in {".so", ".dylib", ".dll"}
     )
-    return rust, native, sorted({path.parent for path in files} | {rust.parent / "deps"})
+    libm = next(
+        path for path in files if path.name.startswith("liblibm") and path.suffix == ".rlib"
+    )
+    return rust, native, libm.parent
 
 
-def execute(text: str, folder: Path, libraries: tuple[Path, Path, list[Path]]) -> list[str]:
+def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list[str]:
     """Run each language in a temporary folder with the freshly built library."""
-    rust, native, dependencies = libraries
+    rust, native, dependency = libraries
     source = folder / "guide.rs"
     binary = folder / ("guide.exe" if os.name == "nt" else "guide")
     rust_block, _, python_block, _ = blocks(text)
     source.write_text(rust_block[1], encoding="utf-8")
-    run(
+    subprocess.run(
         [
+            "/usr/bin/env",
             "rustc",
             "--edition=2024",
             str(source),
             "--extern",
             f"ricemath_edl={rust}",
-            *[arg for path in dependencies for arg in ("-L", f"dependency={path}")],
+            "-L",
+            f"dependency={dependency}",
+            "-L",
+            f"dependency={rust.parent / 'deps'}",
             "-o",
             str(binary),
         ],
         cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=15,
     )
-    rust_output = run([str(binary)], cwd=folder)
+    rust_output = subprocess.run(
+        ["/usr/bin/env", str(binary)],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    ).stdout
     # Supply the checkout package explicitly; -I ignores PYTHONPATH.
     script = folder / "guide.py"
     script.write_text(python_block[1], encoding="utf-8")
     env = {key: value for key, value in os.environ.items() if not key.startswith("RICEMATH_")}
     env["PYRMATHEDL_LIB"] = str(native)
-    python_output = run(
+    python_output = subprocess.run(
         [
             sys.executable,
             "-I",
@@ -154,7 +163,11 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, list[Path]]) -
         ],
         cwd=folder,
         env=env,
-    )
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    ).stdout
     return [rust_output, python_output]
 
 
