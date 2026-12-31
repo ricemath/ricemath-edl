@@ -5,7 +5,8 @@ records input and output units, a plain summary, alternative names, an example a
 source. Batch forms appear on their base function. The Python signatures do not change.
 
 The checker calls every example through the Python package and compares results with
-relative tolerance 1e-12. All 32 stored examples pass. All 38 plain-language questions
+relative tolerance 1e-12. All 32 stored examples pass; numerical results match exactly
+in this run (maximum observed relative difference zero). All 38 plain-language questions
 retrieve their intended function among the first three results. The checker self-test
 rejects a missing function, an incorrect example result and an unmatched question.
 

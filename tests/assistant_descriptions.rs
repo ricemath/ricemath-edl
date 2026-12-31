@@ -21,7 +21,7 @@ fn python(arguments: &[&str]) {
 fn catalogue_sources_resolve_and_forms_match_the_package() {
     python(&[
         "-c",
-        r#"
+        r"
 import ast
 import json
 import tomllib
@@ -42,6 +42,6 @@ for entry in data['functions']:
                 if entry['function'] + suffix in functions]
     assert entry['forms'] == expected, (entry['function'], expected)
 print('assistant metadata: sources and forms match')
-"#,
+",
     ]);
 }
