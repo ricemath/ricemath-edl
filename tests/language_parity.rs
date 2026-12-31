@@ -66,7 +66,9 @@ fn finish_first(root: &Path, language: &str) -> String {
 fn same_function_has_independent_sorted_language_files() {
     // Given two languages without the generated C functions, when writing gaps,
     // then each language gets its own sorted register of those same functions.
-    let Some(Tree(ref root)) = tree("split") else { return };
+    let Some(Tree(ref root)) = tree("split") else {
+        return;
+    };
     good(root, &["--write"]);
     let go = fs::read_to_string(gap(root, "go")).unwrap();
     assert_eq!(go, fs::read_to_string(gap(root, "java")).unwrap());
@@ -86,7 +88,9 @@ fn same_function_has_independent_sorted_language_files() {
 fn completed_gap_is_reported_and_only_its_language_file_changes() {
     // Given a completed function, when checking then it is reported; when writing
     // then its language loses the gap and the other file keeps its bytes and modification time.
-    let Some(Tree(ref root)) = tree("completed") else { return };
+    let Some(Tree(ref root)) = tree("completed") else {
+        return;
+    };
     good(root, &["--write"]);
     let other = gap(root, "java");
     let bytes = fs::read(&other).unwrap();
@@ -105,7 +109,9 @@ fn completed_gap_is_reported_and_only_its_language_file_changes() {
 fn write_never_adds_a_gap_or_recreates_a_language_file() {
     // Given recorded gaps, when a source loses a function after completion,
     // then --write reports the new gap without adding a line or a file.
-    let Some(Tree(ref root)) = tree("monotone") else { return };
+    let Some(Tree(ref root)) = tree("monotone") else {
+        return;
+    };
     good(root, &["--write"]);
     let all = fs::read_to_string(gap(root, "go")).unwrap();
     finish_first(root, "go");
@@ -127,7 +133,9 @@ fn write_never_adds_a_gap_or_recreates_a_language_file() {
 #[test]
 fn wrong_language_filename_is_an_error_even_when_writing() {
     // Given an unrecognised filename, when checking or writing then it is rejected.
-    let Some(Tree(ref root)) = tree("filename") else { return };
+    let Some(Tree(ref root)) = tree("filename") else {
+        return;
+    };
     good(root, &["--write"]);
     fs::copy(gap(root, "go"), gap(root, "unknown")).unwrap();
     for args in [&[][..], &["--write"][..]] {
@@ -140,7 +148,9 @@ fn wrong_language_filename_is_an_error_even_when_writing() {
 fn legacy_file_is_an_error_with_both_recovery_commands() {
     // Given the old shared file, when checking or writing then both recovery
     // commands are printed and no register is changed.
-    let Some(Tree(ref root)) = tree("legacy") else { return };
+    let Some(Tree(ref root)) = tree("legacy") else {
+        return;
+    };
     good(root, &["--write"]);
     let before = fs::read(gap(root, "go")).unwrap();
     fs::copy(gap(root, "go"), root.join("tools/language_gaps.txt")).unwrap();
@@ -156,8 +166,18 @@ fn legacy_file_is_an_error_with_both_recovery_commands() {
 
 fn git(root: &Path, args: &[&str]) {
     let out = Command::new("git")
-        .args(["-c", "user.name=Coverage test", "-c", "user.email=coverage@example.invalid"])
-        .args(["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
+        .args([
+            "-c",
+            "user.name=Coverage test",
+            "-c",
+            "user.email=coverage@example.invalid",
+        ])
+        .args([
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ])
         .args(args)
         .current_dir(root)
         .output()
@@ -172,7 +192,9 @@ fn different_languages_finish_same_function_and_merge_without_conflict() {
     if Command::new("git").arg("--version").output().is_err() {
         return;
     }
-    let Some(Tree(ref root)) = tree("merge") else { return };
+    let Some(Tree(ref root)) = tree("merge") else {
+        return;
+    };
     good(root, &["--write"]);
     git(root, &["init", "-q"]);
     git(root, &["add", "."]);
@@ -189,7 +211,11 @@ fn different_languages_finish_same_function_and_merge_without_conflict() {
     git(root, &["commit", "-qm", "Complete second language"]);
     git(root, &["merge", "--no-edit", "language-one"]);
     for language in ["go", "java"] {
-        assert!(!fs::read_to_string(gap(root, language)).unwrap().contains(&first));
+        assert!(
+            !fs::read_to_string(gap(root, language))
+                .unwrap()
+                .contains(&first)
+        );
     }
     good(root, &[]);
 }
@@ -198,7 +224,9 @@ fn different_languages_finish_same_function_and_merge_without_conflict() {
 fn empty_files_are_removed_without_seeding_an_existing_folder() {
     // Given an empty register folder and an empty language file, when writing
     // then the file is removed and unrecorded missing functions still fail.
-    let Some(Tree(ref root)) = tree("empty") else { return };
+    let Some(Tree(ref root)) = tree("empty") else {
+        return;
+    };
     fs::create_dir_all(root.join("tools/language_gaps")).unwrap();
     fs::write(gap(root, "go"), "").unwrap();
     let out = run(root, &["--write"]);
@@ -211,19 +239,25 @@ fn empty_files_are_removed_without_seeding_an_existing_folder() {
 fn exception_checks_stay_strict() {
     // Given an exception with no reason or an unnecessary exception, when
     // checking then the existing diagnostic remains an error.
-    let Some(Tree(ref root)) = tree("exceptions") else { return };
+    let Some(Tree(ref root)) = tree("exceptions") else {
+        return;
+    };
     good(root, &["--write"]);
     let name = finish_first(root, "go");
     good(root, &["--write"]);
     fs::create_dir_all(root.join("docs")).unwrap();
     for (reason, diagnostic) in [
         ("later", "this is no reason"),
-        ("The interface uses a different representation", "the exception is not necessary"),
+        (
+            "The interface uses a different representation",
+            "the exception is not necessary",
+        ),
     ] {
         fs::write(
             root.join("docs/language-coverage.md"),
             format!("| go | {name} | {reason} |\n"),
-        ).unwrap();
+        )
+        .unwrap();
         let out = run(root, &[]);
         assert!(!out.status.success() && output(&out).contains(diagnostic));
     }
@@ -235,7 +269,10 @@ fn conflict_guidance_names_the_base_and_regeneration_command() {
     // then both instruction pages require the base and the same regeneration command.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("AGENTS.md").exists() {
-        assert!(!root.join(".git").exists(), "instructions missing in checkout");
+        assert!(
+            !root.join(".git").exists(),
+            "instructions missing in checkout"
+        );
         return;
     }
     for file in ["AGENTS.md", "docs/language-coverage.md"] {

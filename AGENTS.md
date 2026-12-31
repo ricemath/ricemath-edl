@@ -80,7 +80,6 @@ a later task for the same module uses the last part of its own task name. A part
 | the rules of a language folder | `AGENTS.md` in that folder |
 | the functions missing from a language | `tools/language_gaps/LANGUAGE.txt` |
 
-
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
 `tools/language_gaps.txt` or in this folder: take the version of the base (when the base
