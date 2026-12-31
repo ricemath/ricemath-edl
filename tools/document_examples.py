@@ -207,6 +207,9 @@ def main() -> None:
                 compare(text, outputs)
                 if "--self-test" in sys.argv:
                     reject_wrong_results(text, outputs)
+            except subprocess.CalledProcessError as error:
+                msg = f"{path.name}: command failed\n{error.stdout}{error.stderr}"
+                raise RuntimeError(msg) from error
             except ValueError as error:
                 msg = f"{path.name}: {error}"
                 raise ValueError(msg) from error
