@@ -2,12 +2,26 @@
   <PropertyGroup>
     <AssemblyName>Ricemath.Edl</AssemblyName>
     <RootNamespace>Ricemath.Edl</RootNamespace>
+    <PackageId>RiceMath.Edl</PackageId>
     <Version>0.1.0</Version>
     <Description>Entry, descent and landing mathematics over the C library of ricemath-edl.</Description>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-edl</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>reentry;aerospace;parachute;heating;plasma;entry-descent-landing</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1587;CS1570;CS1572;CS1574;CS1584;CS1658</NoWarn>
+    <NativeDir></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\generated\*.g.cs" />
     <InternalsVisibleTo Include="Ricemath.Edl.Tests" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)**\native\*" Pack="true" PackagePath="runtimes" Link="native\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
