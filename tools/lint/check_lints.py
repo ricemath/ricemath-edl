@@ -63,9 +63,10 @@ def main() -> None:
             counts[rel] = counts.get(rel, 0) + len(re.findall(r"[\w:]+", names))
     text = "# Lint exceptions: path and count. A new exception adds its line.\n"
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
-    if "--write" in sys.argv:
+    if "--write" in sys.argv and BASE.is_file():
         BASE.write_text(text, encoding="utf-8")
-    old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
+    parts = ([BASE] if BASE.is_file() else []) + sorted(BASE.with_name("baseline.d").glob("*.txt"))
+    old = "\n".join(p.read_text(encoding="utf-8") for p in parts)
     lines = [x for x in old.splitlines() if x and x[0] != "#"]
     if sorted(lines) != sorted(text.splitlines()[1:]):
         bad.append("tools/lint/baseline.txt: does not agree with the expect attributes")

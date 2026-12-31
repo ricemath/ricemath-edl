@@ -114,7 +114,7 @@ fn run(s: &Settings, name: &str, x: &[f64]) -> (f64, Vec<f64>, f64) {
     }
 }
 
-/// The settings with a standard deviation 1 on the number `i` (eps_0, m_e, e, k, h, c) only.
+/// The settings with a standard deviation 1 on the number `i` (`eps_0`, `m_e`, `e`, `k`, `h`, `c`) only.
 fn unit_sd(i: usize) -> Settings {
     let mut s = Settings::DEFAULT;
     let m =
