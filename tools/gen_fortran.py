@@ -324,10 +324,10 @@ def render_batch_dispatch() -> str:
     return "\n".join(lines + ["    end select", "    r = out(1)", "  end function call_batch", ""])
 
 
-def batch_test_call(fn: str, has_key: bool, slices: list[str], output: str) -> str:
+def batch_test_call(fn: str, signature: str, slices: list[str], output: str) -> str:
     """Render one test call with consistent error outputs."""
     args = [*slices, output]
-    if has_key:
+    if "set_key" in signature:
         args.append("calibration=key")
     args += ["bad_index=bad", "stat=st", "errmsg=msg"]
     return wrap("      ", f"call {fn}({', '.join(args)})")
@@ -345,20 +345,20 @@ def render_batch_edges() -> str:
         fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
         n = len(re.findall(r"const double \*", sig))
         slices = [f"rows(1:4:2, {i + 1})" for i in range(n)]
-        lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", batch_test_call(fn, "set_key" in sig, slices, "out(1:4:2)"),
+        lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", batch_test_call(fn, sig, slices, "out(1:4:2)"),
                   "      if (st /= 0 .or. bad /= 0) error stop 'strided batch status'",
                   "      if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'",
                   "      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'"]
         for i in range(n):
             mismatch = slices.copy()
             mismatch[i] = f"rows(1:1, {i + 1})"
-            lines += [batch_test_call(fn, "set_key" in sig, mismatch, "out(1:2)"), "      if (st /= 4) error stop 'batch input length mismatch'"]
-        lines += [batch_test_call(fn, "set_key" in sig, slices, "out(1:1)"), "      if (st /= 4) error stop 'batch output length mismatch'",
-                  batch_test_call(fn, "set_key" in sig,
+            lines += [batch_test_call(fn, sig, mismatch, "out(1:2)"), "      if (st /= 4) error stop 'batch input length mismatch'"]
+        lines += [batch_test_call(fn, sig, slices, "out(1:1)"), "      if (st /= 4) error stop 'batch output length mismatch'",
+                  batch_test_call(fn, sig,
                                   [f"rows(1:0, {i + 1})" for i in range(n)], "out(1:0)"),
                   "      if (st /= 0 .or. bad /= 0) error stop 'empty batch'",
                   "      rows(3, 1) = ieee_value(0.0_dp, ieee_quiet_nan)", "      out = -1.0_dp",
-                  batch_test_call(fn, "set_key" in sig, slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
+                  batch_test_call(fn, sig, slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
                   "      if (len_trim(msg) == 0) error stop 'batch error message'",
                   "      if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'",
                   "      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'"]
