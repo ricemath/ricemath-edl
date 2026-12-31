@@ -11,7 +11,11 @@ fn matlab_requested_functions_have_coverage() {
         .current_dir(root)
         .output()
         .expect("the repository coverage checker must run");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let gaps = root.join("tools/language_gaps/matlab.txt");
     assert!(!gaps.exists(), "all 28 MATLAB gaps must be closed");
 }
