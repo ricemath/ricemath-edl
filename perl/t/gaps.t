@@ -18,8 +18,12 @@ for my $name (
     ok(Math::RiceMath::Edl->can($name), "$name is callable");
 }
 
+my $max_relative_error = 0;
+
 sub close_to {
     my ($got, $want, $label) = @_;
+    my $relative = abs($got - $want) / (abs($want) || 1);
+    $max_relative_error = $relative if $relative > $max_relative_error;
     ok(abs($got - $want) <= abs($want) * 1e-12 + 1e-300, $label)
       or diag "got $got expected $want";
     return;
@@ -91,7 +95,7 @@ subtest 'Given generated fixtures, when calling Perl, then C results replay' => 
         is(is_blacked_out(@{$case->{inputs}}),                          $case->{flag}, 'blackout default C entry');
         is(is_blacked_out(@{$case->{inputs}}, {settings => $settings}), $case->{flag}, 'blackout settings C entry');
     }
-    $settings->set_fraction('constants.electron_mass', 1, 1);
+    $settings->set_fraction(@{$data->{settings_fraction}});
     my $case = $data->{blackout}[0];
     isnt(is_blacked_out(@{$case->{inputs}}, {settings => $settings}), $case->{flag}, 'blackout uses changed settings');
     my ($density) = grep { $_->{name} eq 'plasma_frequency' } @{$data->{batches}};
@@ -100,23 +104,25 @@ subtest 'Given generated fixtures, when calling Perl, then C results replay' => 
         plasma_frequency($density->{inputs}[0], {settings => $settings}),
         'batch uses changed settings'
     );
-    eval { mixture_coefficient(['unknown'], [1]) };
+    my $invalid = $data->{invalid};
+    eval { mixture_coefficient($invalid->{unknown_keys}, $invalid->{unit_fraction}) };
     is($@->kind, 'UnknownSet', 'unknown mixture calibration');
     eval { mixture_coefficient([], []) };
     isa_ok($@, 'Math::RiceMath::Edl::Error', 'empty mixture rejected');
-    eval { mixture_coefficient($mix->{keys}, [1]) };
+    eval { mixture_coefficient($mix->{keys}, $invalid->{unit_fraction}) };
     like($@, qr/equal lengths/, 'mixture unequal lengths');
-    eval { landing_ellipse([[1]], 1) };
+    eval { landing_ellipse($invalid->{short_covariance}, $invalid->{scale}) };
     like($@, qr/two by two/, 'ellipse shape checked');
-    eval { landing_ellipse([[1, 2], [2, 1]], 1) };
+    eval { landing_ellipse($invalid->{bad_covariance}, $invalid->{scale}) };
     isa_ok($@, 'Math::RiceMath::Edl::Error', 'invalid covariance');
-    eval { within_deployment_limits(1, 1, {}) };
+    eval { within_deployment_limits($invalid->{pressure}, $invalid->{pressure}, {}) };
     like($@, qr/four range fields/, 'missing deployment limit');
-    eval { within_deployment_limits('nan', 1, \%limits) };
+    eval { within_deployment_limits($invalid->{mach}, $invalid->{pressure}, \%limits) };
     isa_ok($@, 'Math::RiceMath::Edl::Error', 'nonfinite deployment input');
-    eval { is_blacked_out(-1, 1) };
+    eval { is_blacked_out($invalid->{negative_density}, $invalid->{frequency}) };
     isa_ok($@, 'Math::RiceMath::Edl::Error', 'invalid blackout input');
-    eval { is_blacked_out(-1, 1, {settings => $settings}) };
+    eval { is_blacked_out($invalid->{negative_density}, $invalid->{frequency}, {settings => $settings}) };
     isa_ok($@, 'Math::RiceMath::Edl::Error', 'invalid blackout input with settings');
+    diag "maximum relative replay error: $max_relative_error";
 };
 done_testing;

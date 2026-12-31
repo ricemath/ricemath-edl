@@ -263,6 +263,34 @@
       0.8646647167633873
     ]
   },
+  "invalid": {
+    "bad_covariance": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "frequency": 1,
+    "mach": "nan",
+    "negative_density": -1,
+    "pressure": 1,
+    "scale": 1,
+    "short_covariance": [
+      [
+        1
+      ]
+    ],
+    "unit_fraction": [
+      1
+    ],
+    "unknown_keys": [
+      "unknown"
+    ]
+  },
   "limits": {
     "checks": [
       {
@@ -339,6 +367,11 @@
       0.0
     ]
   },
+  "settings_fraction": [
+    "constants.electron_mass",
+    1,
+    1
+  ],
   "wind": {
     "inputs": [
       [

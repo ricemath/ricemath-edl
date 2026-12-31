@@ -35,10 +35,11 @@ fn perl_gap_replays() {
         return;
     }
     let output = std::process::Command::new("prove")
-        .args(["-Iperl/lib", "perl/t/gaps.t"])
+        .args(["-Iperl/lib", "-r", "perl/t"])
         .current_dir(root)
         .output()
         .expect("Perl replay runner must be installed");
+    println!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
     assert!(
         output.status.success(),
         "{}{}",

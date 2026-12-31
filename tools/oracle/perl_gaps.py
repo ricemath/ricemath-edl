@@ -114,6 +114,18 @@ def generate(library: str) -> dict:
         "limits": {"values": limits, "checks": checks},
         "mixture": {"keys": [x.decode() for x in keys], "fractions": fractions, "values": mixture},
         "blackout": blackout,
+        "invalid": {
+            "unknown_keys": ["unknown"],
+            "unit_fraction": [1],
+            "bad_covariance": [[1, 2], [2, 1]],
+            "short_covariance": [[1]],
+            "scale": 1,
+            "mach": "nan",
+            "pressure": 1,
+            "negative_density": -1,
+            "frequency": 1,
+        },
+        "settings_fraction": ["constants.electron_mass", 1, 1],
     }
 
 

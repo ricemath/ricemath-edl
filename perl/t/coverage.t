@@ -37,8 +37,7 @@ for my $name (keys %extra) {
 for my $spec (values %Math::RiceMath::Edl::Functions::BATCH) {
     like($header, qr/\Q$spec->[0]\E\(/, "$spec->[0] exists in C");
 }
-for my $sym (values %Math::RiceMath::Edl::Functions::SPECIAL,
-    $Math::RiceMath::Edl::Functions::BLACKOUT_WITH) {
+for my $sym (values %Math::RiceMath::Edl::Functions::SPECIAL, $Math::RiceMath::Edl::Functions::BLACKOUT_WITH) {
     like($header, qr/\Q$sym\E\(/, "$sym exists in C");
 }
 
