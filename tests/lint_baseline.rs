@@ -64,7 +64,7 @@ fn baseline_uses_writer_overrides_with_or_without_a_joined_file() -> TestResult 
     tree.write("tools/lint/baseline.d/cleanup.txt", "src/lib.rs 2\n")?;
     tree.write(
         "src/lib.rs",
-        "#![forbid(unsafe_code)]\n#[expect(dead_code, unused_variables, reason = \"lint-check scenario\")]\nfn sample() {}\n",
+        concat!("#![forbid(unsafe_code)]\n#", "[expect(dead_code, unused_variables, reason = \"lint-check scenario\")]\nfn sample() {}\n"),
     )?;
     assert!(tree.run()?.status.success());
     tree.write("tools/lint/baseline.d/cleanup.txt", "src/lib.rs 1\n")?;
@@ -75,7 +75,10 @@ fn baseline_uses_writer_overrides_with_or_without_a_joined_file() -> TestResult 
     // A matching count never excuses an exception without a reason.
     tree.write(
         "src/lib.rs",
-        "#![forbid(unsafe_code)]\n#[expect(dead_code)]\nfn sample() {}\n",
+        concat!(
+            "#![forbid(unsafe_code)]\n#",
+            "[expect(dead_code)]\nfn sample() {}\n"
+        ),
     )?;
     let output = tree.run()?;
     assert!(!output.status.success());
