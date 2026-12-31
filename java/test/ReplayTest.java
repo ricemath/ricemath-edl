@@ -113,6 +113,8 @@ public final class ReplayTest {
         Set<String> names = Set.of("ballistic_entry_speed", "convective_heat_flux", "canopy_diameter",
             "descent_rate", "drag_area_for_rate", "filling_time", "plasma_attenuation_db_per_m",
             "plasma_frequency");
+        int replayed = 0;
+        double maxRelativeError = 0;
         Map<String, List<String[]>> groups = new LinkedHashMap<>();
         Set<String> tested = new java.util.HashSet<>();
         for (Path file : files) {
@@ -143,6 +145,10 @@ public final class ReplayTest {
             for (int i = 0; i < got.length; i++) {
                 double want = Double.parseDouble(rows.get(i)[2]);
                 T.check(Math.abs(got[i] - want) <= Math.abs(want) * 1e-12 + 1e-300, fn + " batch oracle");
+                if (want != 0) {
+                    maxRelativeError = Math.max(maxRelativeError, Math.abs((got[i] - want) / want));
+                }
+                replayed++;
                 double scalar = Call.plain(Edl.SPECS.get(fn), options, numbers(rows.get(i)[1]))[0];
                 T.equal(Double.doubleToLongBits(got[i]), Double.doubleToLongBits(scalar), fn + " batch bits");
             }
@@ -167,6 +173,7 @@ public final class ReplayTest {
             }
             double[][] invalid = Arrays.stream(inputs).map(double[]::clone).toArray(double[][]::new);
             invalid[0][invalid[0].length - 1] = Double.NaN;
+            double[][] beforeFailure = Arrays.stream(invalid).map(double[]::clone).toArray(double[][]::new);
             try {
                 batch(fn, options, invalid);
                 throw new AssertionError(fn + " accepted NaN");
@@ -174,6 +181,7 @@ public final class ReplayTest {
                 T.check(!e.argument().isEmpty(), fn + " invalid input detail");
                 T.check(e.reason().contains("index " + (rows.size() - 1)), fn + " bad element index");
             }
+            T.check(Arrays.deepEquals(invalid, beforeFailure), fn + " failure leaves inputs unchanged");
             try {
                 batch(fn, options.withCorrelation(new double[nin][nin]), inputs);
                 throw new AssertionError(fn + " accepted a correlation matrix");
@@ -220,6 +228,8 @@ public final class ReplayTest {
             tested.add(fn);
         }
         T.equal(tested, names, "all eight batches replayed");
+        System.out.println("Batch replay: " + tested.size() + " functions, " + replayed
+            + " rows, max relative error " + maxRelativeError + ", scalar bits identical");
     }
 
 }
