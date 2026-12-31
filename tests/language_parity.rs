@@ -85,7 +85,7 @@ fn same_function_has_independent_sorted_language_files() {
 #[test]
 fn completed_gap_is_reported_and_only_its_language_file_changes() {
     // Given a completed function, when checking then it is reported; when writing
-    // then its language loses the gap and the other file keeps its bytes and inode.
+    // then its language loses the gap and the other file keeps its bytes and modification time.
     let Some(Tree(ref root)) = tree("completed") else { return };
     good(root, &["--write"]);
     let other = gap(root, "java");
@@ -192,4 +192,62 @@ fn different_languages_finish_same_function_and_merge_without_conflict() {
         assert!(!fs::read_to_string(gap(root, language)).unwrap().contains(&first));
     }
     good(root, &[]);
+}
+
+#[test]
+fn empty_files_are_removed_without_seeding_an_existing_folder() {
+    // Given an empty register folder and an empty language file, when writing
+    // then the file is removed and unrecorded missing functions still fail.
+    let Some(Tree(ref root)) = tree("empty") else { return };
+    fs::create_dir_all(root.join("tools/language_gaps")).unwrap();
+    fs::write(gap(root, "go"), "").unwrap();
+    let out = run(root, &["--write"]);
+    assert!(!out.status.success() && output(&out).contains("is absent"));
+    assert!(!gap(root, "go").exists());
+    assert!(!gap(root, "java").exists());
+}
+
+#[test]
+fn exception_checks_stay_strict() {
+    // Given an exception with no reason or an unnecessary exception, when
+    // checking then the existing diagnostic remains an error.
+    let Some(Tree(ref root)) = tree("exceptions") else { return };
+    good(root, &["--write"]);
+    let name = finish_first(root, "go");
+    good(root, &["--write"]);
+    fs::create_dir_all(root.join("docs")).unwrap();
+    for (reason, diagnostic) in [
+        ("later", "this is no reason"),
+        ("The interface uses a different representation", "the exception is not necessary"),
+    ] {
+        fs::write(
+            root.join("docs/language-coverage.md"),
+            format!("| go | {name} | {reason} |\n"),
+        ).unwrap();
+        let out = run(root, &[]);
+        assert!(!out.status.success() && output(&out).contains(diagnostic));
+    }
+}
+
+#[test]
+fn conflict_guidance_names_the_base_and_regeneration_command() {
+    // Given the repository instructions, when reading the conflict guidance
+    // then both instruction pages require the base and the same regeneration command.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("AGENTS.md").exists() {
+        assert!(!root.join(".git").exists(), "instructions missing in checkout");
+        return;
+    }
+    for file in ["AGENTS.md", "docs/language-coverage.md"] {
+        let text = fs::read_to_string(root.join(file)).unwrap();
+        for required in [
+            "tools/language_gaps/LANGUAGE.txt",
+            "python3 -I tools/check_language_functions.py --write",
+            "take the version of the base",
+            "`git rm`",
+            "Never join both sides",
+        ] {
+            assert!(text.contains(required), "{file}: {required}");
+        }
+    }
 }

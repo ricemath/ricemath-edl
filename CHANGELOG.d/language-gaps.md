@@ -1,0 +1,1 @@
+- Store missing C-header functions in one gap file per language, so independent language completions merge without shared-line conflicts; preserve all 232 existing pairs and the monotonic checker rules.

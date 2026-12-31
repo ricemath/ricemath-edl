@@ -171,14 +171,15 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
         now &= before
     path.mkdir(parents=True, exist_ok=True)
     head = (
-        "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+        "# Functions of the C header that this language does not have yet. "
+        "Write them; add no line.\n"
     )
     for language in LANGUAGES:
         old = {n for x, n in before if x == language}
         new = {n for x, n in now if x == language}
-        if new == old and not initial:
-            continue
         file = path / f"{language}.txt"
+        if new == old and (new or not file.exists()):
+            continue
         if new:
             file.write_text(head + "".join(n + "\n" for n in sorted(new)), encoding="utf-8")
         elif file.exists():
