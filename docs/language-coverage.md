@@ -13,3 +13,17 @@ this brings back lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | entry_ballistic_entry_speed_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | heating_convective_heat_flux_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | parachute_canopy_diameter_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | parachute_descent_rate_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | parachute_drag_area_for_rate_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | parachute_filling_time_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | plasma_plasma_attenuation_db_per_m_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | plasma_plasma_frequency_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
+| ada | settings_set_fraction | Settings_Type holds Long_Float entries and no exact ratio, so a fraction num/den is rounded at once; the exact value stays in Rust |
+| ada | settings_set_named | Settings_Type holds numeric entries only and has no set field; a calibration set is chosen by its key in each call |
+| ada | settings_info | the entry record has text fields of the C boundary (key, unit, citation, locator, text) that an Ada record without a buffer owner cannot hold; Describe gives the same lines as one String |
+| ada | settings_apply_yaml | the config text keeps exact fractions and set names that Settings_Type cannot hold, so Ada cannot read the text without loss |
+| ada | settings_yaml | the config text keeps exact fractions and set names that Settings_Type cannot hold, so Ada cannot write the same text |
+| ada | settings_fingerprint | the fingerprint is a hash of the config text of Rust, which Ada does not write (see settings_yaml) |
