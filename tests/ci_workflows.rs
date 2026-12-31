@@ -5,7 +5,8 @@
 use std::fs;
 use std::path::PathBuf;
 
-const FILES: [&str; 7] = [
+const FILES: [&str; 8] = [
+    "nuget.yml",
     "ci.yml",
     "cpan.yml",
     "release.yml",
@@ -31,6 +32,7 @@ fn all_workflows() -> Vec<(String, String)> {
     let mut list: Vec<(String, String)> =
         FILES.iter().map(|n| (n.to_string(), workflow(n))).collect();
     list.push(("c-release.yml".to_string(), workflow("c-release.yml")));
+    list.push(("maven.yml".to_string(), workflow("maven.yml")));
     list
 }
 
