@@ -14,6 +14,22 @@ cp -R perl "$CPAN_TMP/source"
 )
 mkdir -p "$CPAN_TMP/unpacked"
 tar -xzf "$CPAN_TMP"/source/Math-RiceMath-Edl-*.tar.gz -C "$CPAN_TMP/unpacked"
+python3 - "$CPAN_TMP"/unpacked/Math-RiceMath-Edl-*/META.json <<'PY'
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+meta = json.loads(Path(sys.argv[1]).read_text())
+version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+assert meta["version"] == version, (meta["version"], version)
+assert meta["license"] == ["mit", "apache_2_0"]
+assert meta["author"] == ["Kevin J. Rice <info@ricemath.com>"]
+assert meta["meta-spec"]["version"] == 2
+requires = meta["prereqs"]["runtime"]["requires"]
+assert "FFI::Platypus" in requires and "FFI::CheckLib" in requires
+assert "Alien::RiceMath" not in requires
+PY
 (
     cd "$CPAN_TMP"/unpacked/Math-RiceMath-Edl-*
     perl Makefile.PL

@@ -22,6 +22,14 @@ fn cpan_archive_has_metadata_tests_and_safe_workflow() {
     assert!(makefile.contains("apache_2_0"));
     assert!(makefile.contains("FFI::CheckLib"));
     assert!(!makefile.contains("'Alien::RiceMath' =>"));
+    let license = fs::read_to_string(root.join("perl/LICENSE")).unwrap();
+    for path in ["LICENSE-MIT", "LICENSE-APACHE"] {
+        assert!(license.contains(&fs::read_to_string(root.join(path)).unwrap()));
+    }
+    if !root.join(".github").is_dir() {
+        eprintln!("SKIP: workflows are not in this package");
+        return;
+    }
     let workflow = fs::read_to_string(root.join(".github/workflows/cpan.yml")).unwrap();
     assert!(workflow.contains("needs: test"));
     assert!(workflow.contains("environment: cpan"));
