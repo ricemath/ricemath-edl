@@ -192,7 +192,7 @@ contains
     class(settings_t), intent(in), target :: self
     integer, intent(out), optional :: stat
     character(len=*), intent(inout), optional :: errmsg
-    type(settings_t), target :: copy
+    type(c_ptr) :: ptr
     type(c_detail) :: det
     integer(c_int32_t) :: st
     interface
@@ -203,9 +203,10 @@ contains
         integer(c_int32_t) :: r
       end function c_validate
     end interface
-    copy%buf = buf_of(self)
+    ptr = settings_c_ptr()
+    if (allocated(self%buf)) ptr = c_loc(self%buf)
     det = new_detail()
-    st = c_validate(settings_c_ptr(copy), det)
+    st = c_validate(ptr, det)
     call finish(st, det, stat, errmsg)
   end subroutine settings_validate
 

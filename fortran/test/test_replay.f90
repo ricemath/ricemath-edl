@@ -5,12 +5,13 @@ program test_replay
   use tsv_util
   implicit none
   character(len=*), parameter :: files(4) = [character(len=16) :: 'entry_dynamics', 'heating', 'parachute', 'plasma']
-  integer :: f, i, j, count, skipped, failures, st
+  integer :: f, i, j, count, skipped, failures, st, batch_count, batch_st
   type(str_t), allocatable :: lines(:), cols(:), xs(:)
   real(dp), allocatable :: x(:)
   character(len=:), allocatable :: text, name, key
   complex(dp) :: got
-  real(dp) :: want, g
+  real(dp) :: want, g, batch_value
+  batch_count = 0
   failures = 0
   count = 0
   skipped = 0
@@ -45,6 +46,14 @@ program test_replay
       else
         got = call_plain(name, x, stat=st)
       end if
+      batch_value = call_batch(name, x, key, batch_st)
+      if (batch_st /= -1) then
+        batch_count = batch_count + 1
+        if (batch_st /= 0 .or. abs(batch_value - want) > abs(want) * 1.0e-12_dp + 1.0e-300_dp) then
+          failures = failures + 1
+          print '(2a)', 'FAIL batch ', name
+        end if
+      end if
       deallocate (x)
       if (st /= 0) then
         skipped = skipped + 1
@@ -60,6 +69,8 @@ program test_replay
     end do
   end do
   print '(a,i0,a,i0,a)', 'test_replay: ', count, ' rows replayed, ', skipped, ' rows not replayed'
+  if (batch_count /= 16) error stop 'test_replay: missing batch rows'
+  print '(a,i0)', 'batch rows replayed: ', batch_count
   if (count <= 30) error stop 'test_replay: too few rows replayed'
   if (failures > 0) error stop 'test_replay: failed'
 end program test_replay

@@ -178,4 +178,32 @@ contains
     if (.not. ok .and. stat == 0) stat = -2
   end function call_plain
 
+  function call_batch(fn, x, key, stat) result(r)
+    character(len=*), intent(in) :: fn, key
+    real(dp), intent(in) :: x(:)
+    integer, intent(out) :: stat
+    real(dp) :: r, out(1)
+    stat = -1
+    out = 0.0_dp
+    select case (fn)
+    case ('ballistic_entry_speed')
+      call ballistic_entry_speed_batch([x(1)], [x(2)], [x(3)], [x(4)], [x(5)], out, stat=stat)
+    case ('convective_heat_flux')
+      call convective_heat_flux_batch([x(1)], [x(2)], [x(3)], out, calibration=key, stat=stat)
+    case ('plasma_attenuation_db_per_m')
+      call plasma_attenuation_db_per_m_batch([x(1)], [x(2)], [x(3)], out, stat=stat)
+    case ('plasma_frequency')
+      call plasma_frequency_batch([x(1)], out, stat=stat)
+    case ('descent_rate')
+      call descent_rate_batch([x(1)], [x(2)], [x(3)], [x(4)], out, stat=stat)
+    case ('drag_area_for_rate')
+      call drag_area_for_rate_batch([x(1)], [x(2)], [x(3)], [x(4)], out, stat=stat)
+    case ('canopy_diameter')
+      call canopy_diameter_batch([x(1)], [x(2)], out, stat=stat)
+    case ('filling_time')
+      call filling_time_batch([x(1)], [x(2)], [x(3)], out, stat=stat)
+    end select
+    r = out(1)
+  end function call_batch
+
 end module replay_dispatch

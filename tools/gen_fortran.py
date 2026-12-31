@@ -307,6 +307,23 @@ def invalid_cases(fn, f):
     return cases
 
 
+def render_batch_dispatch():
+    """Replay each batch with the same oracle rows as its scalar form."""
+    lines = ["  function call_batch(fn, x, key, stat) result(r)",
+             "    character(len=*), intent(in) :: fn, key", "    real(dp), intent(in) :: x(:)",
+             "    integer, intent(out) :: stat", "    real(dp) :: r, out(1)",
+             "    stat = -1", "    out = 0.0_dp", "    select case (fn)"]
+    for sym, sig in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
+        fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
+        n = len(re.findall(r"const double \*", sig))
+        args = [f"[x({i + 1})]" for i in range(n)] + ["out"]
+        if "set_key" in sig:
+            args.append("calibration=key")
+        args.append("stat=stat")
+        lines += [f"    case ('{fn[:-6]}')", wrap("      ", f"call {fn}({', '.join(args)})")]
+    return "\n".join(lines + ["    end select", "    r = out(1)", "  end function call_batch", ""])
+
+
 def render_dispatch(disp):
     dsp = [MARK, "module replay_dispatch", "  use ricemath_edl", "  implicit none", "contains", "",
            "  !> Call a function with plain numbers; ok is false when the name is not a function of the library.",
@@ -318,7 +335,7 @@ def render_dispatch(disp):
     for fn, cmd in disp:
         dsp += [f"    case ('{fn}')", cmd]
     dsp += ["    case default", "      stat = -1", "    end select", "    if (.not. ok .and. stat == 0) stat = -2",
-            "  end function call_plain", "", "end module replay_dispatch\n"]
+            "  end function call_plain", "", render_batch_dispatch(), "end module replay_dispatch\n"]
     return "\n".join(dsp)
 
 
