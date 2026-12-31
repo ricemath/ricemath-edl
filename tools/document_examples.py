@@ -21,8 +21,14 @@ LINK = re.compile(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 
 def run(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> str:
     """Run one local command and retain its output for the example check."""
-    result = subprocess.run(  # noqa: S603 -- commands come only from this checker
-        command, cwd=cwd, env=env, capture_output=True, text=True, check=True, timeout=45,
+    result = subprocess.run(
+        ["/usr/bin/env", *command],
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=45,
     )
     return result.stdout
 
@@ -32,20 +38,25 @@ def pages() -> list[Path]:
     folder = ROOT / "docs/guide"
     index = (folder / "index.md").read_text(encoding="utf-8")
     if "## Which function do I need?" not in index:
-        raise ValueError("guide index: missing question section")
+        msg = "guide index: missing question section"
+        raise ValueError(msg)
     links = {folder / name for name in LINK.findall(index)}
     uncertainty = folder / "numbers-with-an-uncertainty.md"
     if uncertainty.is_file() and uncertainty not in links:
-        raise ValueError("guide index: missing uncertainty guide link")
+        msg = "guide index: missing uncertainty guide link"
+        raise ValueError(msg)
     for path in links:
         if not path.is_file():
-            raise ValueError(f"guide index: missing linked page: {path.name}")
+            msg = f"guide index: missing linked page: {path.name}"
+            raise ValueError(msg)
     found = sorted(set(folder.glob("*.md")) - {folder / "index.md", uncertainty})
     if not 4 <= len(found) <= 8:
-        raise ValueError("guide index: expected four to eight task guides")
+        msg = "guide index: expected four to eight task guides"
+        raise ValueError(msg)
     for path in found:
         if path not in links:
-            raise ValueError(f"guide index: unlinked guide: {path.name}")
+            msg = f"guide index: unlinked guide: {path.name}"
+            raise ValueError(msg)
     return found
 
 
@@ -53,26 +64,53 @@ def blocks(text: str) -> list[tuple[str, str]]:
     """Reject missing output blocks and unsupported or unpaired code blocks."""
     found = BLOCK.findall(text)
     if [language for language, _ in found] != ["rust", "text", "python", "text"]:
-        raise ValueError("each task guide needs Rust/output and Python/output blocks")
+        msg = "each task guide needs Rust/output and Python/output blocks"
+        raise ValueError(msg)
     if text.count("```") != 2 * len(found):
-        raise ValueError("unclosed code block")
+        msg = "unclosed code block"
+        raise ValueError(msg)
     return found
 
 
 def build() -> tuple[Path, Path, list[Path]]:
     """Find the freshly built Rust and C libraries from Cargo's artifact records."""
     output = run(
-        ["nice", "-n", "10", "cargo", "build", "-j", "2", "--offline", "--locked",
-         "-p", "ricemath-edl", "-p", "ricemath-edl-capi", "--message-format=json"], cwd=ROOT,
+        [
+            "nice",
+            "-n",
+            "10",
+            "cargo",
+            "build",
+            "-j",
+            "2",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-edl",
+            "-p",
+            "ricemath-edl-capi",
+            "--message-format=json",
+        ],
+        cwd=ROOT,
     )
     files = [
-        Path(name) for line in output.splitlines() for record in [json.loads(line)]
-        if record.get("reason") == "compiler-artifact" for name in record["filenames"]
+        Path(name)
+        for line in output.splitlines()
+        for record in [json.loads(line)]
+        if record.get("reason") == "compiler-artifact"
+        for name in record["filenames"]
     ]
-    rust = next(path for path in files if (path.name == "libricemath_edl.rlib" or path.name.startswith("libricemath_edl-"))
-                and path.suffix == ".rlib")
-    native = next(path for path in files if "ricemath_edl_capi" in path.name
-                  and path.suffix in {".so", ".dylib", ".dll"})
+    rust = next(
+        path
+        for path in files
+        if (path.name == "libricemath_edl.rlib" or path.name.startswith("libricemath_edl-"))
+        and path.suffix == ".rlib"
+    )
+    native = next(
+        path
+        for path in files
+        if "ricemath_edl_capi" in path.name and path.suffix in {".so", ".dylib", ".dll"}
+    )
     return rust, native, sorted({path.parent for path in files} | {rust.parent / "deps"})
 
 
@@ -83,21 +121,39 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, list[Path]]) -
     binary = folder / ("guide.exe" if os.name == "nt" else "guide")
     rust_block, _, python_block, _ = blocks(text)
     source.write_text(rust_block[1], encoding="utf-8")
-    run(["rustc", "--edition=2024", str(source), "--extern", f"ricemath_edl={rust}",
-         *[arg for path in dependencies for arg in ("-L", f"dependency={path}")],
-         "-o", str(binary)], cwd=folder)
+    run(
+        [
+            "rustc",
+            "--edition=2024",
+            str(source),
+            "--extern",
+            f"ricemath_edl={rust}",
+            *[arg for path in dependencies for arg in ("-L", f"dependency={path}")],
+            "-o",
+            str(binary),
+        ],
+        cwd=folder,
+    )
     rust_output = run([str(binary)], cwd=folder)
     # Supply the checkout package explicitly; -I ignores PYTHONPATH.
     script = folder / "guide.py"
     script.write_text(python_block[1], encoding="utf-8")
-    env = {key: value for key, value in os.environ.items()
-           if not key.startswith("RICEMATH_")}
+    env = {key: value for key, value in os.environ.items() if not key.startswith("RICEMATH_")}
     env["PYRMATHEDL_LIB"] = str(native)
     python_output = run(
-        [sys.executable, "-I", "-c",
-         "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
-         "runpy.run_path(sys.argv[2], run_name='__main__')",
-         str(ROOT / "python"), str(script)], cwd=folder, env=env,
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
+                "runpy.run_path(sys.argv[2], run_name='__main__')"
+            ),
+            str(ROOT / "python"),
+            str(script),
+        ],
+        cwd=folder,
+        env=env,
     )
     return [rust_output, python_output]
 
@@ -107,7 +163,8 @@ def compare(text: str, outputs: list[str]) -> None:
     expected = [body for language, body in blocks(text) if language == "text"]
     for language, want, got in zip(("Rust", "Python"), expected, outputs, strict=True):
         if want != got:
-            raise ValueError(f"{language} result differs: expected {want!r}, got {got!r}")
+            msg = f"{language} result differs: expected {want!r}, got {got!r}"
+            raise ValueError(msg)
 
 
 def reject_wrong_results(text: str, outputs: list[str]) -> None:
@@ -115,13 +172,15 @@ def reject_wrong_results(text: str, outputs: list[str]) -> None:
     for match in (match for match in BLOCK.finditer(text) if match[1] == "text"):
         changed = re.sub(r"\d", lambda digit: str((int(digit[0]) + 1) % 10), match[2], count=1)
         if changed == match[2]:
-            raise ValueError("self-test needs a numerical output")
-        wrong = text[:match.start(2)] + changed + text[match.end(2):]
+            msg = "self-test needs a numerical output"
+            raise ValueError(msg)
+        wrong = text[: match.start(2)] + changed + text[match.end(2) :]
         try:
             compare(wrong, outputs)
         except ValueError:
             continue
-        raise ValueError("a wrong displayed result was accepted")
+        msg = "a wrong displayed result was accepted"
+        raise ValueError(msg)
 
 
 def main() -> None:
@@ -139,7 +198,8 @@ def main() -> None:
                 if "--self-test" in sys.argv:
                     reject_wrong_results(text, outputs)
             except ValueError as error:
-                raise ValueError(f"{path.name}: {error}") from error
+                msg = f"{path.name}: {error}"
+                raise ValueError(msg) from error
     print(f"guide examples: ok, {len(guides)} guides, {2 * len(guides)} programs")
     if "--self-test" in sys.argv:
         print("wrong results: rejected")
