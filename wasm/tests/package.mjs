@@ -30,7 +30,7 @@ test('installed npm archive includes only declared files and load() matches a re
     assert.equal(pkg.engines.node, '>=22');
     assert.equal(pkg.repository.url, 'git+https://github.com/ricemath/ricemath-edl.git');
     assert.equal(pkg.repository.directory, 'wasm/js');
-    const [packed] = JSON.parse(run('npm', ['pack', '--offline', '--json', '--pack-destination', work], source));
+    const [packed] = JSON.parse(run('npm', ['pack', '--offline', '--json', '--cache', join(work, 'cache'), '--pack-destination', work], source));
     const archive = join(work, packed.filename);
     // package.json is always included by npm, in addition to the explicit files list.
     const expected = [...pkg.files, 'package.json'].sort();
@@ -41,7 +41,7 @@ test('installed npm archive includes only declared files and load() matches a re
     for (const name of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
       assert.equal(readFileSync(join(source, name), 'utf8'), readFileSync(join(root, name), 'utf8'));
     }
-    run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', archive], work);
+    run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', '--cache', join(work, 'cache'), archive], work);
     // Use the oracle-generated reference row, with no copied fixture numbers.
     const row = readFileSync(join(root, 'tests/data/parachute.tsv'), 'utf8')
       .split('\n').find((line) => line.startsWith('descent_rate\t')).split('\t');

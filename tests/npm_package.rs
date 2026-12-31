@@ -35,14 +35,24 @@ fn npm_manual_run_only_dry_runs_and_only_tags_can_publish() {
     let (build, publish) = text.split_once("\n  publish:\n").unwrap();
     assert!(!build.contains("id-token: write"));
     assert!(build.contains("if: github.event_name == 'workflow_dispatch'\n"));
-    let commands: Vec<_> = build.lines().filter(|line| line.contains("run: npm publish")).collect();
-    assert_eq!(commands, ["        run: npm publish --dry-run --access public"]);
+    let commands: Vec<_> = build
+        .lines()
+        .filter(|line| line.contains("run: npm publish"))
+        .collect();
+    assert_eq!(
+        commands,
+        ["        run: npm publish --dry-run --access public"]
+    );
     assert!(publish.contains("needs: build\n"));
-    assert!(publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"));
+    assert!(
+        publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n")
+    );
     assert!(publish.contains("environment: npm\n"));
     assert_eq!(text.matches("id-token: write").count(), 1);
     assert!(publish.contains("id-token: write"));
-    assert!(publish.contains("npm publish --provenance --access public"));
+    assert!(publish.contains(
+        "- if: github.event_name == 'push'\n        run: npm publish --provenance --access public"
+    ));
     assert!(build.contains("npm-v${v}"));
     assert!(build.contains("node --test wasm/tests/package.mjs"));
     assert_eq!(text.matches("bash wasm/build.sh").count(), 2);

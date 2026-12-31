@@ -57,5 +57,7 @@ jobs:
       - run: npm install -g npm@11.5.1
       - run: cargo fetch --locked
       - run: bash wasm/build.sh
-      - run: npm publish --provenance --access public
+      # A manual run may select a tag; it must still never publish.
+      - if: github.event_name == 'push'
+        run: npm publish --provenance --access public
         working-directory: wasm/js
