@@ -1,0 +1,148 @@
+"""Run task guide Rust and Python blocks and compare each displayed result.
+
+Each example is a complete program. A text block immediately after it is the
+expected standard output, following the Python README example convention.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BLOCK = re.compile(r"^```([^\n]*)\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
+LINK = re.compile(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)")
+
+
+def run(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> str:
+    """Run one local command and retain its output for the example check."""
+    result = subprocess.run(  # noqa: S603 -- commands come only from this checker
+        command, cwd=cwd, env=env, capture_output=True, text=True, check=True, timeout=45,
+    )
+    return result.stdout
+
+
+def pages() -> list[Path]:
+    """Require an index entry for every task guide and both complete examples."""
+    folder = ROOT / "docs/guide"
+    index = (folder / "index.md").read_text(encoding="utf-8")
+    if "## Which function do I need?" not in index:
+        raise ValueError("guide index: missing question section")
+    links = {folder / name for name in LINK.findall(index)}
+    uncertainty = folder / "numbers-with-an-uncertainty.md"
+    if uncertainty.is_file() and uncertainty not in links:
+        raise ValueError("guide index: missing uncertainty guide link")
+    for path in links:
+        if not path.is_file():
+            raise ValueError(f"guide index: missing linked page: {path.name}")
+    found = sorted(set(folder.glob("*.md")) - {folder / "index.md", uncertainty})
+    if not 4 <= len(found) <= 8:
+        raise ValueError("guide index: expected four to eight task guides")
+    for path in found:
+        if path not in links:
+            raise ValueError(f"guide index: unlinked guide: {path.name}")
+    return found
+
+
+def blocks(text: str) -> list[tuple[str, str]]:
+    """Reject missing output blocks and unsupported or unpaired code blocks."""
+    found = BLOCK.findall(text)
+    if [language for language, _ in found] != ["rust", "text", "python", "text"]:
+        raise ValueError("each task guide needs Rust/output and Python/output blocks")
+    if text.count("```") != 2 * len(found):
+        raise ValueError("unclosed code block")
+    return found
+
+
+def build() -> tuple[Path, Path]:
+    """Find the freshly built Rust and C libraries from Cargo's artifact records."""
+    output = run(
+        ["nice", "-n", "10", "cargo", "build", "-j", "2", "--offline", "--locked",
+         "-p", "ricemath-edl", "-p", "ricemath-edl-capi", "--message-format=json"], cwd=ROOT,
+    )
+    files = [
+        Path(name) for line in output.splitlines() for record in [json.loads(line)]
+        if record.get("reason") == "compiler-artifact" for name in record["filenames"]
+    ]
+    rust = next(path for path in files if path.name.startswith("libricemath_edl-")
+                and path.suffix == ".rlib")
+    native = next(path for path in files if "ricemath_edl_capi" in path.name
+                  and path.suffix in {".so", ".dylib", ".dll"})
+    return rust, native
+
+
+def execute(text: str, folder: Path, libraries: tuple[Path, Path]) -> list[str]:
+    """Run each language in a temporary folder with the freshly built library."""
+    rust, native = libraries
+    source = folder / "guide.rs"
+    binary = folder / ("guide.exe" if os.name == "nt" else "guide")
+    rust_block, _, python_block, _ = blocks(text)
+    source.write_text(rust_block[1], encoding="utf-8")
+    run(["rustc", "--edition=2024", str(source), "--extern", f"ricemath_edl={rust}",
+         "-L", f"dependency={rust.parent}", "-o", str(binary)], cwd=folder)
+    rust_output = run([str(binary)], cwd=folder)
+    # Supply the checkout package explicitly; -I ignores PYTHONPATH.
+    script = folder / "guide.py"
+    script.write_text(python_block[1], encoding="utf-8")
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith("RICEMATH_")}
+    env["PYRMATHEDL_LIB"] = str(native)
+    python_output = run(
+        [sys.executable, "-I", "-c",
+         "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
+         "runpy.run_path(sys.argv[2], run_name='__main__')",
+         str(ROOT / "python"), str(script)], cwd=folder, env=env,
+    )
+    return [rust_output, python_output]
+
+
+def compare(text: str, outputs: list[str]) -> None:
+    """Fail when any output differs, including a changed numerical result."""
+    expected = [body for language, body in blocks(text) if language == "text"]
+    for language, want, got in zip(("Rust", "Python"), expected, outputs, strict=True):
+        if want != got:
+            raise ValueError(f"{language} result differs: expected {want!r}, got {got!r}")
+
+
+def reject_wrong_results(text: str, outputs: list[str]) -> None:
+    """Change each displayed result independently and require the check to fail."""
+    for match in (match for match in BLOCK.finditer(text) if match[1] == "text"):
+        changed = re.sub(r"\d", lambda digit: str((int(digit[0]) + 1) % 10), match[2], count=1)
+        if changed == match[2]:
+            raise ValueError("self-test needs a numerical output")
+        wrong = text[:match.start(2)] + changed + text[match.end(2):]
+        try:
+            compare(wrong, outputs)
+        except ValueError:
+            continue
+        raise ValueError("a wrong displayed result was accepted")
+
+
+def main() -> None:
+    """Check the indexed guides and optionally exercise wrong-result rejection."""
+    if sys.argv[1:] not in ([], ["--self-test"]):
+        sys.exit("usage: document_examples.py [--self-test]")
+    guides = pages()
+    libraries = build()
+    with tempfile.TemporaryDirectory(prefix="edl-guide-") as temporary:
+        for path in guides:
+            text = path.read_text(encoding="utf-8")
+            try:
+                outputs = execute(text, Path(temporary), libraries)
+                compare(text, outputs)
+                if "--self-test" in sys.argv:
+                    reject_wrong_results(text, outputs)
+            except ValueError as error:
+                raise ValueError(f"{path.name}: {error}") from error
+    print(f"guide examples: ok, {len(guides)} guides, {2 * len(guides)} programs")
+    if "--self-test" in sys.argv:
+        print("wrong results: rejected")
+
+
+if __name__ == "__main__":
+    main()
