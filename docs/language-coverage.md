@@ -13,3 +13,11 @@ this brings back lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel-xll | *_batch | A worksheet function takes one value in each cell; a batch call takes arrays of values and writes an array of results, and a cell cannot hold an array argument or result of this form. The scalar function of each pair is in the folder. |
+| excel-xll | plasma_plasma_refractive_index_with | The call gives two results (real and imaginary part) in two output arguments; a cell holds one value. The uncertain form `RM_EDL_PLASMA_PLASMA_REFRACTIVE_INDEX_U` gives the pair as a row. |
+| excel-xll | settings_fingerprint | The call needs a settings handle that stays between calls, and a worksheet function has no state of this kind; the folder passes the settings as YAML text in each call. |
+| excel-xll | settings_get | The call reads a key of a settings handle that stays between calls; a worksheet function has no such handle. The folder gives the YAML text with RM_EDL_SETTINGS_YAML. |
+| excel-xll | settings_set | The call changes a settings handle in place; a worksheet function has no handle that stays between calls, and a formula must not change state. |
+| excel-xll | settings_set_fraction | The call changes a settings handle in place; a worksheet function has no handle that stays between calls, and a formula must not change state. |
+| excel-xll | settings_set_named | The call changes a settings handle in place; a worksheet function has no handle that stays between calls, and a formula must not change state. |
+| excel-xll | settings_validate | The call checks a settings handle that stays between calls; a worksheet function has no such handle. A wrong YAML text gives #VALUE! in each function that takes settings. |
