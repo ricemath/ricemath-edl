@@ -1,14 +1,15 @@
 //! Tests of the module `plasma`: fixtures of `tools/oracle/plasma.py` and the checks of the task text.
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::doc_markdown,
-    clippy::many_single_char_names,
-    reason = "small counts convert to f64 exactly; names of symbols in the docs are not code; names follow the symbols of the formulas"
-)]
 
 use ricemath_edl::plasma::*;
 use ricemath_edl::{Error, Measured, Settings, UncertainError, WarningKind};
 use std::fs;
+
+/// The top 53 bits of `v` as a number in (0, 1), exact in f64.
+fn unit53(v: u64) -> f64 {
+    let hi = u32::try_from(v >> 43).unwrap_or(0);
+    let lo = u32::try_from((v >> 11) & 0xFFFF_FFFF).unwrap_or(0);
+    (f64::from(hi) * 4_294_967_296.0 + f64::from(lo) + 0.5) / 9_007_199_254_740_992.0
+}
 
 fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / b.abs().max(f64::MIN_POSITIVE)
@@ -336,7 +337,7 @@ impl Rng {
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
         let v = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D);
-        ((v >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        unit53(v)
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());

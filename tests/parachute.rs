@@ -1,13 +1,15 @@
 //! Tests of the module `parachute`: fixtures of `tools/oracle/parachute.py` and the checks of the task text.
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::many_single_char_names,
-    reason = "small counts convert to f64 exactly; names follow the symbols of the formulas"
-)]
 
 use ricemath_edl::parachute::*;
 use ricemath_edl::{Error, Measured, Settings, UncertainError};
 use std::fs;
+
+/// The top 53 bits of `v` as a number in (0, 1), exact in f64.
+fn unit53(v: u64) -> f64 {
+    let hi = u32::try_from(v >> 43).unwrap_or(0);
+    let lo = u32::try_from((v >> 11) & 0xFFFF_FFFF).unwrap_or(0);
+    (f64::from(hi) * 4_294_967_296.0 + f64::from(lo) + 0.5) / 9_007_199_254_740_992.0
+}
 
 fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / b.abs().max(f64::MIN_POSITIVE)
@@ -242,7 +244,7 @@ fn monte_carlo_of_drift_with_five_layers() {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((state >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        unit53(state)
     };
     let mut normal =
         || (-2.0 * libm_ln(uni())).sqrt() * (2.0 * core::f64::consts::PI * uni()).cos();
