@@ -413,7 +413,7 @@ def batch_bindings():
             body += ["    type(settings_t), intent(in), optional, target :: settings"]
         body += STAT_DECL + ["    type(c_detail) :: det", "    integer(c_int32_t) :: st",
                              "    integer(c_size_t) :: bad, n", "    det = new_detail()",
-                             "    if (present(bad_index)) bad_index = 0",
+                             "    if (present(bad_index)) bad_index = 0", "    bad = huge(0_c_size_t)",
                              f"    n = size({arrays[0]}, kind=c_size_t)"]
         cond = " .or. ".join(f"size({name}, kind=c_size_t) /= n" for name in arrays[1:] + ["out"])
         body += [wrap("    ", f"if ({cond}) then", 110),

@@ -3912,6 +3912,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(entry_speed_m_per_s, kind=c_size_t)
     if (size(entry_angle_rad, kind=c_size_t) /= n .or. &
         size(density_kg_per_m3, kind=c_size_t) /= n .or. &
@@ -3944,6 +3945,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(density_kg_per_m3, kind=c_size_t)
     if (size(speed_m_per_s, kind=c_size_t) /= n .or. &
         size(nose_radius_m, kind=c_size_t) /= n .or. &
@@ -3974,6 +3976,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(electron_density_per_m3, kind=c_size_t)
     if (size(frequency_hz, kind=c_size_t) /= n .or. &
         size(collision_frequency_hz, kind=c_size_t) /= n .or. &
@@ -4001,6 +4004,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(electron_density_per_m3, kind=c_size_t)
     if (size(out, kind=c_size_t) /= n) then
       call finish(4_c_int32_t, det, stat, errmsg)
@@ -4029,6 +4033,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(mass_kg, kind=c_size_t)
     if (size(gravity_m_per_s2, kind=c_size_t) /= n .or. &
         size(density_kg_per_m3, kind=c_size_t) /= n .or. &
@@ -4060,6 +4065,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(mass_kg, kind=c_size_t)
     if (size(gravity_m_per_s2, kind=c_size_t) /= n .or. &
         size(density_kg_per_m3, kind=c_size_t) /= n .or. &
@@ -4088,6 +4094,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(drag_area_m2, kind=c_size_t)
     if (size(drag_coefficient, kind=c_size_t) /= n .or. &
         size(out, kind=c_size_t) /= n) then
@@ -4114,6 +4121,7 @@ contains
     integer(c_size_t) :: bad, n
     det = new_detail()
     if (present(bad_index)) bad_index = 0
+    bad = huge(0_c_size_t)
     n = size(fill_constant, kind=c_size_t)
     if (size(nominal_diameter_m, kind=c_size_t) /= n .or. &
         size(speed_m_per_s, kind=c_size_t) /= n .or. &
