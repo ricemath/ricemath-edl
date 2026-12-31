@@ -18,7 +18,7 @@ def load_reader() -> dict[str, Any]:
     """Import tools/gen_python.py (its main runs only as a script) and return its names."""
     sys.path.insert(0, str(ROOT / "tools"))
     import gen_python
-    return vars(gen_python)
+    return dict(vars(gen_python))
 
 
 def quote(text):
