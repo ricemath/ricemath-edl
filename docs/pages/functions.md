@@ -315,7 +315,7 @@ The package `ricemath.edl` in `matlab/` has the functions of this page that take
 ## Other languages
 
 The functions of this page are also in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`, package `Math::RiceMath::Edl`), with the same names, units and errors.
-Fortran: each function has the same name in the Fortran package `ricemath_edl` (`fortran/README.md`), for plain numbers and for `measured` numbers.
+Fortran: scalar functions use the same name for plain and `measured` inputs in `ricemath_edl`. The eight `_batch` subroutines, `mixture_coefficient`, `within_deployment_limits`, `wind_drift` and `landing_ellipse` use plain inputs. See [Fortran functions](../../fortran/README.md#functions) for their signatures and result types.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

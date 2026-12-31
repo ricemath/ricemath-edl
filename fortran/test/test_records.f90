@@ -10,18 +10,23 @@ program test_records
   type(landing_ellipse_t) :: ellipse
   type(deployment_limits) :: limits
   type(limit_check) :: check
-  real(dp) :: layers(3, 4), want(7), cov(2, 2), nan
+  real(dp) :: layers(3, 4), want(7), cov(2, 2), nan, fractions(2)
   integer :: i, j, k, st, cases
   character(len=200) :: msg
   cases = 0
   nan = ieee_value(0.0_dp, ieee_quiet_nan)
-  rows = split(read_file('../tests/data/heating.tsv'), new_line('a'))
+  rows = split(read_file('../tests/data/plain_api.tsv'), new_line('a'))
   do i = 1, size(rows)
     cols = split(rows(i)%s, achar(9))
-    if (cols(1)%s /= 'check_mixture_co2_n2') cycle
-    mix = mixture_coefficient([character(len=16) :: 'tr_r376_co2', 'tr_r376_n2'], [0.5_dp, 0.5_dp], stat=st)
+    if (index(cols(1)%s, 'mixture_coefficient(') /= 1) cycle
+    parts = split(cols(1)%s, ',')
+    fractions(1) = to_real(parts(2)%s(:index(parts(2)%s, ')') - 1))
+    fractions(2) = to_real(parts(4)%s(:index(parts(4)%s, ')') - 1))
+    mix = mixture_coefficient([character(len=16) :: 'tr_r376_co2', 'tr_r376_n2'], fractions, stat=st)
     call require(st == 0, 'mixture status')
-    call close(mix%value, to_real(cols(3)%s), 'mixture replay')
+    j = index(cols(2)%s, 'value: ') + len('value: ')
+    k = index(cols(2)%s(j:), ',') + j - 1
+    call close(mix%value, to_real(cols(2)%s(j:k - 1)), 'mixture replay')
     call close(mix%std_dev, 0.0_dp, 'exact mixture')
     cases = cases + 1
   end do
@@ -82,7 +87,7 @@ program test_records
   call require(cases == 5, 'all record replays found')
   mix = mixture_coefficient([character(len=1) :: 'x'], [1.0_dp], stat=st, errmsg=msg)
   call require(st /= 0 .and. len_trim(msg) > 0, 'unknown mixture key')
-  mix = mixture_coefficient([character(len=16) :: 'tr_r376_co2'], [0.5_dp], stat=st)
+  mix = mixture_coefficient([character(len=16) :: 'tr_r376_co2'], fractions(1:1), stat=st)
   call require(st /= 0, 'mass fractions sum')
   mix = mixture_coefficient([character(len=16) :: 'tr_r376_co2'], [nan], stat=st)
   call require(st /= 0, 'NaN fraction')

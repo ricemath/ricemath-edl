@@ -162,7 +162,7 @@ print $s->describe;                                                 # value, uni
 
 ## 8. Fortran
 
-Fortran: `settings_t` has `init`, `set`, `get`, `apply_yaml`, `apply_file`, `apply_env`, `yaml` and `describe`, and `set_default` sets the default (`fortran/README.md`).
+Fortran: `settings_t` has `init`, `validate`, `set`, `get`, `apply_yaml`, `apply_file`, `apply_env`, `yaml` and `describe`, and `set_default` sets the default (`fortran/README.md`).
 
 ## 9. Excel (Office.js)
 

@@ -1,0 +1,1 @@
+- Added the eight Fortran batch bindings, mixture and parachute record calls, and settings validation, with shared oracle replay and invalid-input tests.
