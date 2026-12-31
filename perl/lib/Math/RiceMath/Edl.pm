@@ -39,8 +39,8 @@ sub _library {
     return $alien if defined $alien;
     my $system = FFI::CheckLib::find_lib(lib => 'ricemath_edl_capi');
     return $system if defined $system;
-    my $here = dirname(File::Spec->rel2abs(__FILE__));
-    my $root = File::Spec->catdir($here, (File::Spec->updir) x 4);
+    my $here   = dirname(File::Spec->rel2abs(__FILE__));
+    my $root   = File::Spec->catdir($here, (File::Spec->updir) x 4);
     my ($path) = grep { -f } map { File::Spec->catfile($root, 'target', $_, $LIB_NAME) } qw(release debug);
     return $path;
 }
