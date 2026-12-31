@@ -7,3 +7,4 @@ Confirmed thirteen missing bindings; added a Rust regression and removed their c
 The initial Rust and Fortran coverage regressions failed on the expected missing bindings. Added generated batch and record wrappers plus settings validation; checking compiler diagnostics next.
 Language checker now reports zero Fortran gaps, with no exceptions. Added record oracle replays and invalid-input tests; batch replay count includes four heating rows, so the expected total is eighteen.
 Record replay tests pass. Added all-batch checks for strided inputs and outputs, empty arrays, each length mismatch, and partial failure indices; resolving strict Fortran warning checks.
+Documented all new signatures, result records and batch error semantics. Oracle record inputs now come directly from generated plain_api.tsv; checking focused tests, generator consistency and lint differences.
