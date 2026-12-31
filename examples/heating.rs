@@ -10,7 +10,7 @@ use ricemath_edl::heating::{
 };
 use ricemath_edl::{Measured, Settings};
 
-fn main() -> Result<(), ricemath_edl::Error> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let q = convective_heat_flux(2.0e-3, 5000.0, 0.8, &SUTTON_GRAVES_MARS)?;
     println!("convective heat flux: {q:.0} W/m^2");
     let u = convective_heat_flux_u(
