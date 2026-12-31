@@ -162,6 +162,28 @@ module ricemath_edl_generated
     module procedure :: shock_standoff_ratio_r, shock_standoff_ratio_m
   end interface shock_standoff_ratio
 
+  public :: ballistic_entry_speed_batch
+  public :: convective_heat_flux_batch
+  public :: plasma_attenuation_db_per_m_batch
+  public :: plasma_frequency_batch
+  public :: descent_rate_batch
+  public :: drag_area_for_rate_batch
+  public :: canopy_diameter_batch
+  public :: filling_time_batch
+
+  public :: mixture_coefficient, within_deployment_limits, wind_drift, landing_ellipse
+  type, bind(c), public :: deployment_limits
+    real(c_double) :: mach_min, mach_max, dynamic_pressure_min_pa, dynamic_pressure_max_pa
+  end type
+  type, bind(c), public :: limit_check
+    integer(c_int32_t) :: mach_min, mach_max, dynamic_pressure_min, dynamic_pressure_max, all
+  end type
+  type, bind(c), public :: wind_drift_t
+    real(c_double) :: east_m, north_m, time_s
+  end type
+  type, bind(c), public :: landing_ellipse_t
+    real(c_double) :: major_m, minor_m, angle_rad, share_inside
+  end type
   interface
     function c_entry_ballistic_coefficient_propagate(values, std_devs, correlation, out, gradient, &
         detail) &
@@ -1255,6 +1277,163 @@ module ricemath_edl_generated
       type(c_detail), intent(inout) :: detail
       integer(c_int32_t) :: r
     end function c_plasma_plasma_refractive_index_with
+    function c_ballistic_entry_speed_batch(entry_speed_m_per_s, entry_angle_rad, density_kg_per_m3, &
+        scale_height_m, ballistic_coefficient_kg_per_m2, len, out, out_len, bad_index, detail) &
+        bind(c, name='rm_edl_entry_ballistic_entry_speed_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      real(c_double), intent(in) :: entry_speed_m_per_s(*)
+      real(c_double), intent(in) :: entry_angle_rad(*)
+      real(c_double), intent(in) :: density_kg_per_m3(*)
+      real(c_double), intent(in) :: scale_height_m(*)
+      real(c_double), intent(in) :: ballistic_coefficient_kg_per_m2(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_ballistic_entry_speed_batch
+    function c_convective_heat_flux_batch(set_key, set_key_len, density_kg_per_m3, speed_m_per_s, &
+        nose_radius_m, len, out, out_len, bad_index, detail) &
+        bind(c, name='rm_edl_heating_convective_heat_flux_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      character(kind=c_char), intent(in) :: set_key(*)
+      integer(c_size_t), value :: set_key_len
+      real(c_double), intent(in) :: density_kg_per_m3(*)
+      real(c_double), intent(in) :: speed_m_per_s(*)
+      real(c_double), intent(in) :: nose_radius_m(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_convective_heat_flux_batch
+    function c_plasma_attenuation_db_per_m_batch(settings, electron_density_per_m3, frequency_hz, &
+        collision_frequency_hz, len, out, out_len, bad_index, detail) &
+        bind(c, name='rm_edl_plasma_plasma_attenuation_db_per_m_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      type(c_ptr), value :: settings
+      real(c_double), intent(in) :: electron_density_per_m3(*)
+      real(c_double), intent(in) :: frequency_hz(*)
+      real(c_double), intent(in) :: collision_frequency_hz(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_plasma_attenuation_db_per_m_batch
+    function c_plasma_frequency_batch(settings, electron_density_per_m3, len, out, out_len, &
+        bad_index, detail) &
+        bind(c, name='rm_edl_plasma_plasma_frequency_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      type(c_ptr), value :: settings
+      real(c_double), intent(in) :: electron_density_per_m3(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_plasma_frequency_batch
+    function c_descent_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, drag_area_m2, len, &
+        out, out_len, bad_index, detail) &
+        bind(c, name='rm_edl_parachute_descent_rate_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      real(c_double), intent(in) :: mass_kg(*)
+      real(c_double), intent(in) :: gravity_m_per_s2(*)
+      real(c_double), intent(in) :: density_kg_per_m3(*)
+      real(c_double), intent(in) :: drag_area_m2(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_descent_rate_batch
+    function c_drag_area_for_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, rate_m_per_s, &
+        len, out, out_len, bad_index, detail) &
+        bind(c, name='rm_edl_parachute_drag_area_for_rate_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      real(c_double), intent(in) :: mass_kg(*)
+      real(c_double), intent(in) :: gravity_m_per_s2(*)
+      real(c_double), intent(in) :: density_kg_per_m3(*)
+      real(c_double), intent(in) :: rate_m_per_s(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_drag_area_for_rate_batch
+    function c_canopy_diameter_batch(drag_area_m2, drag_coefficient, len, out, out_len, bad_index, &
+        detail) &
+        bind(c, name='rm_edl_parachute_canopy_diameter_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      real(c_double), intent(in) :: drag_area_m2(*)
+      real(c_double), intent(in) :: drag_coefficient(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_canopy_diameter_batch
+    function c_filling_time_batch(fill_constant, nominal_diameter_m, speed_m_per_s, len, out, &
+        out_len, bad_index, detail) &
+        bind(c, name='rm_edl_parachute_filling_time_batch') result(r)
+      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail
+      real(c_double), intent(in) :: fill_constant(*)
+      real(c_double), intent(in) :: nominal_diameter_m(*)
+      real(c_double), intent(in) :: speed_m_per_s(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: bad_index
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function c_filling_time_batch
+
+    function c_mixture(keys, lens, fractions, count, out, detail) &
+        bind(c, name='rm_edl_heating_mixture_coefficient') result(r)
+      import :: c_ptr, c_size_t, c_double, measured, c_detail, c_int32_t
+      type(c_ptr), intent(in) :: keys(*)
+      integer(c_size_t), intent(in) :: lens(*)
+      real(c_double), intent(in) :: fractions(*)
+      integer(c_size_t), value :: count
+      type(measured), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_limits(mach, pressure, limits, out, detail) &
+        bind(c, name='rm_edl_parachute_within_deployment_limits') result(r)
+      import :: c_double, deployment_limits, limit_check, c_detail, c_int32_t
+      real(c_double), value :: mach, pressure
+      type(deployment_limits), intent(in) :: limits
+      type(limit_check), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_drift(heights, rates, east, north, count, out, detail) &
+        bind(c, name='rm_edl_parachute_wind_drift') result(r)
+      import :: c_double, c_size_t, wind_drift_t, c_detail, c_int32_t
+      real(c_double), intent(in) :: heights(*), rates(*), east(*), north(*)
+      integer(c_size_t), value :: count
+      type(wind_drift_t), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_ellipse(covariance, k, out, detail) &
+        bind(c, name='rm_edl_parachute_landing_ellipse') result(r)
+      import :: c_double, landing_ellipse_t, c_detail, c_int32_t
+      real(c_double), intent(in) :: covariance(*)
+      real(c_double), value :: k
+      type(landing_ellipse_t), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+
   end interface
 
 contains
@@ -3716,5 +3895,333 @@ contains
     if (z_st /= 0_c_int32_t) return
     r = to_uncertain(z_u(1))
   end function shock_standoff_ratio_m
+
+  subroutine ballistic_entry_speed_batch(entry_speed_m_per_s, entry_angle_rad, density_kg_per_m3, scale_height_m, &
+      ballistic_coefficient_kg_per_m2, out, bad_index, stat, errmsg)
+    real(dp), intent(in) :: entry_speed_m_per_s(:)
+    real(dp), intent(in) :: entry_angle_rad(:)
+    real(dp), intent(in) :: density_kg_per_m3(:)
+    real(dp), intent(in) :: scale_height_m(:)
+    real(dp), intent(in) :: ballistic_coefficient_kg_per_m2(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(entry_speed_m_per_s, kind=c_size_t)
+    if (size(entry_angle_rad, kind=c_size_t) /= n .or. &
+        size(density_kg_per_m3, kind=c_size_t) /= n .or. &
+        size(scale_height_m, kind=c_size_t) /= n .or. &
+        size(ballistic_coefficient_kg_per_m2, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_ballistic_entry_speed_batch(entry_speed_m_per_s, entry_angle_rad, density_kg_per_m3, scale_height_m, &
+        ballistic_coefficient_kg_per_m2, n, out, size(out, kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine ballistic_entry_speed_batch
+
+  subroutine convective_heat_flux_batch(density_kg_per_m3, speed_m_per_s, nose_radius_m, out, calibration, bad_index, &
+      stat, errmsg)
+    real(dp), intent(in) :: density_kg_per_m3(:)
+    real(dp), intent(in) :: speed_m_per_s(:)
+    real(dp), intent(in) :: nose_radius_m(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    character(len=*), intent(in) :: calibration
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(density_kg_per_m3, kind=c_size_t)
+    if (size(speed_m_per_s, kind=c_size_t) /= n .or. &
+        size(nose_radius_m, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_convective_heat_flux_batch(calibration, len(calibration, c_size_t), density_kg_per_m3, speed_m_per_s, &
+        nose_radius_m, n, out, size(out, kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine convective_heat_flux_batch
+
+  subroutine plasma_attenuation_db_per_m_batch(electron_density_per_m3, frequency_hz, collision_frequency_hz, out, &
+      settings, bad_index, stat, errmsg)
+    real(dp), intent(in) :: electron_density_per_m3(:)
+    real(dp), intent(in) :: frequency_hz(:)
+    real(dp), intent(in) :: collision_frequency_hz(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    type(settings_t), intent(in), optional, target :: settings
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(electron_density_per_m3, kind=c_size_t)
+    if (size(frequency_hz, kind=c_size_t) /= n .or. &
+        size(collision_frequency_hz, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_plasma_attenuation_db_per_m_batch(settings_c_ptr(settings), electron_density_per_m3, frequency_hz, &
+        collision_frequency_hz, n, out, size(out, kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine plasma_attenuation_db_per_m_batch
+
+  subroutine plasma_frequency_batch(electron_density_per_m3, out, settings, bad_index, stat, errmsg)
+    real(dp), intent(in) :: electron_density_per_m3(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    type(settings_t), intent(in), optional, target :: settings
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(electron_density_per_m3, kind=c_size_t)
+    if (size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_plasma_frequency_batch(settings_c_ptr(settings), electron_density_per_m3, n, out, size(out, &
+        kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine plasma_frequency_batch
+
+  subroutine descent_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, drag_area_m2, out, bad_index, stat, &
+      errmsg)
+    real(dp), intent(in) :: mass_kg(:)
+    real(dp), intent(in) :: gravity_m_per_s2(:)
+    real(dp), intent(in) :: density_kg_per_m3(:)
+    real(dp), intent(in) :: drag_area_m2(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(mass_kg, kind=c_size_t)
+    if (size(gravity_m_per_s2, kind=c_size_t) /= n .or. &
+        size(density_kg_per_m3, kind=c_size_t) /= n .or. &
+        size(drag_area_m2, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_descent_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, drag_area_m2, n, out, size(out, &
+        kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine descent_rate_batch
+
+  subroutine drag_area_for_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, rate_m_per_s, out, bad_index, &
+      stat, errmsg)
+    real(dp), intent(in) :: mass_kg(:)
+    real(dp), intent(in) :: gravity_m_per_s2(:)
+    real(dp), intent(in) :: density_kg_per_m3(:)
+    real(dp), intent(in) :: rate_m_per_s(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(mass_kg, kind=c_size_t)
+    if (size(gravity_m_per_s2, kind=c_size_t) /= n .or. &
+        size(density_kg_per_m3, kind=c_size_t) /= n .or. &
+        size(rate_m_per_s, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_drag_area_for_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, rate_m_per_s, n, out, size(out, &
+        kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine drag_area_for_rate_batch
+
+  subroutine canopy_diameter_batch(drag_area_m2, drag_coefficient, out, bad_index, stat, errmsg)
+    real(dp), intent(in) :: drag_area_m2(:)
+    real(dp), intent(in) :: drag_coefficient(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(drag_area_m2, kind=c_size_t)
+    if (size(drag_coefficient, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_canopy_diameter_batch(drag_area_m2, drag_coefficient, n, out, size(out, kind=c_size_t), bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine canopy_diameter_batch
+
+  subroutine filling_time_batch(fill_constant, nominal_diameter_m, speed_m_per_s, out, bad_index, stat, errmsg)
+    real(dp), intent(in) :: fill_constant(:)
+    real(dp), intent(in) :: nominal_diameter_m(:)
+    real(dp), intent(in) :: speed_m_per_s(:)
+    real(dp), intent(inout) :: out(:)
+    integer, intent(out), optional :: bad_index
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: bad, n
+    det = new_detail()
+    if (present(bad_index)) bad_index = 0
+    n = size(fill_constant, kind=c_size_t)
+    if (size(nominal_diameter_m, kind=c_size_t) /= n .or. &
+        size(speed_m_per_s, kind=c_size_t) /= n .or. &
+        size(out, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_filling_time_batch(fill_constant, nominal_diameter_m, speed_m_per_s, n, out, size(out, kind=c_size_t), &
+        bad, det)
+    if (present(bad_index)) then
+      if (bad < n) bad_index = int(bad) + 1
+    end if
+    call finish(st, det, stat, errmsg)
+  end subroutine filling_time_batch
+
+
+  !> Mixture coefficient for calibration keys and their mass fractions.
+  function mixture_coefficient(keys, mass_fractions, stat, errmsg) result(r)
+    character(len=*), intent(in) :: keys(:)
+    real(dp), intent(in) :: mass_fractions(:)
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(measured) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    character(kind=c_char), target :: chars(len(keys), size(keys))
+    type(c_ptr) :: ptrs(size(keys))
+    integer(c_size_t) :: lens(size(keys))
+    integer :: i, j
+    r = measured(0.0_dp, 0.0_dp)
+    det = new_detail()
+    if (size(keys) /= size(mass_fractions)) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    do i = 1, size(keys)
+      lens(i) = len_trim(keys(i), kind=c_size_t)
+      ptrs(i) = c_null_ptr
+      if (len(keys) > 0) ptrs(i) = c_loc(chars(1, i))
+      do j = 1, len(keys)
+        chars(j, i) = keys(i)(j:j)
+      end do
+    end do
+    st = c_mixture(ptrs, lens, mass_fractions, size(keys, kind=c_size_t), out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function mixture_coefficient
+
+  !> Check Mach and pressure against caller-supplied limits.
+  function within_deployment_limits(mach, dynamic_pressure_pa, limits, stat, errmsg) result(r)
+    real(dp), intent(in) :: mach, dynamic_pressure_pa
+    type(deployment_limits), intent(in) :: limits
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(limit_check) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    r = limit_check(0, 0, 0, 0, 0)
+    det = new_detail()
+    st = c_limits(mach, dynamic_pressure_pa, limits, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function within_deployment_limits
+
+  !> Integrate drift across layers; heights in m, rates and winds in m/s.
+  function wind_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s, &
+      stat, errmsg) result(r)
+    real(dp), intent(in) :: layer_heights_m(:), descent_rates_m_per_s(:)
+    real(dp), intent(in) :: wind_east_m_per_s(:), wind_north_m_per_s(:)
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(wind_drift_t) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: n
+    r = wind_drift_t(0.0_dp, 0.0_dp, 0.0_dp)
+    det = new_detail()
+    n = size(layer_heights_m, kind=c_size_t)
+    if (size(descent_rates_m_per_s, kind=c_size_t) /= n .or. &
+        size(wind_east_m_per_s, kind=c_size_t) /= n .or. size(wind_north_m_per_s, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s, n, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function wind_drift
+
+  !> Ellipse of a 2 by 2 covariance in m^2 and a dimensionless scale k.
+  function landing_ellipse(covariance_m2, k, stat, errmsg) result(r)
+    real(dp), intent(in) :: covariance_m2(:, :), k
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(landing_ellipse_t) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    real(c_double) :: cov(4)
+    r = landing_ellipse_t(0.0_dp, 0.0_dp, 0.0_dp, 0.0_dp)
+    det = new_detail()
+    if (size(covariance_m2, 1) /= 2 .or. size(covariance_m2, 2) /= 2) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    cov = reshape(transpose(covariance_m2), [4])
+    st = c_ellipse(cov, k, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function landing_ellipse
+
 
 end module ricemath_edl_generated

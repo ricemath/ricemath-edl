@@ -346,10 +346,73 @@ def render_src(decls, used, pubs, generic, texts):
     src += [f"  public :: {n}" for n in sorted(set(pubs))] + [""]
     for fn, a, b in generic:
         src += [f"  interface {fn}", f"    module procedure :: {a}, {b}", f"  end interface {fn}", ""]
-    src += ["  interface"] + ifaces + ["  end interface", "", "contains", ""]
-    src.append("\n\n".join(texts))
+    extra_ifaces, extra_texts, extra_pubs = batch_bindings()
+    src += [f"  public :: {n}" for n in extra_pubs]
+    src += EXTRA_TYPES.splitlines()
+    src += ["  interface"] + ifaces + extra_ifaces + [EXTRA_INTERFACES] + ["  end interface", "", "contains", ""]
+    src.append("\n\n".join(texts + extra_texts + [EXTRA_WRAPPERS]))
     src.append("\nend module ricemath_edl_generated\n")
     return "\n".join(src)
+
+
+def batch_bindings():
+    """Generate array bindings directly from the batch declarations in the C header."""
+    ifaces, texts, pubs = [], [], []
+    for sym, signature in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
+        fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
+        arrays = re.findall(r"const double \*(\w+)", signature)
+        has_key = "set_key" in signature
+        has_s = "rm_edl_settings" in signature
+        params = [p.strip().split()[-1].lstrip("*") for p in signature.split(",")]
+        iface = [wrap("    ", f"function c_{fn}({', '.join(params)}) &", 100),
+                 f"        bind(c, name='{sym}') result(r)",
+                 "      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail"]
+        for name in params:
+            if name in arrays:
+                decl = f"real(c_double), intent(in) :: {name}(*)"
+            elif name == "out":
+                decl = "real(c_double), intent(inout) :: out(*)"
+            elif name == "detail":
+                decl = "type(c_detail), intent(inout) :: detail"
+            elif name == "bad_index":
+                decl = "integer(c_size_t), intent(out) :: bad_index"
+            elif name == "settings":
+                decl = "type(c_ptr), value :: settings"
+            elif name == "set_key":
+                decl = "character(kind=c_char), intent(in) :: set_key(*)"
+            else:
+                decl = f"integer(c_size_t), value :: {name}"
+            iface.append("      " + decl)
+        iface += ["      integer(c_int32_t) :: r", f"    end function c_{fn}"]
+        ifaces.append("\n".join(iface))
+        args = arrays + ["out"] + (["calibration"] if has_key else []) + (["settings"] if has_s else [])
+        args += ["bad_index", "stat", "errmsg"]
+        body = [wrap("  ", f"subroutine {fn}({', '.join(args)})")]
+        body += [f"    real(dp), intent(in) :: {name}(:)" for name in arrays]
+        body += ["    real(dp), intent(inout) :: out(:)", "    integer, intent(out), optional :: bad_index"]
+        if has_key:
+            body += ["    character(len=*), intent(in) :: calibration"]
+        if has_s:
+            body += ["    type(settings_t), intent(in), optional, target :: settings"]
+        body += STAT_DECL + ["    type(c_detail) :: det", "    integer(c_int32_t) :: st",
+                             "    integer(c_size_t) :: bad, n", "    det = new_detail()",
+                             "    if (present(bad_index)) bad_index = 0",
+                             f"    n = size({arrays[0]}, kind=c_size_t)"]
+        cond = " .or. ".join(f"size({name}, kind=c_size_t) /= n" for name in arrays[1:] + ["out"])
+        body += [wrap("    ", f"if ({cond}) then", 110),
+                 "      call finish(4_c_int32_t, det, stat, errmsg)", "      return", "    end if"]
+        # Conditions need continuation at logical operators, not commas.
+        body[-4] = "    if (" + " .or. &\n        ".join(
+            f"size({name}, kind=c_size_t) /= n" for name in arrays[1:] + ["out"]) + ") then"
+        actual = {"len": "n", "out_len": "size(out, kind=c_size_t)", "bad_index": "bad", "detail": "det",
+                  "set_key": "calibration", "set_key_len": "len(calibration, c_size_t)",
+                  "settings": "settings_c_ptr(settings)"}
+        body += [wrap("    ", f"st = c_{fn}({', '.join(actual.get(p, p) for p in params)})"),
+                 "    if (present(bad_index)) then", "      if (bad < n) bad_index = int(bad) + 1",
+                 "    end if", "    call finish(st, det, stat, errmsg)", f"  end subroutine {fn}"]
+        texts.append("\n".join(body))
+        pubs.append(fn)
+    return ifaces, texts, pubs
 
 
 def build():

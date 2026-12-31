@@ -58,6 +58,7 @@ module ricemath_edl_base
   type, public :: settings_t
     integer(c_int64_t), allocatable :: buf(:)
   contains
+    procedure :: validate => settings_validate
     procedure :: init => settings_init
     procedure :: set => settings_set
     procedure :: set_fraction => settings_set_fraction
@@ -185,6 +186,28 @@ contains
   end function to_uncertain
 
   ! --- settings ------------------------------------------------------------------------
+
+  !> Validate this settings block, or the active defaults for an uninitialised block.
+  subroutine settings_validate(self, stat, errmsg)
+    class(settings_t), intent(in), target :: self
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(settings_t), target :: copy
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    interface
+      function c_validate(settings, detail) bind(c, name='rm_edl_settings_validate') result(r)
+        import :: c_ptr, c_detail, c_int32_t
+        type(c_ptr), value :: settings
+        type(c_detail), intent(inout) :: detail
+        integer(c_int32_t) :: r
+      end function c_validate
+    end interface
+    copy%buf = buf_of(self)
+    det = new_detail()
+    st = c_validate(settings_c_ptr(copy), det)
+    call finish(st, det, stat, errmsg)
+  end subroutine settings_validate
 
   subroutine settings_init(self, stat, errmsg)
     class(settings_t), intent(inout) :: self

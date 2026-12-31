@@ -4,3 +4,4 @@ Read repository and Fortran rules, then add focused failing tests before wrapper
 Run focused checks only; the merge runner owns the full project gate.
 Confirmed thirteen missing bindings; added a Rust regression and removed their coverage exemptions before implementation.
 - 2026-12-31T22:47:07Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-abf2e102dcb54abfab210ae9b3d44a57.md, fortran/test/test_coverage.f90, tests/fortran_gaps.rs.
+The initial Rust and Fortran coverage regressions failed on the expected missing bindings. Added generated batch and record wrappers plus settings validation; checking compiler diagnostics next.
