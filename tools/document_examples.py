@@ -89,7 +89,7 @@ def build() -> tuple[Path, Path, Path]:
     files = [
         Path(name)
         for line in output.splitlines()
-        for record in [json.loads(line)]
+        for record in (json.loads(line),)
         if record.get("reason") == "compiler-artifact"
         for name in record["filenames"]
     ]
@@ -119,7 +119,7 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list
     rust_block, _, python_block, _ = blocks(text)
     source.write_text(rust_block[1], encoding="utf-8")
     # Temporary folders do not inherit the checkout toolchain override.
-    compiler_env = dict(os.environ)
+    compiler_env = os.environ.copy()
     toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))
     compiler_env.setdefault("RUSTUP_TOOLCHAIN", toolchain["toolchain"]["channel"])
     subprocess.run(
