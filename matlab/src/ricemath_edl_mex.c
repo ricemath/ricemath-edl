@@ -83,7 +83,7 @@ static mxArray *blob(const rm_edl_settings *s) {
 }
 
 static char *text_of(const mxArray *a, const char *what) {
-    if (!mxIsChar(a)) raise_text("BadArgument", what, "a text is needed", 0, 0);
+    if (!a || !mxIsChar(a)) raise_text("BadArgument", what, "a text is needed", 0, 0);
     return mxArrayToString(a);
 }
 

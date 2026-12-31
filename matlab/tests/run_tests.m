@@ -104,7 +104,7 @@ function test_records(root)
       r = ricemath.edl.wind_drift(args{:});
       want = regexp(output, 'east: ([^,]*), north: ([^,]*), time: ([^ ]*)', 'tokens', 'once');
       got = [r.east_m r.north_m r.time_s];
-      check(all(abs(got - str2double(want)) <= abs(got) * 1e-12), 'wind drift replay');
+      check(all(abs(got - str2double(want(:).')) <= abs(got) * 1e-12), 'wind drift replay');
       assert_error(@() ricemath.edl.wind_drift(args{1}, [], args{3}, args{4}), 'BadArgument', 'layer length mismatch');
       replayed{end + 1} = 'drift';
     elseif strncmp(input, 'landing_ellipse(', 16)
@@ -113,9 +113,9 @@ function test_records(root)
       r = ricemath.edl.landing_ellipse(covariance, str2double(a{3}));
       want = regexp(output, 'major: ([^,]*), minor: ([^,]*), angle: ([^,]*), share_inside: ([^ ]*)', 'tokens', 'once');
       got = [r.major_m r.minor_m r.angle_rad r.share_inside];
-      check(all(abs(got - str2double(want)) <= abs(got) * 1e-12), 'ellipse replay');
+      check(all(abs(got - str2double(want(:).')) <= abs(got) * 1e-12), 'ellipse replay');
       assert_error(@() ricemath.edl.landing_ellipse(covariance(:), str2double(a{3})), 'BadArgument', 'ellipse requires a matrix');
-      assert_error(@() ricemath.edl.landing_ellipse(covariance, NaN), 'NotFinite', 'ellipse nonfinite k');
+      assert_error(@() ricemath.edl.landing_ellipse(covariance, NaN), 'OutOfRange', 'ellipse nonfinite k');
       replayed{end + 1} = 'ellipse';
     elseif strncmp(input, 'within_deployment_limits(', 25)
       a = regexp(input, '\(([^,]*), ([^,]*),', 'tokens', 'once');
@@ -138,7 +138,7 @@ function test_records(root)
       density = ricemath.edl.critical_electron_density(args{2}, 'Settings', s);
       check(~ricemath.edl.is_blacked_out(density, args{2}, 'Settings', s), 'blackout threshold equality');
       check(~ricemath.edl.is_blacked_out(0, args{2}), 'zero electron density');
-      assert_error(@() ricemath.edl.is_blacked_out(NaN, args{2}), 'NotFinite', 'blackout invalid input');
+      assert_error(@() ricemath.edl.is_blacked_out(NaN, args{2}), 'OutOfRange', 'blackout invalid input');
       replayed{end + 1} = 'blackout';
     end
   end
@@ -211,7 +211,7 @@ function test_replay(root, names)
         values = ricemath.edl.(fn)(arrays{:}, key_opts(key){:});
         check(isequal(size(values), [2 2]) && all(abs(values(:) - want) <= abs(want) * 1e-12 + 1e-300), ['array replay ' fn]);
         arrays{1}(end) = NaN;
-        assert_error(@() ricemath.edl.(fn)(arrays{:}, key_opts(key){:}), 'NotFinite', ['array invalid element ' fn]);
+        assert_error(@() ricemath.edl.(fn)(arrays{:}, key_opts(key){:}), 'OutOfRange', ['array invalid element ' fn]);
       end
       % the uncertain form with zero standard deviation gives the same value
       if isempty(part)
