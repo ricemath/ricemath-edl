@@ -1,5 +1,5 @@
 // Checked by tsc in strict mode (no run).
-import { Settings, EdlError, init, entry, parachute, plasma, type Uncertain } from './index.js';
+import { Settings, EdlError, init, load, entry, parachute, plasma, type Uncertain } from './index.js';
 
 const rate: number = parachute.descentRate({ mass: 100, gravity: 9.8, density: 1.2, dragArea: 20 });
 const rate2: number = parachute.descentRate(100, 9.8, 1.2, 20);
@@ -10,3 +10,7 @@ const b: boolean = plasma.isBlackedOut(1e18, 1e9, s);
 const e = entry.ballisticCoefficient(1, 2, 3);
 try { init(new Uint8Array()); } catch (err) { if (err instanceof EdlError) console.log(err.kind, err.argument, err.reason); }
 export { rate, rate2, u, fp, b, e };
+
+const loading: Promise<void> = load();
+const bytesLoading: Promise<void> = load(new Uint8Array());
+export { loading, bytesLoading };

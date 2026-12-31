@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { init, Settings, parachute } from '@ricemath/edl';
+import { load, Settings, parachute } from '@ricemath/edl';
 
-await init(readFileSync(new URL(import.meta.resolve('@ricemath/edl/edl.wasm'))));
+await load();
 const rate = parachute.descentRate({ mass: 100, gravity: 9.80665, density: 1.225, dragArea: 40 });
 console.log(`descent rate ${rate.toFixed(4)} m/s`);
 const u = parachute.descentRate({ mass: { value: 100, stdDev: 1 }, gravity: 9.80665, density: 1.225, dragArea: 40 });

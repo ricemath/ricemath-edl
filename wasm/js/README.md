@@ -8,19 +8,19 @@ This package is not published yet. The same library is also available for Python
 
 ## Install
 
-When the package is published, run `npm install @ricemath/edl`. Until then, install it from the folder of the
-package (`npm pack` in `wasm/js`, then `npm install ./ricemath-edl-0.1.0.tgz` in your project).
+Install with `npm install @ricemath/edl`. The package includes its WebAssembly file and needs no build step.
 
 ## Start
 
-The package reads no file and no environment. You give it the bytes of `edl.wasm`, and you read your config files yourself.
-The short block below continues the example in the section Example: it uses the imports and the `init` call of that example.
+Call `await load()` to load the WebAssembly file next to the wrapper in Node or a browser.
+You can also pass bytes to `load(bytes)` or keep using `init(bytes)`. Read your config files yourself.
+The short block below continues the example in the section Example; in Node, import `readFileSync` from `node:fs` to read a config file.
 
 ```js
 const s = Settings.fromYaml(readFileSync('edl.yml', 'utf8')); // a config file; use fromEnvText for a .env file
 ```
 
-In a browser use `await init(fetch('edl.wasm'))`.
+In a browser, serve the package files together and use `await load()`.
 
 ## Calls
 
@@ -38,10 +38,9 @@ This code gives the output below. It reads `edl.wasm` from the installed package
 and needs no path argument.
 
 ```js
-import { readFileSync } from 'node:fs';
-import { init, Settings, parachute } from '@ricemath/edl';
+import { load, Settings, parachute } from '@ricemath/edl';
 
-await init(readFileSync(new URL(import.meta.resolve('@ricemath/edl/edl.wasm'))));
+await load();
 const rate = parachute.descentRate({ mass: 100, gravity: 9.80665, density: 1.225, dragArea: 40 });
 console.log(`descent rate ${rate.toFixed(4)} m/s`);
 const u = parachute.descentRate({ mass: { value: 100, stdDev: 1 }, gravity: 9.80665, density: 1.225, dragArea: 40 });

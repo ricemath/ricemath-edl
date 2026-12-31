@@ -13,6 +13,9 @@ export interface Extra { set?: string; settings?: Settings }
 
 export function init(source: BufferSource | WebAssembly.Module | Response | Promise<Response>): Promise<void>;
 
+/** Loads the bundled module when source is omitted. */
+export function load(source?: BufferSource | WebAssembly.Module | Response | Promise<Response>): Promise<void>;
+
 export function blocksInUse(): number;
 
 export class EdlError extends Error {

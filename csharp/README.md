@@ -4,9 +4,18 @@
 
 Formulas for atmospheric entry, heating, radio blackout and parachute descent, for C# and .NET.
 The assembly `Ricemath.Edl` calls the C library of `ricemath-edl`. It gives plain numbers and structs.
-This package is not in a package registry: you build it from the source folder.
+The NuGet package `RiceMath.Edl` holds the native library of each platform, so you install no C library.
 
 ## Install
+
+```sh
+dotnet add package RiceMath.Edl
+```
+
+The package has no dependency. It holds one native file for each of these platforms: `linux-x64`, `linux-arm64`,
+`osx-x64`, `osx-arm64` and `win-x64`. The program finds that file with no setting.
+
+To build from the source folder instead:
 
 You need the .NET SDK 10 and a Rust toolchain. From the root of the source folder:
 
