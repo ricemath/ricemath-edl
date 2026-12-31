@@ -22,8 +22,9 @@ from pathlib import Path
 
 meta = json.loads(Path(sys.argv[1]).read_text())
 version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
-assert meta["version"] == version, (meta["version"], version)
-assert meta["license"] == ["mit", "apache_2_0"]
+# MakeMaker normalizes dotted Perl versions with a leading v in META.json.
+assert meta["version"].removeprefix("v") == version
+assert set(meta["license"]) == {"mit", "apache_2_0"}
 assert meta["author"] == ["Kevin J. Rice <info@ricemath.com>"]
 assert meta["meta-spec"]["version"] == 2
 requires = meta["prereqs"]["runtime"]["requires"]
