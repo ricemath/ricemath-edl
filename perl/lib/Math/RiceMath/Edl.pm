@@ -12,11 +12,11 @@ use Math::RiceMath::Edl::Functions ();
 
 our $VERSION = '0.1.0';
 
-our @EXPORT_OK   = (@Math::RiceMath::Edl::Functions::NAMES, qw(default_settings set_default load_env_file),);
+our @EXPORT_OK   = (@Math::RiceMath::Edl::Functions::NAMES, @Math::RiceMath::Edl::Functions::EXTRA_NAMES, qw(default_settings set_default load_env_file),);
 our %EXPORT_TAGS = (all => \@EXPORT_OK);
 
 # The functions of the generated file are also functions of this package.
-for my $name (@Math::RiceMath::Edl::Functions::NAMES) {
+for my $name (@Math::RiceMath::Edl::Functions::NAMES, @Math::RiceMath::Edl::Functions::EXTRA_NAMES) {
     no strict 'refs';    ## no critic (ProhibitNoStrict)
     *{$name} = \&{"Math::RiceMath::Edl::Functions::$name"};
 }

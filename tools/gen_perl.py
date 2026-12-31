@@ -4,6 +4,7 @@ It reuses the header reader of tools/gen_python.py (the same rules say which fun
 Use `--check` to compare the committed file with the output (the gate does this).
 """
 import ast
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -38,6 +39,43 @@ def entry(spec_d, args):
             f"        default_key => {key},\n    }},\n")
 
 
+def extras(decls):
+    """Generate array and record wrapper metadata from the C declarations."""
+    header = (ROOT / "capi/include/ricemath_edl.h").read_text()
+    batches = {}
+    for sym in sorted(decls):
+        if not sym.endswith("_batch"):
+            continue
+        params = re.search(rf"int32_t {sym}\((.*?)\);", header).group(1)
+        name = re.sub(r"^rm_edl_(entry|heating|parachute|plasma)_", "", sym)
+        count = params.count("const double *")
+        mode = "K" if "set_key" in params else "S" if "settings" in params else ""
+        batches[name] = (sym, count, mode)
+    special = {
+        "mixture_coefficient": "heating_mixture_coefficient",
+        "within_deployment_limits": "parachute_within_deployment_limits",
+        "wind_drift": "parachute_wind_drift",
+        "landing_ellipse": "parachute_landing_ellipse",
+        "is_blacked_out": "plasma_is_blacked_out",
+    }
+    for suffix in [*special.values(), "plasma_is_blacked_out_with"]:
+        if "rm_edl_" + suffix not in decls:
+            raise ValueError(f"missing C declaration: {suffix}")
+    lines = ["our %BATCH = ("]
+    for name, (sym, count, mode) in batches.items():
+        lines.append(f"    {name} => [{quote(sym)}, {count}, {quote(mode)}],")
+    lines += [");", "", "our %SPECIAL = ("]
+    for name, suffix in special.items():
+        lines.append(f"    {name} => {quote('rm_edl_' + suffix)},")
+    lines += [");", "our $BLACKOUT_WITH = 'rm_edl_plasma_is_blacked_out_with';",
+              "our @EXTRA_NAMES = sort (keys %BATCH, keys %SPECIAL);", ""]
+    for name in batches:
+        lines.append(f"sub {name} {{ return Math::RiceMath::Edl::_batch($BATCH{{{name}}}, @_); }}")
+    for name in special:
+        lines.append(f"sub {name} {{ return Math::RiceMath::Edl::_{name}($SPECIAL{{{name}}}, @_); }}")
+    return lines
+
+
 def build():
     g: dict[str, Any] = load_reader()
     decls = g["parse_header"]()
@@ -56,7 +94,7 @@ def build():
     lines += [");", "", "our @NAMES = sort keys %SPECS;", ""]
     for name in sorted(specs):
         lines.append(f"sub {name} {{ return Math::RiceMath::Edl::_call($SPECS{{{name}}}, @_); }}")
-    lines += ["", "1;", ""]
+    lines += ["", *extras(decls), "", "1;", ""]
     return "\n".join(lines), skipped
 
 
