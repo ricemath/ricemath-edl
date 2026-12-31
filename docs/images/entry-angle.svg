@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="640" height="260" role="img">
+<title>Entry angle of a body that enters an atmosphere</title>
+<desc>A straight path comes from the upper left and meets a horizontal line at the local horizon. The angle between the path and the horizon is the flight path angle. It is negative below the horizon. Illustration, not to scale.</desc>
+<style>
+line,path{stroke:#1b2a41;stroke-width:2;fill:none}
+.p{stroke:#c0392b;stroke-width:3}
+text{font:14px sans-serif;fill:#1b2a41}
+@media (prefers-color-scheme:dark){line,path{stroke:#e6edf5}.p{stroke:#ff8a7a}text{fill:#e6edf5}}
+</style>
+<line x1="40" y1="130" x2="600" y2="130"/>
+<line class="p" x1="80" y1="40" x2="400" y2="130"/>
+<path d="M300 130 A100 100 0 0 0 295 102"/>
+<text x="310" y="122">angle g (negative)</text>
+<text x="40" y="30">path of the body, speed V</text>
+<text x="420" y="150">local horizon</text>
+<text x="40" y="240">Illustration, not to scale.</text>
+</svg>
