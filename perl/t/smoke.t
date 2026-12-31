@@ -1,7 +1,7 @@
 use strict;
 use warnings;
 use Test::More;
-use FindBin qw($Bin);
+use FindBin             qw($Bin);
 use Math::RiceMath::Edl ();
 
 # Reuse the existing example and its generated reference output in the archive.
