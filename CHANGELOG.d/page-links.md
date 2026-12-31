@@ -1,0 +1,1 @@
+- Page of the functions: sections In plain words, Words to know and How the parts fit together, a "How it fits" text for each module, and two drawings.
