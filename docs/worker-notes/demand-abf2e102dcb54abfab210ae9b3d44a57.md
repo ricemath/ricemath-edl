@@ -9,3 +9,4 @@ Language checker now reports zero Fortran gaps, with no exceptions. Added record
 Record replay tests pass. Added all-batch checks for strided inputs and outputs, empty arrays, each length mismatch, and partial failure indices; resolving strict Fortran warning checks.
 Documented all new signatures, result records and batch error semantics. Oracle record inputs now come directly from generated plain_api.tsv; checking focused tests, generator consistency and lint differences.
 Fortran suite passes: 125 C functions bound, 78 scalar and 21 batch oracle rows, 5 record cases, 41 settings cases and 63 existing invalid-input cases. Added an explicitly invoked Rust harness so mw-test can run the Fortran suite.
+Finished: mw-test passed both Rust tests including the Fortran replay harness; generator check, language checker, Ruff and diff checks passed. Fortran gaps decreased from thirteen to zero with no new line. Full gate remains reserved for merge tests.
