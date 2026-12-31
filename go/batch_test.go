@@ -27,6 +27,11 @@ func batchCases() []batchCase {
 				return ConvectiveHeatFluxBatch(x[0], x[1], x[2], SuttonGravesMars, out)
 			},
 			func(x []float64) (float64, error) { return ConvectiveHeatFlux(x[0], x[1], x[2], SuttonGravesMars) }},
+		{"ConvectiveHeatFluxAir", "heating", "convective_air", 3,
+			func(x [][]float64, out []float64) error {
+				return ConvectiveHeatFluxBatch(x[0], x[1], x[2], TrR376Air, out)
+			},
+			func(x []float64) (float64, error) { return ConvectiveHeatFlux(x[0], x[1], x[2], TrR376Air) }},
 		{"DescentRate", "parachute", "descent_rate", 4,
 			func(x [][]float64, out []float64) error { return DescentRateBatch(x[0], x[1], x[2], x[3], out) },
 			func(x []float64) (float64, error) { return DescentRate(x[0], x[1], x[2], x[3]) }},
@@ -132,6 +137,58 @@ func TestBatchEdges(t *testing.T) {
 			scalar, _ := c.scalar(row.Inputs)
 			if out[0] != scalar || out[2] != scalar || !math.IsNaN(out[1]) || !math.IsNaN(out[3]) {
 				t.Fatal(out)
+			}
+		})
+	}
+}
+
+func TestBatchSettings(t *testing.T) {
+	// Given custom or invalid settings, when plasma batches run, then they use those settings per element.
+	for _, c := range batchCases() {
+		if c.module != "plasma" {
+			continue
+		}
+		t.Run(c.name, func(t *testing.T) {
+			row := batchRows(t, c)[0]
+			rows := []fixture.Row{row, row}
+			x := columns(rows, c.arity)
+			out := make([]float64, len(rows))
+			s := DefaultSettings()
+			s.VacuumPermittivity.Value *= 2
+			call := func() error {
+				if c.name == "PlasmaFrequency" {
+					return PlasmaFrequencyBatch(&s, x[0], out)
+				}
+				return PlasmaAttenuationDbPerMBatch(&s, x[0], x[1], x[2], out)
+			}
+			var want float64
+			var err error
+			if c.name == "PlasmaFrequency" {
+				want, err = PlasmaFrequencyWith(&s, row.Inputs[0])
+			} else {
+				want, err = PlasmaAttenuationDbPerMWith(&s, row.Inputs[0], row.Inputs[1], row.Inputs[2])
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := call(); err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range out {
+				if math.Float64bits(value) != math.Float64bits(want) {
+					t.Fatal(out, want)
+				}
+			}
+			s.VacuumPermittivity.Value = 0
+			var element *BatchElementError
+			err = call()
+			if !errors.As(err, &element) || element.Index != 0 || !errors.Is(err, ErrBadSetting) {
+				t.Fatal(err)
+			}
+			for _, value := range out {
+				if !math.IsNaN(value) {
+					t.Fatal(out)
+				}
 			}
 		})
 	}

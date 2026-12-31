@@ -257,7 +257,7 @@ The package `com.ricemath.edl` has each function with an uncertain form as a sta
 
 ## Go
 
-The Go library (`go/`) has the modules `plasma` and `parachute` with the forms `Name` and `NameWith` (PascalCase names), and the modules `heating` and `entry` with the forms `Name`, `NameWith` (where the Rust function has one), `NameU` and `NamePropagate` (where the Rust function has them). The uncertain forms of `plasma` and `parachute` are open. The array calls (`_batch`) are not in Go: use a loop.
+The Go library (`go/`) has the modules `plasma` and `parachute` with the forms `Name` and `NameWith` (PascalCase names), and the modules `heating` and `entry` with the forms `Name`, `NameWith` (where the Rust function has one), `NameU` and `NamePropagate` (where the Rust function has them). The uncertain forms of `plasma` and `parachute` are open. The array calls are `BallisticEntrySpeedBatch`, `ConvectiveHeatFluxBatch`, `PlasmaAttenuationDbPerMBatch`, `PlasmaFrequencyBatch`, `DescentRateBatch`, `DragAreaForRateBatch`, `CanopyDiameterBatch` and `FillingTimeBatch`. They take slices and write into the caller's output slice; see [Go batch calls](../../go/README.md#batch-calls) for signatures and errors.
 
 ## Batch calls
 
