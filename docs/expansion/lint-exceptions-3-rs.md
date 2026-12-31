@@ -1,6 +1,6 @@
 # Lint exception cleanup, part 3
 
-The baseline falls from 60 exceptions to 50. No public signatures or numerical formulas change.
+The baseline falls from 60 exceptions to 49. No public signatures or numerical formulas change.
 The existing C batch tests compare each output bit with the scalar Rust call and check errors,
 unchanged outputs and concurrent settings. The WebAssembly host tests check allocation and
 configuration, and the native fixture replay writes the same status and result bits as before.
@@ -15,6 +15,8 @@ The WebAssembly settings test retains the cast-alignment exception because the a
 returns a byte pointer: the test checks the allocator alignment against the Settings alignment
 before casting it. Every unsafe call now has its own block and safety explanation in the changed
 C batch and WebAssembly host tests. The heating example still prints its calculated results.
+
+The C batch module also drops a redundant exception inherited from its parent module.
 
 Other baseline entries remain outside this cleanup. Their file names and counts are the joined
 output of `python3 -I tools/parts.py --show tools/lint/baseline.txt`. The full project gate is

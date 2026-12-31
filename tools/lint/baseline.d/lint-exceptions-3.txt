@@ -4,3 +4,4 @@ wasm/tests/blocks.rs 1
 -src/uncertain.rs
 examples/heating.rs 1
 src/exact.rs 2
+-capi/src/batch.rs
