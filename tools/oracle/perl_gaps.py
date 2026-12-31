@@ -49,6 +49,9 @@ def scalar_rows() -> tuple[list, list]:
                 )
             if name == "drift_cov":
                 drift = [[float(x) for x in group.split(";")] for group in inputs.split("|")]
+    if drift is None:
+        message = "missing drift_cov fixture for Perl wind replay"
+        raise ValueError(message)
     return rows, drift
 
 
@@ -80,7 +83,7 @@ def generate(library: str) -> dict:
     )
     limits = [0.5, 2.0, 100.0, 800.0]
     checks = []
-    for mach, pressure in [(1.0, 500.0), (0.3, 900.0), (0.5, 800.0), (2.0, 100.0)]:
+    for mach, pressure in ((1.0, 500.0), (0.3, 900.0), (0.5, 800.0), (2.0, 100.0)):
         flags = call(
             "parachute_within_deployment_limits",
             [ct.c_double(mach), ct.c_double(pressure), (ct.c_double * 4)(*limits)],
@@ -100,7 +103,7 @@ def generate(library: str) -> dict:
         (ct.c_double * 2)(),
     )
     blackout = []
-    for density, frequency in [(1e17, 1e9), (1e12, 1e10), (0.0, 1e9)]:
+    for density, frequency in ((1e17, 1e9), (1e12, 1e10), (0.0, 1e9)):
         flag = call(
             "plasma_is_blacked_out",
             [ct.c_double(density), ct.c_double(frequency)],

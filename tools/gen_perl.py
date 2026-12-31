@@ -46,7 +46,11 @@ def extras(decls: dict[str, Any]) -> list[str]:
     for sym in sorted(decls):
         if not sym.endswith("_batch"):
             continue
-        params = re.search(rf"int32_t {sym}\((.*?)\);", header).group(1)
+        declaration = re.search(rf"int32_t {sym}\((.*?)\);", header)
+        if declaration is None:
+            message = f"missing C batch declaration: {sym}"
+            raise ValueError(message)
+        params = declaration.group(1)
         name = re.sub(r"^rm_edl_(entry|heating|parachute|plasma)_", "", sym)
         count = params.count("const double *")
         mode = "K" if "set_key" in params else "S" if "settings" in params else ""
@@ -58,7 +62,7 @@ def extras(decls: dict[str, Any]) -> list[str]:
         "landing_ellipse": "parachute_landing_ellipse",
         "is_blacked_out": "plasma_is_blacked_out",
     }
-    for suffix in [*special.values(), "plasma_is_blacked_out_with"]:
+    for suffix in (*special.values(), "plasma_is_blacked_out_with"):
         if "rm_edl_" + suffix not in decls:
             message = f"missing C declaration: {suffix}"
             raise ValueError(message)
