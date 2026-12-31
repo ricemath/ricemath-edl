@@ -703,7 +703,7 @@ sub _is_blacked_out {
     croak 'is_blacked_out takes two numbers' if @args != 2;
     my $settings = $o->{settings} // default_settings();
     $sym = $Math::RiceMath::Edl::Functions::BLACKOUT_WITH;
-    my @c = ([P => $settings->ptr]);
+    my @c   = ([P => $settings->ptr]);
     my $out = "\0" x 4;
     my ($st, $d) = _invoke($sym, @c, (map { [D => $_] } @args), [B => \$out]);
     _die_status($st, $d) if $st;

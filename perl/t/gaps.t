@@ -106,8 +106,11 @@ subtest 'Given generated fixtures, when calling Perl, then C results replay' => 
     );
     my $saved_default = default_settings();
     set_default($settings);
-    is(is_blacked_out(@{$case->{inputs}}), is_blacked_out(@{$case->{inputs}}, {settings => $settings}),
-        'blackout uses package defaults');
+    is(
+        is_blacked_out(@{$case->{inputs}}),
+        is_blacked_out(@{$case->{inputs}}, {settings => $settings}),
+        'blackout uses package defaults'
+    );
     set_default($saved_default);
     my $invalid = $data->{invalid};
     eval { mixture_coefficient($invalid->{unknown_keys}, $invalid->{unit_fraction}) };
