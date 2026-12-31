@@ -422,7 +422,7 @@ def batch_bindings() -> tuple[list[str], list[str], list[str]]:
         arrays = re.findall(r"const double \*(\w+)", signature)
         has_key = "set_key" in signature
         has_s = "rm_edl_settings" in signature
-        params = [p.strip().split()[-1].lstrip("*") for p in signature.split(",")]
+        params: list[str] = [p.strip().split()[-1].lstrip("*") for p in signature.split(",")]
         iface = [wrap("    ", f"function c_{fn}({', '.join(params)}) &", 100),
                  f"        bind(c, name='{sym}') result(r)",
                  "      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail"]
@@ -454,7 +454,7 @@ def batch_bindings() -> tuple[list[str], list[str], list[str]]:
                              "    if (present(bad_index)) bad_index = 0", "    bad = huge(0_c_size_t)",
                              f"    n = size({arrays[0]}, kind=c_size_t)"]
         condition = " .or. &\n        ".join(
-            f"size({name}, kind=c_size_t) /= n" for name in [*arrays[1:], "out"])
+            f"size({name}, kind=c_size_t) /= n" for name in (*arrays[1:], "out"))
         body += ["    if (" + condition + ") then",
                  "      call finish(4_c_int32_t, det, stat, errmsg)", "      return", "    end if"]
         actual = {"len": "n", "out_len": "size(out, kind=c_size_t)", "bad_index": "bad", "detail": "det",
