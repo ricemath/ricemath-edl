@@ -1,0 +1,2 @@
+- Add a page of worked examples (docs/pages/examples.md) with Rust and Python code and the printed results.
+- Checked by tools/check_examples.py in the gate: each example runs and must print its text block.
