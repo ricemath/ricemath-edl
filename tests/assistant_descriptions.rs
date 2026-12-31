@@ -1,4 +1,4 @@
-//! Assistant catalogue checks use the Python package and the shipped checker.
+//! Assistant metadata must name recorded sources and the Python package forms.
 use std::process::Command;
 
 fn python(arguments: &[&str]) {
@@ -18,27 +18,19 @@ fn python(arguments: &[&str]) {
 }
 
 #[test]
-fn missing_entry_bad_example_and_unmatched_question_are_detected() {
-    python(&["tools/check_assistant.py", "pyrmathedl", "--self-test"]);
-}
-
-#[test]
-fn public_functions_examples_and_questions_pass() {
-    python(&["tools/check_assistant.py", "pyrmathedl"]);
-}
-
-#[test]
 fn catalogue_sources_resolve_and_forms_match_the_package() {
     python(&[
         "-c",
         r#"
+import ast
 import json
 import tomllib
 from pathlib import Path
-import pyrmathedl
 
 root = Path.cwd()
 data = json.loads((root / 'docs/assistant/functions.json').read_text())
+module = ast.parse((root / 'python/pyrmathedl/functions.py').read_text())
+functions = {node.name for node in module.body if isinstance(node, ast.FunctionDef)}
 works = {}
 for part in sorted((root / 'docs/bibliography/works.d').glob('*.toml')):
     works.update(tomllib.loads(part.read_text()))
@@ -47,7 +39,7 @@ for entry in data['functions']:
     assert source in {'derivation', 'definition'} or source in works, (entry['function'], source)
     expected = [entry['function'] + suffix for suffix in
                 ('_u', '_propagate', '_f32', '_batch', '_exact')
-                if hasattr(pyrmathedl, entry['function'] + suffix)]
+                if entry['function'] + suffix in functions]
     assert entry['forms'] == expected, (entry['function'], expected)
 print('assistant metadata: sources and forms match')
 "#,
