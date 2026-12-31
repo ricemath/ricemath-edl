@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +118,10 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list
     source = folder / "guide.rs"
     rust_block, _, python_block, _ = blocks(text)
     source.write_text(rust_block[1], encoding="utf-8")
+    # Temporary folders do not inherit the checkout toolchain override.
+    compiler_env = dict(os.environ)
+    toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))
+    compiler_env.setdefault("RUSTUP_TOOLCHAIN", toolchain["toolchain"]["channel"])
     subprocess.run(
         [
             "/usr/bin/env",
@@ -135,6 +140,7 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list
         text=True,
         check=True,
         timeout=15,
+        env=compiler_env,
     )
     rust_output = subprocess.run(
         ["./guide.exe"],
