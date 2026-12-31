@@ -1,0 +1,33 @@
+How strongly does my capsule mass to drag area ratio resist air braking?	ballistic_coefficient
+How fast is a capsule still going at a given air density on a steep unlifted entry?	ballistic_entry_speed
+What is the maximum braking acceleration in m/s^2 on a steep reentry without lift?	ballistic_peak_deceleration
+How many Earth g of peak braking will astronauts feel during a steep capsule reentry?	ballistic_peak_deceleration_g
+How thick is the air at the altitude where maximum reentry braking happens?	ballistic_peak_density
+How fast is an unlifted capsule moving at the moment of strongest braking?	ballistic_peak_speed
+How far downrange over the ground can a lifting vehicle fly in a shallow glide?	glide_range
+What is the equilibrium flight speed of a lifting vehicle gliding along a curved planet?	glide_speed
+How many kilograms per square metre of heat shield burn away for a total heat load?	ablated_mass_per_area
+How much heating power per square metre hits a blunt nose at a given air density and speed?	convective_heat_flux
+What is the nose heating rate from stagnation pressure and the gas-to-wall enthalpy drop?	convective_heat_flux_enthalpy
+What is the boundary-layer nose heating from gas viscosity and enthalpy at edge and wall?	fay_riddell_heat_flux
+How rapidly does gas speed change along a blunt nose from the stagnation pressure rise?	newtonian_velocity_gradient
+How hot in kelvin does a glowing heat shield surface get when it radiates away incoming heat?	radiative_equilibrium_temperature
+How much heat per square metre does glowing shock gas send to a probe entering Venus?	radiative_heat_flux_venus
+How thick a layer of ablator material erodes away from the heat load and shield density?	recession_depth
+How far ahead of a supersonic blunt nose does the detached bow shock sit relative to radius?	shock_standoff_ratio
+How wide should a round parachute be for a chosen drag area and cloth drag coefficient?	canopy_diameter
+How fast does a payload fall vertically at steady terminal velocity under a parachute?	descent_rate
+What parachute drag area CdS do I need to land a payload at a target touchdown speed?	drag_area_for_rate
+How many seconds does a parachute take to inflate with air after leaving its deployment bag?	filling_time
+What is the peak force in newtons on parachute suspension lines when the canopy snaps open?	opening_load
+How many Earth g of deployment shock does a payload feel when the parachute snaps open?	opening_load_g
+Above what free-electron concentration per cubic metre does ionized gas block my GPS radio signal?	critical_electron_density
+Over what screening distance do free electrons in a hot ionized gas hide an electric charge?	debye_length
+How many free electrons per cubic metre are in a hot gas at thermal equilibrium?	electron_density
+What share of atoms in a hot gas have lost an electron at a given temperature and pressure?	ionization_fraction
+How many decibels does a radio link lose passing across a uniform plasma sheath slab?	layer_attenuation_db
+How many decibels per metre does a radio wave lose travelling inside ionized gas?	plasma_attenuation_db_per_m
+Below what cutoff radio frequency in hertz does an ionized gas layer block telemetry waves?	plasma_frequency
+What is the complex wave bending and absorption index of a radio signal in cold ionized gas?	plasma_refractive_index
+How do I read library constants from a dotenv configuration file without changing os.environ?	load_env_file
+Load RICEMATH_EDL_* settings from a .env file into a new configuration object	load_env_file
