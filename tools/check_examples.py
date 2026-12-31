@@ -1,14 +1,15 @@
-"""Run the worked examples of docs/pages/examples.md and compare their printed results (the gate runs this).
+"""Run the worked examples of docs/pages/examples.md and compare their printed results.
 
 Each `## ` section holds a ```rust block, a ```python block and a ```text block. The Rust block is
-the body of `fn main` of a small cargo crate that depends on this library by path. The Python block runs with the C library named by
-PYRMATHEDL_LIB. Both printed results must equal the ```text block. `--self-test` checks that a wrong
-number fails.
+the body of `fn main` of a small cargo crate that depends on this library by path. The Python
+block runs with the C library named by PYRMATHEDL_LIB. Both printed results must equal the
+```text block. `--self-test` checks that a wrong number fails.
 """
 
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,7 @@ MARK = "<!-- user-page -->"
 SECTION = re.compile(r"^## .*$", re.MULTILINE)
 BLOCK = re.compile(r"^```(rust|python|text)\n(.*?)^```", re.MULTILINE | re.DOTALL)
 DEBUG = ROOT / "target" / "debug"
+CARGO = shutil.which("cargo") or "cargo"
 
 
 def examples(text: str) -> list[dict[str, str]]:
@@ -28,7 +30,7 @@ def examples(text: str) -> list[dict[str, str]]:
     out = []
     for begin, end in pairwise(starts):
         part = text[begin:end]
-        blocks = {lang: body for lang, body in BLOCK.findall(part)}
+        blocks = dict(BLOCK.findall(part))
         if set(blocks) == {"rust", "python", "text"}:
             out.append(blocks)
     return out
@@ -43,13 +45,14 @@ def run_rust(body: str, work: pathlib.Path) -> str:
         '[dependencies]\nricemath-edl = { path = "' + str(ROOT) + '" }\n',
         encoding="utf-8",
     )
-    (crate / "Cargo.lock").write_text((ROOT / "Cargo.lock").read_text(encoding="utf-8"), encoding="utf-8")
+    lock = (ROOT / "Cargo.lock").read_text(encoding="utf-8")
+    (crate / "Cargo.lock").write_text(lock, encoding="utf-8")
     (crate / "src" / "main.rs").write_text(
         "fn main() -> Result<(), Box<dyn core::error::Error>> {\n" + body + "\nOk(())\n}\n",
         encoding="utf-8",
     )
     run = subprocess.run(
-        ["cargo", "run", "--offline", "-q", "-j", "2", "--manifest-path", str(crate / "Cargo.toml"),
+        [CARGO, "run", "--offline", "-q", "-j", "2", "--manifest-path", str(crate / "Cargo.toml"),
          "--target-dir", str(ROOT / "target")],
         capture_output=True, text=True, check=False, cwd=work,
     )
