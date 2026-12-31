@@ -39,8 +39,7 @@ class WheelContract(unittest.TestCase):  # noqa
             import pyrmathedl  # noqa: F401
         except ModuleNotFoundError:
             sys.path.insert(0, str(ROOT / "python"))
-        resource = importlib.resources.files("pyrmathedl").joinpath("assistant.json")
-        raw = resource.read_bytes()
+        raw = importlib.resources.files("pyrmathedl").joinpath("assistant.json").read_bytes()
         self.assertEqual(raw, (ROOT / "docs/assistant/functions.json").read_bytes())
         data = json.loads(raw.decode("utf-8"))
         self.assertEqual(data["library"], "ricemath-edl")
