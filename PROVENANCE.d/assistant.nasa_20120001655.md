@@ -1,0 +1,1 @@
+| NASA NTRS 20120001655 (catalogue metadata via `spec/functions/radiative_heat_flux_venus.yaml`) | `spec/functions/radiative_heat_flux_venus.yaml` | 2026-12-31 | not fetched | repository MIT OR Apache-2.0; metadata only | citation key and units; read: via; locator: Eq. (2a) and (2b) |

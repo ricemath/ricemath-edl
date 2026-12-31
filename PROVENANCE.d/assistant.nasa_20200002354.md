@@ -1,0 +1,1 @@
+| NASA NTRS 20200002354 (catalogue metadata via `spec/functions/fay_riddell_heat_flux.yaml`) | `spec/functions/fay_riddell_heat_flux.yaml` | 2026-12-31 | not fetched | repository MIT OR Apache-2.0; metadata only | citation key and units; read: via; locator: Eq. (1) |

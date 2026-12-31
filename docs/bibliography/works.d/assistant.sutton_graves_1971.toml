@@ -1,0 +1,6 @@
+[sutton_graves_1971]
+title = "NASA TR R-376"
+source = "spec/functions/convective_heat_flux_enthalpy.yaml"
+locator = "Table II"
+read = "via"
+note = "Metadata follows the repository specification; no external document was read for this catalogue."

@@ -1,0 +1,6 @@
+[billig_1967]
+title = "form of Billig 1967"
+source = "spec/functions/shock_standoff_ratio.yaml"
+locator = "missing"
+read = "none"
+note = "Metadata follows the repository specification; no external document was read for this catalogue."

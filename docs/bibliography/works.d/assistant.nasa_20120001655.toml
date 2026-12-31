@@ -1,0 +1,6 @@
+[nasa_20120001655]
+title = "NASA NTRS 20120001655"
+source = "spec/functions/radiative_heat_flux_venus.yaml"
+locator = "Eq. (2a) and (2b)"
+read = "via"
+note = "Metadata follows the repository specification; no external document was read for this catalogue."

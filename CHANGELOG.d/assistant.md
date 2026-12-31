@@ -1,0 +1,3 @@
+- `docs/assistant/functions.json` describes each plain public function of `pyrmathedl` with units, summary, alternative names, worked example and source; `python/pyrmathedl/assistant.json` ships in the wheel and `tools/check_assistant.py` checks the entries, examples and `docs/assistant/questions.tsv` search questions in the gate.
+- Assistant source fields resolve to bibliography keys with explicit reading records; a Rust regression checks those keys and Python forms, and compact catalogues keep the two copies within the line limit.
+- Keep the assistant source and form contract in the repository-only user-page test target so unpacked Rust crates do not require Python package or documentation files.

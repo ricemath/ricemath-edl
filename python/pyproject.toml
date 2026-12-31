@@ -20,4 +20,4 @@ Repository = "https://github.com/ricemath/ricemath-edl"
 packages = ["pyrmathedl"]
 
 [tool.setuptools.package-data]
-pyrmathedl = ["py.typed", "_lib/*"]
+pyrmathedl = ["assistant.json", "py.typed", "_lib/*"]

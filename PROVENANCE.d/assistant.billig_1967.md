@@ -1,0 +1,1 @@
+| form of Billig 1967 (catalogue metadata via `spec/functions/shock_standoff_ratio.yaml`) | `spec/functions/shock_standoff_ratio.yaml` | 2026-12-31 | not fetched | repository MIT OR Apache-2.0; metadata only | citation key and units; read: none; locator: missing |
