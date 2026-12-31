@@ -91,14 +91,14 @@ class WheelContract(unittest.TestCase):  # noqa
                  ("import importlib.resources, sys; sys.path.insert(0, sys.argv[1]);"
                   "import pyrmathedl as p;"
                   "raw = importlib.resources.files('pyrmathedl').joinpath('assistant.json').read_bytes();"
-                  "print(p.__file__); print(repr(p.canopy_diameter(10.0, 1.5))); print(len(raw))"),
+                  "print(p.__file__); print(repr(p.canopy_diameter(10.0, 1.5))); print(raw.hex())"),
                  str(empty)],
                 capture_output=True, text=True, env=env, cwd=work, check=False)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             lines = run.stdout.splitlines()
             self.assertTrue(lines[0].startswith(str(empty)), lines[0])
             self.assertEqual(float(lines[1]), 2.9134624815788777)
-            self.assertEqual(int(lines[2]), len(want_assistant))
+            self.assertEqual(bytes.fromhex(lines[2]), want_assistant)
 
 
 if __name__ == "__main__":
