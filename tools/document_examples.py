@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -105,14 +106,15 @@ def build() -> tuple[Path, Path, Path]:
     libm = next(
         path for path in files if path.name.startswith("liblibm") and path.suffix == ".rlib"
     )
-    return rust, native, libm.parent
+    return rust, native, libm
 
 
 def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list[str]:
     """Run each language in a temporary folder with the freshly built library."""
     rust, native, dependency = libraries
+    shutil.copy2(rust, folder / "libricemath_edl.rlib")
+    shutil.copy2(dependency, folder / dependency.name)
     source = folder / "guide.rs"
-    binary = folder / ("guide.exe" if os.name == "nt" else "guide")
     rust_block, _, python_block, _ = blocks(text)
     source.write_text(rust_block[1], encoding="utf-8")
     subprocess.run(
@@ -120,15 +122,13 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list
             "/usr/bin/env",
             "rustc",
             "--edition=2024",
-            str(source),
+            "guide.rs",
             "--extern",
-            f"ricemath_edl={rust}",
+            "ricemath_edl=libricemath_edl.rlib",
             "-L",
-            f"dependency={dependency}",
-            "-L",
-            f"dependency={rust.parent / 'deps'}",
+            "dependency=.",
             "-o",
-            str(binary),
+            "guide.exe",
         ],
         cwd=folder,
         capture_output=True,
@@ -137,7 +137,7 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list
         timeout=15,
     )
     rust_output = subprocess.run(
-        ["/usr/bin/env", str(binary)],
+        ["./guide.exe"],
         cwd=folder,
         capture_output=True,
         text=True,
@@ -146,20 +146,17 @@ def execute(text: str, folder: Path, libraries: tuple[Path, Path, Path]) -> list
     ).stdout
     # Supply the checkout package explicitly; -I ignores PYTHONPATH.
     script = folder / "guide.py"
-    script.write_text(python_block[1], encoding="utf-8")
+    script.write_text(
+        f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r})\n" + python_block[1],
+        encoding="utf-8",
+    )
     env = {key: value for key, value in os.environ.items() if not key.startswith("RICEMATH_")}
     env["PYRMATHEDL_LIB"] = str(native)
     python_output = subprocess.run(
         [
             sys.executable,
             "-I",
-            "-c",
-            (
-                "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
-                "runpy.run_path(sys.argv[2], run_name='__main__')"
-            ),
-            str(ROOT / "python"),
-            str(script),
+            "guide.py",
         ],
         cwd=folder,
         env=env,
