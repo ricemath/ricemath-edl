@@ -1,0 +1,1 @@
+- Bundle the WebAssembly module in the npm package, add load() with no argument, test an offline archive installation, and add trusted publishing for npm tags with manual dry runs.
