@@ -7,6 +7,13 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 const root = resolve(import.meta.dirname, '../..');
+
+test('subprocess cancellation stops work when the packaging deadline expires', async () => {
+  await assert.rejects(async () => run(
+    process.execPath, ['-e', 'process.stdout.write("unexpected")'], root, AbortSignal.abort(),
+  ), { name: 'AbortError' });
+});
+
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd, encoding: 'utf8', timeout: 20000,
