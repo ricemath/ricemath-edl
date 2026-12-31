@@ -2,6 +2,8 @@
 
 Each step that needs a tool that is missing does not run and prints the reason. No network.
 """
+import importlib.resources
+import json
 import os
 import shutil
 import subprocess
@@ -32,6 +34,15 @@ def missing_tool() -> str | None:
 
 
 class WheelContract(unittest.TestCase):  # noqa
+    def test_assistant_resource(self):
+        sys.path.insert(0, str(ROOT / "python"))
+        resource = importlib.resources.files("pyrmathedl").joinpath("assistant.json")
+        raw = resource.read_bytes()
+        self.assertEqual(raw, (ROOT / "docs/assistant/functions.json").read_bytes())
+        data = json.loads(raw.decode("utf-8"))
+        self.assertEqual(data["library"], "ricemath-edl")
+        self.assertGreaterEqual(len(data["functions"]), 31)
+
     def test_wheel(self):
         library = find_library()
         if library is None:
@@ -62,6 +73,9 @@ class WheelContract(unittest.TestCase):  # noqa
             with zipfile.ZipFile(wheels[0]) as z:
                 libs = [n for n in z.namelist() if Path(n).name in LIB_NAMES]
                 self.assertEqual(libs, [f"pyrmathedl/_lib/{library.name}"])
+                self.assertIn("pyrmathedl/assistant.json", z.namelist())
+                want_assistant = (ROOT / "docs/assistant/functions.json").read_bytes()
+                self.assertEqual(z.read("pyrmathedl/assistant.json"), want_assistant)
                 for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
                     members = [n for n in z.namelist() if n.endswith(".dist-info/licenses/" + name)]
                     self.assertEqual(len(members), 1, (name, z.namelist()))
@@ -71,13 +85,17 @@ class WheelContract(unittest.TestCase):  # noqa
                 z.extractall(empty)
             run = subprocess.run(
                 [sys.executable, "-I", "-c",
-                 ("import sys; sys.path.insert(0, sys.argv[1]); import pyrmathedl as p;"
-                  "print(p.__file__); print(repr(p.canopy_diameter(10.0, 1.5)))"), str(empty)],
+                 ("import importlib.resources, sys; sys.path.insert(0, sys.argv[1]);"
+                  "import pyrmathedl as p;"
+                  "raw = importlib.resources.files('pyrmathedl').joinpath('assistant.json').read_bytes();"
+                  "print(p.__file__); print(repr(p.canopy_diameter(10.0, 1.5))); print(len(raw))"),
+                 str(empty)],
                 capture_output=True, text=True, env=env, cwd=work, check=False)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             lines = run.stdout.splitlines()
             self.assertTrue(lines[0].startswith(str(empty)), lines[0])
             self.assertEqual(float(lines[1]), 2.9134624815788777)
+            self.assertEqual(int(lines[2]), len(want_assistant))
 
 
 if __name__ == "__main__":
