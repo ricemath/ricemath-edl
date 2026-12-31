@@ -11,3 +11,7 @@ t/coverage.t
 t/functions.t
 t/settings.t
 t/lib/Local/Data.pm
+Changes
+LICENSE
+t/loader.t
+t/smoke.t

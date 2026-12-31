@@ -1,0 +1,1 @@
+- Java: `java/pom.xml` (`com.ricemath:ricemath-edl`), a loader that reads the native library from the jar, `.github/workflows/maven.yml` for Maven Central, and a gate step that builds the jar and replays from it.

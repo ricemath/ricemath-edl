@@ -6,6 +6,9 @@ use lib "$Bin/lib";
 use Local::Data         qw(header_text);
 use Math::RiceMath::Edl ();
 
+plan skip_all => 'repository C header is not in the CPAN archive'
+  if !-d Local::Data::root() . '/capi';
+
 # the function names are read from the C header; the test fails when it finds none
 my $header = header_text();
 my (%u, %p);

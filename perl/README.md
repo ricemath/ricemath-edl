@@ -9,19 +9,40 @@ unit is in the name of the argument.
 
 ## Install
 
-You need Perl 5.20 or newer, the module FFI::Platypus, and a Rust toolchain. In the source folder,
-build the C library, then build and test the package:
+Install Perl 5.20 or newer and the shared C library, then install the Perl module:
 
 ```sh
-cargo build --release -p ricemath-edl-capi
+cpanm Math::RiceMath::Edl
+```
+
+Get the C library from the [C release archives](https://github.com/ricemath/ricemath-edl/releases),
+or build it from the [source](https://github.com/ricemath/ricemath-edl) with a Rust toolchain:
+
+```sh
+cargo build --release --locked -p ricemath-edl-capi
+```
+
+Set `MATH_RICEMATH_EDL_LIB` to the full path of `libricemath_edl_capi.so` (Linux),
+`libricemath_edl_capi.dylib` (macOS), or `ricemath_edl_capi.dll` (Windows).
+Alternatively install the library in a system library folder. The optional module
+`Alien::RiceMath`, when installed, can supply its shared library through `dynamic_libs`.
+It is never a prerequisite of this distribution.
+
+Discovery checks `MATH_RICEMATH_EDL_LIB`, optional `Alien::RiceMath`, system folders
+through FFI::CheckLib, then `target/release` and `target/debug` in a source checkout.
+FFI::Platypus and FFI::CheckLib are installed by `cpanm` as dependencies.
+
+To build and test from a checkout:
+
+```sh
 cd perl
 perl Makefile.PL
 make
 make test
 ```
 
-The package looks for the C library in the file that the variable `MATH_RICEMATH_EDL_LIB` names,
-then in `target/release` and `target/debug` of the source folder.
+The archive runs its standalone tests outside the checkout. Tests of repository fixture
+files skip there with a reason; they run against those files in the repository gate.
 
 ## First call
 
