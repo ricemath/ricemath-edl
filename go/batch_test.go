@@ -93,12 +93,15 @@ func TestBatchReplay(t *testing.T) {
 			if err := c.call(columns(rows, c.arity), out); err != nil {
 				t.Fatal(err)
 			}
+			maxRelative := 0.0
 			for i, row := range rows {
+				maxRelative = math.Max(maxRelative, rel(out[i], row.Value))
 				scalar, err := c.scalar(row.Inputs)
 				if err != nil || math.Float64bits(out[i]) != math.Float64bits(scalar) || rel(out[i], row.Value) > replayTolerance {
 					t.Fatalf("row %d: got %v, scalar %v (%v), oracle %v", i, out[i], scalar, err, row.Value)
 				}
 			}
+			t.Logf("%d oracle rows, maximum relative error %.3g", len(rows), maxRelative)
 		})
 	}
 }
@@ -111,6 +114,10 @@ func TestBatchEdges(t *testing.T) {
 				t.Fatal(err)
 			}
 			row := batchRows(t, c)[0]
+			single := columns([]fixture.Row{row}, c.arity)
+			if err := c.call(single, nil); err == nil {
+				t.Fatal("accepted nonempty inputs with empty output")
+			}
 			rows := []fixture.Row{row, row, row, row}
 			for j := 0; j < c.arity; j++ {
 				x := columns(rows, c.arity)
@@ -126,6 +133,19 @@ func TestBatchEdges(t *testing.T) {
 					}
 				}
 			}
+			aliased := columns(rows, c.arity)
+			scalar, scalarErr := c.scalar(row.Inputs)
+			if scalarErr != nil {
+				t.Fatal(scalarErr)
+			}
+			if err := c.call(aliased, aliased[0]); err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range aliased[0] {
+				if value != scalar {
+					t.Fatal("identical slice alias", aliased[0])
+				}
+			}
 			x := columns(rows, c.arity)
 			x[0][1], x[0][3] = math.NaN(), math.Inf(1)
 			out := make([]float64, len(rows))
@@ -134,7 +154,6 @@ func TestBatchEdges(t *testing.T) {
 			if !errors.As(err, &element) || element.Index != 1 || !errors.Is(err, ErrOutOfRange) {
 				t.Fatal("first element error:", err)
 			}
-			scalar, _ := c.scalar(row.Inputs)
 			if out[0] != scalar || out[2] != scalar || !math.IsNaN(out[1]) || !math.IsNaN(out[3]) {
 				t.Fatal(out)
 			}
