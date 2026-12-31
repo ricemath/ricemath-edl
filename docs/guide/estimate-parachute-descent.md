@@ -55,6 +55,6 @@ Zero density is refused; this balance needs air drag.
 This is a steady speed, not the speed during canopy opening.
 Use `drag_area_for_rate` for the reverse question, then `canopy_diameter` for size.
 
-See [parachute functions](../pages/functions.md#parachute),
+See [parachute functions](../pages/functions.md#module-parachute),
 [the specification](../../spec/functions/descent_rate.yaml),
 [uncertainty](numbers-with-an-uncertainty.md) and [all guides](index.md).

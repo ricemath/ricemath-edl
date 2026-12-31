@@ -55,7 +55,7 @@ At zero density, uncertainty in density needs a derivative that is not finite.
 The `_u` form then returns `Unavailable` when that standard deviation is positive.
 This frequency alone does not give attenuation through a collisional layer.
 
-See [plasma and blackout functions](../pages/functions.md#plasma),
+See [plasma and blackout functions](../pages/functions.md#module-plasma-ionization-plasma-quantities-and-radio-blackout),
 [the specification](../../spec/functions/plasma_frequency.yaml),
 [settings](../pages/settings.md), [uncertainty](numbers-with-an-uncertainty.md)
 and [all guides](index.md).

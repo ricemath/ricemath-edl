@@ -53,6 +53,6 @@ A zero mass, coefficient or area is refused.
 The coefficient alone does not give a drag force or a trajectory.
 Entry calls take angles in radians, negative below the horizon.
 
-See [ballistic coefficient and entry functions](../pages/functions.md#entry),
+See [ballistic coefficient and entry functions](../pages/functions.md#module-entry-ballistic-and-lifting-entry),
 [the specification](../../spec/functions/ballistic_coefficient.yaml),
 [uncertainty](numbers-with-an-uncertainty.md) and [all guides](index.md).

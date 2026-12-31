@@ -59,7 +59,7 @@ def blocks(text: str) -> list[tuple[str, str]]:
     return found
 
 
-def build() -> tuple[Path, Path]:
+def build() -> tuple[Path, Path, list[Path]]:
     """Find the freshly built Rust and C libraries from Cargo's artifact records."""
     output = run(
         ["nice", "-n", "10", "cargo", "build", "-j", "2", "--offline", "--locked",
@@ -69,22 +69,23 @@ def build() -> tuple[Path, Path]:
         Path(name) for line in output.splitlines() for record in [json.loads(line)]
         if record.get("reason") == "compiler-artifact" for name in record["filenames"]
     ]
-    rust = next(path for path in files if path.name.startswith("libricemath_edl-")
+    rust = next(path for path in files if (path.name == "libricemath_edl.rlib" or path.name.startswith("libricemath_edl-"))
                 and path.suffix == ".rlib")
     native = next(path for path in files if "ricemath_edl_capi" in path.name
                   and path.suffix in {".so", ".dylib", ".dll"})
-    return rust, native
+    return rust, native, sorted({path.parent for path in files} | {rust.parent / "deps"})
 
 
-def execute(text: str, folder: Path, libraries: tuple[Path, Path]) -> list[str]:
+def execute(text: str, folder: Path, libraries: tuple[Path, Path, list[Path]]) -> list[str]:
     """Run each language in a temporary folder with the freshly built library."""
-    rust, native = libraries
+    rust, native, dependencies = libraries
     source = folder / "guide.rs"
     binary = folder / ("guide.exe" if os.name == "nt" else "guide")
     rust_block, _, python_block, _ = blocks(text)
     source.write_text(rust_block[1], encoding="utf-8")
     run(["rustc", "--edition=2024", str(source), "--extern", f"ricemath_edl={rust}",
-         "-L", f"dependency={rust.parent}", "-o", str(binary)], cwd=folder)
+         *[arg for path in dependencies for arg in ("-L", f"dependency={path}")],
+         "-o", str(binary)], cwd=folder)
     rust_output = run([str(binary)], cwd=folder)
     # Supply the checkout package explicitly; -I ignores PYTHONPATH.
     script = folder / "guide.py"

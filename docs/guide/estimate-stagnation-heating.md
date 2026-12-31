@@ -57,7 +57,7 @@ It estimates one point, not total heat or radiative heating.
 The plain call does not report calibration range warnings; use the `_u` form to get them.
 An enthalpy set converted to the speed form adds an approximation.
 
-See [heating functions](../pages/functions.md#heating),
+See [heating functions](../pages/functions.md#module-heating-stagnation-point-heating-wall-temperature-and-first-heat-shield-estimates),
 [the specification](../../spec/functions/convective_heat_flux.yaml),
 [calibrations](../pages/calibrations.md), [uncertainty](numbers-with-an-uncertainty.md)
 and [all guides](index.md).
