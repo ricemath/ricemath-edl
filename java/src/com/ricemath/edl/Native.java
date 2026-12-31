@@ -9,8 +9,11 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,16 +39,19 @@ final class Native {
     private Native() {
     }
 
-    private static List<Path> candidates() {
+    private static List<Path> candidates(boolean settings) {
         String name = System.mapLibraryName("ricemath_edl_capi");
         List<Path> found = new ArrayList<>();
-        String property = System.getProperty("ricemath.edl.lib");
-        if (property != null && !property.isEmpty()) {
-            found.add(Path.of(property));
-        }
-        String env = System.getenv("JRICEMATHEDL_LIB");
-        if (env != null && !env.isEmpty()) {
-            found.add(Path.of(env));
+        if (settings) {
+            String property = System.getProperty("ricemath.edl.lib");
+            if (property != null && !property.isEmpty()) {
+                found.add(Path.of(property));
+            }
+            String env = System.getenv("JRICEMATHEDL_LIB");
+            if (env != null && !env.isEmpty()) {
+                found.add(Path.of(env));
+            }
+            return found;
         }
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
             found.add(dir.resolve("java").resolve("lib").resolve(name));
@@ -55,14 +61,73 @@ final class Native {
         return found;
     }
 
+    /** The platform name of the jar folder, such as {@code linux-x86_64}. */
+    static String platform(String osName, String archName) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        String arch = archName.toLowerCase(Locale.ROOT);
+        String o = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos"
+            : os.contains("linux") ? "linux" : os.replace(' ', '_');
+        String a = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+            : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch;
+        return o + "-" + a;
+    }
+
+    /** The file name of the library for a platform name. */
+    static String fileName(String platform) {
+        if (platform.startsWith("windows-")) {
+            return "ricemath_edl_capi.dll";
+        }
+        return platform.startsWith("macos-") ? "libricemath_edl_capi.dylib" : "libricemath_edl_capi.so";
+    }
+
+    /** Copies the library of this platform from the jar to a private temporary folder; null if absent. */
+    private static Path extract(String platform) {
+        String file = fileName(platform);
+        String resource = "native/" + platform + "/" + file;
+        try (InputStream in = Native.class.getClassLoader().getResourceAsStream(resource)) {
+            if (in == null) {
+                return null;
+            }
+            Path dir = Files.createTempDirectory("ricemath-edl-");
+            Path target = dir.resolve(file);
+            Files.copy(in, target);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Files.deleteIfExists(target);
+                    Files.deleteIfExists(dir);
+                } catch (IOException e) {
+                    // The folder is private and in the temporary area; the system removes it later.
+                    target.toFile().deleteOnExit();
+                }
+            }));
+            return target;
+        } catch (IOException e) {
+            throw new UnsatisfiedLinkError("ricemath-edl: cannot write the library from the jar: " + e);
+        }
+    }
+
     private static SymbolLookup load() {
-        List<Path> tried = candidates();
+        List<Path> tried = new ArrayList<>(candidates(true));
         for (Path path : tried) {
             if (Files.isRegularFile(path)) {
                 return SymbolLookup.libraryLookup(path, Arena.global());
             }
         }
-        throw new UnsatisfiedLinkError("ricemath-edl: C library not found; looked in: " + tried);
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        Path unpacked = extract(platform);
+        if (unpacked != null) {
+            return SymbolLookup.libraryLookup(unpacked, Arena.global());
+        }
+        List<Path> checkout = candidates(false);
+        tried.addAll(checkout);
+        for (Path path : checkout) {
+            if (Files.isRegularFile(path)) {
+                return SymbolLookup.libraryLookup(path, Arena.global());
+            }
+        }
+        throw new UnsatisfiedLinkError("ricemath-edl: no library for platform " + platform
+            + " in the jar (native/" + platform + "/" + fileName(platform)
+            + "); set the property ricemath.edl.lib to a library file. Looked in: " + tried);
     }
 
     private static MemoryLayout layout(char kind) {

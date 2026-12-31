@@ -1,0 +1,1 @@
+- Add the NuGet package `RiceMath.Edl` with the native libraries of five platforms, `csharp/pack.sh` and the workflow `nuget.yml`; the gate packs it and replays the C# tests from the package.

@@ -25,39 +25,44 @@ sub run_row {
     return $code->(@{$x}, {(defined $key ? (calibration => $key) : ()), %{$extra // {}}});
 }
 
-my $count = 0;
-for my $row (reference_rows()) {
-    my ($name, $x, $value, $grad) = @{$row};
-    my ($fn, $key, $part) = @{$ROWS{$name} // [$name]};
-    next if !Math::RiceMath::Edl->can($fn);
-    my @got = run_row($fn, $x, $key);
-    my $v   = $got[$part // 0];
-    my $tol = abs($value) * 1e-12 + 1e-300;
-    ok(abs($v - $value) <= $tol, "$name: value $v") or diag "expected $value";
-    $count++;
+subtest 'repository reference rows' => sub {
+    plan skip_all => 'repository tests/data fixtures are not in the CPAN archive'
+      if !-d Local::Data::root() . '/tests/data';
+    my $count = 0;
+    for my $row (reference_rows()) {
+        my ($name, $x, $value, $grad) = @{$row};
+        my ($fn, $key, $part) = @{$ROWS{$name} // [$name]};
+        next if !Math::RiceMath::Edl->can($fn);
+        my @got = run_row($fn, $x, $key);
+        my $v   = $got[$part // 0];
+        my $tol = abs($value) * 1e-12 + 1e-300;
+        ok(abs($v - $value) <= $tol, "$name: value $v") or diag "expected $value";
+        $count++;
 
-    next if defined $part || @{$grad} < @{$x};
+        next if defined $part || @{$grad} < @{$x};
 
-    # an exact input gives the same value in the uncertain form, with std_dev 0
-    my $u = run_row($fn, $x, $key, {std_dev => [(0) x @{$x}]});
-    isa_ok($u, 'Math::RiceMath::Edl::Uncertain', "$name: uncertain");
-    is($u->value, $v, "$name: same value");
-    cmp_ok($u->std_dev, '>=', 0, "$name: std_dev of exact input");
+        # an exact input gives the same value in the uncertain form, with std_dev 0
+        my $u = run_row($fn, $x, $key, {std_dev => [(0) x @{$x}]});
+        isa_ok($u, 'Math::RiceMath::Edl::Uncertain', "$name: uncertain");
+        is($u->value, $v, "$name: same value");
+        cmp_ok($u->std_dev, '>=', 0, "$name: std_dev of exact input");
 
-    # one input with std_dev: first order, std_dev = |gradient| * std_dev of the input
-    for my $i (0 .. $#{$x}) {
-        next if $grad->[$i] == 0 || $x->[$i] == 0;
-        my $sd  = abs($x->[$i]) * 1e-3;
-        my @sds = (0) x @{$x};
-        $sds[$i] = $sd;
-        my $r    = run_row($fn, $x, $key, {std_dev => \@sds});
-        my $want = abs($grad->[$i]) * $sd;
-        ok(abs($r->std_dev - $want) <= $want * 1e-9 + 1e-300, "$name: std_dev of input $i")
-          or diag "got " . $r->std_dev . " want $want";
-        last;
+        # one input with std_dev: first order, std_dev = |gradient| * std_dev of the input
+        for my $i (0 .. $#{$x}) {
+            next if $grad->[$i] == 0 || $x->[$i] == 0;
+            my $sd  = abs($x->[$i]) * 1e-3;
+            my @sds = (0) x @{$x};
+            $sds[$i] = $sd;
+            my $r    = run_row($fn, $x, $key, {std_dev => \@sds});
+            my $want = abs($grad->[$i]) * $sd;
+            ok(abs($r->std_dev - $want) <= $want * 1e-9 + 1e-300, "$name: std_dev of input $i")
+              or diag "got " . $r->std_dev . " want $want";
+            last;
+        }
     }
-}
-cmp_ok($count, '>', 30, 'the reference rows were replayed');
+    cmp_ok($count, '>', 30, 'the reference rows were replayed');
+
+};
 
 # one invalid input for each function: the exception object
 for my $name (@Math::RiceMath::Edl::Functions::NAMES) {

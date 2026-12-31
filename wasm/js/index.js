@@ -1,5 +1,5 @@
 // @ricemath/edl: JavaScript and TypeScript interface of the WebAssembly build of ricemath-edl.
-// The package reads no file and no environment. The caller gives the bytes of the .wasm file to init().
+// load() reads the bundled module; init(bytes) also accepts a module supplied by the caller.
 import { TABLE } from './functions.js';
 
 const KINDS = {
@@ -39,11 +39,27 @@ export async function init(source) {
   X = new WebAssembly.Instance(mod, {}).exports;
 }
 
+/** Starts the bundled module, or a module supplied as bytes, a Module, or a Response. */
+export async function load(source) {
+  if (source === undefined) {
+    const url = new URL('./edl.wasm', import.meta.url);
+    if (typeof process !== 'undefined' && process.versions?.node) {
+      const { readFile } = await import('node:fs/promises');
+      source = await readFile(url);
+    } else {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`cannot load edl.wasm: HTTP ${response.status}`);
+      source = response;
+    }
+  }
+  await init(source);
+}
+
 /** The number of memory blocks in use (0 outside a call, plus one for each live Settings). */
 export function blocksInUse() { return ready().rm_edl_wasm_blocks_in_use(); }
 
 function ready() {
-  if (!X) throw new EdlError('notReady', 0, '', 'call init() with the bytes of the .wasm file first');
+  if (!X) throw new EdlError('notReady', 0, '', 'call load() or init(bytes) first');
   return X;
 }
 
