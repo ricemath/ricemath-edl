@@ -6,32 +6,37 @@ use lib "$Bin/lib";
 use Local::Data         qw(config_cases);
 use Math::RiceMath::Edl qw(plasma_frequency default_settings set_default);
 
-my @cases = config_cases();
-cmp_ok(scalar @cases, '>', 40, 'the file has the cases');
-for my $case (@cases) {
-    my ($id, $form, $text, $expect, $checks) = @{$case};
-    my $s      = Math::RiceMath::Edl::Settings->new;
-    my $before = $s->yaml;
-    my @words  = split / /, $expect;
-    my $method = $form eq 'yaml' ? 'apply_yaml' : 'apply_env_text';
-    if ($words[0] eq 'ok') {
-        is($s->$method($text), $words[1], "$id: count");
-    } else {
-        my $ok = eval { $s->$method($text); 1 };
-        my $e  = $@;
-        ok(!$ok && ref $e && $e->isa('Math::RiceMath::Edl::Error'), "$id: error object") or next;
-        is($e->kind, $words[1], "$id: kind");
-        is($e->line, $words[2], "$id: line");
-        ok(length $e->reason, "$id: reason");
-        is($s->yaml, $before, "$id: settings unchanged");
+subtest 'repository config cases' => sub {
+    plan skip_all => 'repository spec fixtures are not in the CPAN archive'
+      if !-d Local::Data::root() . '/spec';
+    my @cases = config_cases();
+    cmp_ok(scalar @cases, '>', 40, 'the file has the cases');
+    for my $case (@cases) {
+        my ($id, $form, $text, $expect, $checks) = @{$case};
+        my $s      = Math::RiceMath::Edl::Settings->new;
+        my $before = $s->yaml;
+        my @words  = split / /, $expect;
+        my $method = $form eq 'yaml' ? 'apply_yaml' : 'apply_env_text';
+        if ($words[0] eq 'ok') {
+            is($s->$method($text), $words[1], "$id: count");
+        } else {
+            my $ok = eval { $s->$method($text); 1 };
+            my $e  = $@;
+            ok(!$ok && ref $e && $e->isa('Math::RiceMath::Edl::Error'), "$id: error object") or next;
+            is($e->kind, $words[1], "$id: kind");
+            is($e->line, $words[2], "$id: line");
+            ok(length $e->reason, "$id: reason");
+            is($s->yaml, $before, "$id: settings unchanged");
+        }
+        for my $check (grep { length } split /;/, $checks) {
+            my ($key,   $rest) = split /=/, $check;
+            my ($value, $sd)   = split / /, $rest;
+            my @got = $s->get($key);
+            is_deeply(\@got, [$value + 0, $sd + 0], "$id: $key");
+        }
     }
-    for my $check (grep { length } split /;/, $checks) {
-        my ($key,   $rest) = split /=/, $check;
-        my ($value, $sd)   = split / /, $rest;
-        my @got = $s->get($key);
-        is_deeply(\@got, [$value + 0, $sd + 0], "$id: $key");
-    }
-}
+
+};
 
 # the calls of python/: defaults, copy, fingerprint, yaml, fraction, named set
 my $a = Math::RiceMath::Edl::Settings->new;

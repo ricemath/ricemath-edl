@@ -34,3 +34,11 @@ The gate runs `node wasm/tests/readme_example.mjs <file.wasm>`: it packs the pac
 The Node replay compares the reference files with a relative tolerance and not bit for bit, and it replays
 only the plain calls with double inputs. The `_with`, `_u`, `_budget` and batch calls are exported but not
 replayed in Node.
+
+## npm package
+
+Run `npm install @ricemath/edl`, import `load` from `@ricemath/edl`, and call `await load()`.
+`sh wasm/build.sh` prepares the package with `wasm/js/edl.wasm` and the licence files.
+The Wasm build is ignored by git. The gate runs `node --test wasm/tests/package.mjs`,
+which packs the package and installs the archive offline outside the repository.
+The npm workflow publishes tags `npm-v<version>` with trusted publishing; manual runs only dry run.

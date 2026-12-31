@@ -1,0 +1,5 @@
+Revision history for Math-RiceMath-Edl
+
+0.1.0
+    Complete CPAN archive and optional Alien/system library discovery.
+    Test the unpacked distribution with the separately installed C library.
