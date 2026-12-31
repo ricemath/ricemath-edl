@@ -11,11 +11,11 @@ examples/heating.rs 2
 examples/read_config.rs 1
 src/batch/kernel.rs 1
 src/config.rs 3
-src/entry.rs 5
+src/entry.rs 4
 src/exact.rs 3
 src/heating.rs 2
-src/parachute.rs 4
-src/plasma.rs 5
+src/parachute.rs 3
+src/plasma.rs 4
 src/settings.rs 1
 src/uncertain.rs 3
 tests/heating.rs 1
