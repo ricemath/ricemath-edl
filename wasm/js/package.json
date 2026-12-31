@@ -31,8 +31,13 @@
     "LICENSE-APACHE",
     "NOTICE"
   ],
-  "private": true,
   "scripts": {
     "test": "node test.mjs ../../target/wasm32-unknown-unknown/release/ricemath_edl_wasm.wasm"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
