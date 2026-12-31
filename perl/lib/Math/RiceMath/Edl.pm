@@ -110,6 +110,7 @@ sub reason   { return $_[0]{reason} }
 sub line     { return $_[0]{line} }
 sub file     { return $_[0]{file} }
 sub status   { return $_[0]{status} }
+sub bad_index { return $_[0]{bad_index} }
 
 sub message {
     my ($self) = @_;
@@ -586,6 +587,116 @@ sub _call {
     my @res = _uncertain_call($spec, \@values, \@sds, $o);
     my @out = $uncertain ? @res : map { $_->value } @res;
     return wantarray ? @out : $out[0];
+}
+
+# Array and record calls share the scalar binding's status and settings boundary.
+sub _extra_options {
+    my ($args, @known) = @_;
+    my $o = ref $args->[-1] eq 'HASH' ? pop @{$args} : {};
+    my %known = map { $_ => 1 } @known;
+    my ($bad) = grep { !$known{$_} } sort keys %{$o};
+    croak "unknown option $bad" if defined $bad;
+    return $o;
+}
+
+sub _arrays {
+    my ($count, @arrays) = @_;
+    croak "the function takes $count arrays" if @arrays != $count;
+    croak 'each input must be an array reference' if grep { ref $_ ne 'ARRAY' } @arrays;
+    my $n = @{$arrays[0]};
+    Math::RiceMath::Edl::Error->throw(
+        kind => 'LengthMismatch', argument => 'inputs', reason => 'input arrays must have equal lengths'
+    ) if grep { @{$_} != $n } @arrays;
+    return ($n, map { my $buf = pack 'd*', @{$_}; \$buf } @arrays);
+}
+
+sub _record {
+    my ($sym, $format, $names, @args) = @_;
+    my $out = "\0" x length pack $format, (0) x @{$names};
+    my ($st, $d) = _invoke($sym, @args, [B => \$out]);
+    _die_status($st, $d) if $st;
+    my @values = unpack $format, $out;
+    my %record;
+    @record{@{$names}} = @values;
+    return \%record;
+}
+
+sub _batch {
+    my ($spec, @args) = @_;
+    my ($sym, $count, $mode) = @{$spec};
+    my $o = _extra_options(\@args, $mode eq 'K' ? 'calibration' : $mode eq 'S' ? 'settings' : ());
+    my ($n, @buffers) = _arrays($count, @args);
+    my @c;
+    if ($mode eq 'K') {
+        Math::RiceMath::Edl::Error->throw(
+            kind => 'UnknownSet', argument => 'calibration', reason => 'a calibration key is required'
+        ) if !defined $o->{calibration};
+        push @c, [K => \$o->{calibration}];
+    } elsif ($mode eq 'S') {
+        push @c, [P => ($o->{settings} // default_settings())->ptr];
+    }
+    my $out = "\0" x (8 * $n);
+    my $bad = "\0" x 8;
+    my ($st, $d) = _invoke($sym, @c, (map { [B => $_] } @buffers),
+        [Z => $n], [B => \$out], [Z => $n], [B => \$bad]);
+    _die_status($st, $d, bad_index => unpack('Q', $bad)) if $st;
+    return [unpack 'd*', $out];
+}
+
+sub _mixture_coefficient {
+    my ($sym, $keys, $fractions) = @_;
+    croak 'mixture_coefficient takes keys and mass fraction arrays' if @_ != 3 || ref $keys ne 'ARRAY';
+    my ($n, $mass) = _arrays(1, $fractions);
+    croak 'keys and mass fractions must have equal lengths' if @{$keys} != $n;
+    my @texts = map { "$_" } @{$keys};
+    my $ptrs = pack 'Q*', map { (scalar_to_buffer $_)[0] } @texts;
+    my $lens = pack 'Q*', map { length $_ } @texts;
+    my $out = "\0" x 16;
+    my ($st, $d) = _invoke($sym, [B => \$ptrs], [B => \$lens], [B => $mass], [Z => $n], [B => \$out]);
+    _die_status($st, $d) if $st;
+    return Math::RiceMath::Edl::Uncertain->new(unpack 'd d', $out);
+}
+
+sub _within_deployment_limits {
+    my ($sym, $mach, $pressure, $limits) = @_;
+    my @names = qw(mach_min mach_max dynamic_pressure_min_pa dynamic_pressure_max_pa);
+    croak 'within_deployment_limits takes mach, pressure and a limits hash' if @_ != 4 || ref $limits ne 'HASH';
+    croak 'limits must contain exactly the four range fields'
+        if keys %{$limits} != @names || grep { !defined $limits->{$_} } @names;
+    my $buf = pack 'd*', @{$limits}{@names};
+    return _record($sym, 'l5', [qw(mach_min mach_max dynamic_pressure_min dynamic_pressure_max all)],
+        [D => $mach], [D => $pressure], [B => \$buf]);
+}
+
+sub _wind_drift {
+    my ($sym, @args) = @_;
+    my ($n, @buffers) = _arrays(4, @args);
+    return _record($sym, 'd3', [qw(east_m north_m time_s)],
+        (map { [B => $_] } @buffers), [Z => $n]);
+}
+
+sub _landing_ellipse {
+    my ($sym, $covariance, $k) = @_;
+    croak 'landing_ellipse takes a two by two covariance matrix and k' if @_ != 3
+        || ref $covariance ne 'ARRAY' || @{$covariance} != 2
+        || grep { ref $_ ne 'ARRAY' || @{$_} != 2 } @{$covariance};
+    my $buf = pack 'd*', map { @{$_} } @{$covariance};
+    return _record($sym, 'd4', [qw(major_m minor_m angle_rad share_inside)], [B => \$buf], [D => $k]);
+}
+
+sub _is_blacked_out {
+    my ($sym, @args) = @_;
+    my $o = _extra_options(\@args, 'settings');
+    croak 'is_blacked_out takes two numbers' if @args != 2;
+    my @c;
+    if (defined $o->{settings}) {
+        $sym = $Math::RiceMath::Edl::Functions::BLACKOUT_WITH;
+        push @c, [P => $o->{settings}->ptr];
+    }
+    my $out = "\0" x 4;
+    my ($st, $d) = _invoke($sym, @c, (map { [D => $_] } @args), [B => \$out]);
+    _die_status($st, $d) if $st;
+    return unpack 'l', $out;
 }
 
 # Report a missing C library when the Perl module is loaded.
