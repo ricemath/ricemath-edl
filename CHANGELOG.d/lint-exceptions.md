@@ -1,0 +1,1 @@
+- Lint exceptions: removed `unreadable_literal` from `src/heating.rs`, `src/settings.rs` and `tests/entry_dynamics.rs` (underscores, same bits).

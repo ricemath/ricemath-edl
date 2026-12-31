@@ -13,12 +13,12 @@ src/batch/kernel.rs 1
 src/config.rs 3
 src/entry.rs 5
 src/exact.rs 3
-src/heating.rs 3
+src/heating.rs 2
 src/parachute.rs 4
 src/plasma.rs 5
-src/settings.rs 2
+src/settings.rs 1
 src/uncertain.rs 3
-tests/entry_dynamics.rs 3
+tests/entry_dynamics.rs 2
 tests/exact_numbers.rs 1
 tests/heating.rs 4
 tests/parachute.rs 3

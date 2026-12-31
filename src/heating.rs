@@ -27,7 +27,7 @@ use crate::uncertain::{
 };
 
 /// One standard atmosphere in pascal (exact; used by NASA TR R-376 for `p_s` in atm).
-const ATM: f64 = ratio(101325, 1);
+const ATM: f64 = ratio(101_325, 1);
 
 // exact-ok-begin: tolerance of the fraction sum
 const SUM_TOLERANCE: f64 = 1e-9;

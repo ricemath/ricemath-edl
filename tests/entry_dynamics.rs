@@ -123,7 +123,7 @@ fn check_value(name: &str) -> f64 {
 fn numbers_of_the_task_text() {
     let a = ballistic_peak_deceleration_g(11000.0, -6.5 * DEG, 7200.0).unwrap();
     assert!(rel(a, check_value("check_peak_g_11000_6.5deg_7200")) < 1e-12);
-    assert!((a - 35.68342044).abs() < 1e-8);
+    assert!((a - 35.683_420_44).abs() < 1e-8);
     // The same number is the maximum of rho V(rho)^2 / (2 beta) over rho, for each beta.
     for beta in [50.0, 300.0, 4000.0] {
         let mut best = 0.0_f64;
@@ -136,7 +136,7 @@ fn numbers_of_the_task_text() {
         let rho_peak = ballistic_peak_density(beta, -6.5 * DEG, 7200.0).unwrap();
         let v = ballistic_entry_speed(11000.0, -6.5 * DEG, rho_peak, 7200.0, beta).unwrap();
         assert!(rel(rho_peak * v * v / (2.0 * beta) / 9.80665, a) < 1e-12);
-        assert!(rel(v / 11000.0, 0.6065306597) < 1e-9);
+        assert!(rel(v / 11000.0, 0.606_530_659_7) < 1e-9);
     }
     assert!(rel(check_value("check_max_over_density_g"), a) < 1e-12);
     assert!(
@@ -168,7 +168,7 @@ fn ranges_and_errors() {
 fn peak_with_surface_density() {
     let p = ballistic_peak_with_surface(11000.0, -6.5 * DEG, 1.2, 7200.0, 300.0).unwrap();
     assert!(p.reached);
-    assert!(rel(p.deceleration / 9.80665, 35.68342044) < 1e-9);
+    assert!(rel(p.deceleration / 9.80665, 35.683_420_44) < 1e-9);
     let q = ballistic_peak_with_surface(7000.0, -0.2, 1.2, 8000.0, 1.0e5).unwrap();
     assert!(!q.reached);
     assert_eq!(q.density, 1.2);
