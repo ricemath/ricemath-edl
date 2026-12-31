@@ -1,0 +1,15 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+entry_ballistic_entry_speed_batch
+heating_convective_heat_flux_batch
+heating_mixture_coefficient
+parachute_canopy_diameter_batch
+parachute_descent_rate_batch
+parachute_drag_area_for_rate_batch
+parachute_filling_time_batch
+parachute_landing_ellipse
+parachute_wind_drift
+parachute_within_deployment_limits
+plasma_is_blacked_out
+plasma_is_blacked_out_with
+plasma_plasma_attenuation_db_per_m_batch
+plasma_plasma_frequency_batch
