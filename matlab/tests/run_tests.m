@@ -203,6 +203,16 @@ function test_replay(root, names)
       got = ricemath.edl.(fn)(x{:}, key_opts(key){:});
       if strcmp(part, 'real'), got = real(got); elseif strcmp(part, 'imag'), got = imag(got); end
       check(abs(got - want) <= abs(want) * 1e-12 + 1e-300, sprintf('replay %s: %g vs %g', cols{1}, got, want));
+      batch = {'ballistic_entry_speed', 'convective_heat_flux', 'canopy_diameter', ...
+               'descent_rate', 'drag_area_for_rate', 'filling_time', ...
+               'plasma_attenuation_db_per_m', 'plasma_frequency'};
+      if any(strcmp(fn, batch))
+        arrays = cellfun(@(v) repmat(v, 2, 2), x, 'UniformOutput', false);
+        values = ricemath.edl.(fn)(arrays{:}, key_opts(key){:});
+        check(isequal(size(values), [2 2]) && all(abs(values(:) - want) <= abs(want) * 1e-12 + 1e-300), ['array replay ' fn]);
+        arrays{1}(end) = NaN;
+        assert_error(@() ricemath.edl.(fn)(arrays{:}, key_opts(key){:}), 'NotFinite', ['array invalid element ' fn]);
+      end
       % the uncertain form with zero standard deviation gives the same value
       if isempty(part)
         [~, u] = ricemath.edl.(fn)(x{:}, key_opts(key){:});
