@@ -171,9 +171,9 @@ const testedWith = new Set<string>();
 const defaultYaml = fn('SETTINGS_YAML')() as string;
 const special: Record<string, [string, string?]> = {
   convective_mars: ['HEATING_CONVECTIVE_HEAT_FLUX', 'sutton_graves_mars'],
-  fay_riddell: ['HEATING_FAY_RIDDELL_HEAT_FLUX'],
-  venus_low: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS'],
-  venus_high: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS'],
+  fay_riddell: ['HEATING_FAY_RIDDELL_HEAT_FLUX', 'fay_riddell_1958'],
+  venus_low: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS', 'venus_radiative'],
+  venus_high: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS', 'venus_radiative'],
 };
 for (const [file, mod] of [['entry_dynamics', 'entry'], ['parachute', 'parachute'], ['heating', 'heating'], ['plasma', 'plasma']] as const) {
   for (const [name, ins, expected] of rows(`tests/data/${file}.tsv`)) {
