@@ -172,7 +172,7 @@ error has a zero based `bad_index` method as well as `kind`, `argument` and `rea
 | `within_deployment_limits(mach, dynamic_pressure_pa, limits)` | Limits hash: `mach_min`, `mach_max`, `dynamic_pressure_min_pa`, `dynamic_pressure_max_pa`; returns a hash with `mach_min`, `mach_max`, `dynamic_pressure_min`, `dynamic_pressure_max`, `all` flags |
 | `wind_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s)` | Four equal length arrays; returns a hash with `east_m`, `north_m`, `time_s` |
 | `landing_ellipse(covariance_m2, k)` | Two by two covariance matrix (array of two array references), scale k; returns a hash with `major_m`, `minor_m`, `angle_rad`, `share_inside` |
-| `is_blacked_out(electron_density, frequency)` | 1/m^3, Hz; returns 0 or 1; `{settings => $settings}` selects the C `_with` form |
+| `is_blacked_out(electron_density, frequency)` | 1/m^3, Hz; returns 0 or 1 with the package defaults; `{settings => $settings}` supplies explicit settings |
 
 These calls use the same exception type as scalar calls. They have no input uncertainty
 options; `mixture_coefficient` returns the uncertainty of its calibration coefficients.

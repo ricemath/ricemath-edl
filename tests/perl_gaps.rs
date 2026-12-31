@@ -35,8 +35,8 @@ fn perl_gap_replays() {
         return;
     }
     let output = std::process::Command::new("prove")
-        .args(["-Iperl/lib", "-r", "perl/t"])
-        .current_dir(root)
+        .args(["-l", "-r", "t"])
+        .current_dir(root.join("perl"))
         .output()
         .expect("Perl replay runner must be installed");
     println!(

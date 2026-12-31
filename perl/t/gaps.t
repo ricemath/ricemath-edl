@@ -92,7 +92,7 @@ subtest 'Given generated fixtures, when calling Perl, then C results replay' => 
             $case->{flags}, 'deployment flags including inclusive boundaries');
     }
     for my $case (@{$data->{blackout}}) {
-        is(is_blacked_out(@{$case->{inputs}}),                          $case->{flag}, 'blackout default C entry');
+        is(is_blacked_out(@{$case->{inputs}}),                          $case->{flag}, 'blackout default settings');
         is(is_blacked_out(@{$case->{inputs}}, {settings => $settings}), $case->{flag}, 'blackout settings C entry');
     }
     $settings->set_fraction(@{$data->{settings_fraction}});
@@ -104,6 +104,11 @@ subtest 'Given generated fixtures, when calling Perl, then C results replay' => 
         plasma_frequency($density->{inputs}[0], {settings => $settings}),
         'batch uses changed settings'
     );
+    my $saved_default = default_settings();
+    set_default($settings);
+    is(is_blacked_out(@{$case->{inputs}}), is_blacked_out(@{$case->{inputs}}, {settings => $settings}),
+        'blackout uses package defaults');
+    set_default($saved_default);
     my $invalid = $data->{invalid};
     eval { mixture_coefficient($invalid->{unknown_keys}, $invalid->{unit_fraction}) };
     is($@->kind, 'UnknownSet', 'unknown mixture calibration');
