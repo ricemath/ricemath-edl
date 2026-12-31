@@ -512,7 +512,7 @@
     },
     "result": 1143750.0
    },
-   "source": "Sutton and Graves 1971, NASA TR R-376",
+   "source": "sutton_graves_1971",
    "notice": "Do not use these results as the only basis for the safety of people."
   },
   {
@@ -578,7 +578,7 @@
     },
     "result": 5307354.482811339
    },
-   "source": "Sutton and Graves 1971, NASA TR R-376",
+   "source": "sutton_graves_1971",
    "notice": "Do not use these results as the only basis for the safety of people."
   },
   {
@@ -968,7 +968,7 @@
     },
     "result": 2657102.355213143
    },
-   "source": "Fay and Riddell 1958, via NASA NTRS 20200002354",
+   "source": "nasa_20200002354",
    "notice": "Do not use these results as the only basis for the safety of people."
   },
   {
@@ -1799,7 +1799,7 @@
     },
     "result": 1310027.9155275247
    },
-   "source": "NASA NTRS 20120001655",
+   "source": "nasa_20120001655",
    "notice": "Do not use these results as the only basis for the safety of people."
   },
   {
@@ -1907,7 +1907,7 @@
     },
     "result": 0.5389420754423158
    },
-   "source": "form of Billig 1967",
+   "source": "billig_1967",
    "notice": "Do not use these results as the only basis for the safety of people."
   }
  ]

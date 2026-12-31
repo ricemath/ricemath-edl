@@ -1,0 +1,1 @@
+| NASA TR R-376 (catalogue metadata via `spec/functions/convective_heat_flux_enthalpy.yaml`) | `spec/functions/convective_heat_flux_enthalpy.yaml` | 2026-12-31 | not fetched | repository MIT OR Apache-2.0; metadata only | citation key and units; read: via; locator: Table II |

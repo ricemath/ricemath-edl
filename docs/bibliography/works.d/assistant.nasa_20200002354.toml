@@ -1,0 +1,6 @@
+[nasa_20200002354]
+title = "NASA NTRS 20200002354"
+source = "spec/functions/fay_riddell_heat_flux.yaml"
+locator = "Eq. (1)"
+read = "via"
+note = "Metadata follows the repository specification; no external document was read for this catalogue."
