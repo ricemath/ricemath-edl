@@ -39,7 +39,7 @@ def entry(spec_d, args):
             f"        default_key => {key},\n    }},\n")
 
 
-def extras(decls):
+def extras(decls: dict[str, Any]) -> list[str]:
     """Generate array and record wrapper metadata from the C declarations."""
     header = (ROOT / "capi/include/ricemath_edl.h").read_text()
     batches = {}
@@ -60,7 +60,8 @@ def extras(decls):
     }
     for suffix in [*special.values(), "plasma_is_blacked_out_with"]:
         if "rm_edl_" + suffix not in decls:
-            raise ValueError(f"missing C declaration: {suffix}")
+            message = f"missing C declaration: {suffix}"
+            raise ValueError(message)
     lines = ["our %BATCH = ("]
     for name, (sym, count, mode) in batches.items():
         lines.append(f"    {name} => [{quote(sym)}, {count}, {quote(mode)}],")

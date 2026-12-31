@@ -22,10 +22,12 @@ sub close_to {
     my ($got, $want, $label) = @_;
     ok(abs($got - $want) <= abs($want) * 1e-12 + 1e-300, $label)
       or diag "got $got expected $want";
+    return;
 }
 
 subtest 'Given generated fixtures, when calling Perl, then C results replay' => sub {
     my $file = root() . '/tests/data/perl_gaps.json';
+    BAIL_OUT('generated Perl replay fixture is missing') if -d root() . '/tests/data' && !-f $file;
     plan skip_all => 'repository replay data is not in the CPAN archive' if !-f $file;
     open my $fh, '<', $file or die "cannot read $file: $!";
     my $data = decode_json(do { local $/ = undef; <$fh> });

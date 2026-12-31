@@ -1,0 +1,1 @@
+- Add eight Perl C batch bindings and mixture, deployment, drift, ellipse and blackout bindings, with generated replay fixtures.
