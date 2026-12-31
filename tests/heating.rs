@@ -59,98 +59,105 @@ fn check_row<const N: usize>(
     }
 }
 
+fn check_convective(name: &str, x: &[f64], value: f64, grad: &[f64]) -> bool {
+    let sds3 = [1.0; 3];
+    match name {
+        "convective_mars" | "convective_air" => {
+            let set = if name.ends_with("mars") {
+                SUTTON_GRAVES_MARS
+            } else {
+                TR_R376_AIR
+            };
+            let q = convective_heat_flux(x[0], x[1], x[2], &set).unwrap();
+            let p = convective_heat_flux_propagate(&set, &[x[0], x[1], x[2]], &sds3, None).unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "convective_enthalpy_air" => {
+            let q = convective_heat_flux_enthalpy(x[0], x[1], x[2], x[3], &TR_R376_AIR).unwrap();
+            let p = convective_heat_flux_enthalpy_propagate(
+                &TR_R376_AIR,
+                &[x[0], x[1], x[2], x[3]],
+                &[1.0; 4],
+                None,
+            )
+            .unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "newtonian_velocity_gradient" => {
+            let q = newtonian_velocity_gradient(x[0], x[1], x[2], x[3]).unwrap();
+            let p =
+                newtonian_velocity_gradient_propagate(&[x[0], x[1], x[2], x[3]], &[1.0; 4], None)
+                    .unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "fay_riddell" => {
+            let a: [f64; 10] = x.try_into().unwrap();
+            let q =
+                fay_riddell_heat_flux(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+                    .unwrap();
+            let p =
+                fay_riddell_heat_flux_propagate(&FAY_RIDDELL_1958, &a, &[1.0; 10], None).unwrap();
+            check_row(q, &p, value, grad);
+        }
+        _ => return false,
+    }
+    true
+}
+
+fn check_other(name: &str, x: &[f64], value: f64, grad: &[f64]) {
+    let sds3 = [1.0; 3];
+    match name {
+        "venus_high" | "venus_low" => {
+            let q = radiative_heat_flux_venus(x[0], x[1], x[2]).unwrap();
+            let p = radiative_heat_flux_venus_propagate(
+                &VENUS_RADIATIVE,
+                &[x[0], x[1], x[2]],
+                &[0.0; 3],
+                None,
+            )
+            .unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "radiative_equilibrium_temperature" => {
+            let q = radiative_equilibrium_temperature(x[0], x[1]).unwrap();
+            let p = radiative_equilibrium_temperature_propagate(
+                &Settings::DEFAULT,
+                &[x[0], x[1]],
+                &[1.0; 2],
+                None,
+            )
+            .unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "ablated_mass_per_area" => {
+            let q = ablated_mass_per_area(x[0], x[1]).unwrap();
+            let p = ablated_mass_per_area_propagate(&[x[0], x[1]], &[1.0; 2], None).unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "recession_depth" => {
+            let q = recession_depth(x[0], x[1], x[2]).unwrap();
+            let p = recession_depth_propagate(&[x[0], x[1], x[2]], &sds3, None).unwrap();
+            check_row(q, &p, value, grad);
+        }
+        "shock_standoff_ratio" => {
+            let q = shock_standoff_ratio(x[0], x[1], x[2]).unwrap();
+            let p = shock_standoff_ratio_propagate(&[x[0], x[1], x[2]], &sds3, None).unwrap();
+            check_row(q, &p, value, grad);
+        }
+        other => panic!("unknown row {other}"),
+    }
+}
+
 #[test]
-#[expect(clippy::too_many_lines, reason = "one test reads all the fixture rows")]
 fn fixtures_value_and_gradient() {
     let mut seen = 0;
-    let sds3 = [1.0; 3];
     for (name, x, value, grad) in rows() {
         if name.starts_with("check_") {
             continue;
         }
         seen += 1;
-        match name.as_str() {
-            "convective_mars" | "convective_air" => {
-                let set = if name.ends_with("mars") {
-                    SUTTON_GRAVES_MARS
-                } else {
-                    TR_R376_AIR
-                };
-                let q = convective_heat_flux(x[0], x[1], x[2], &set).unwrap();
-                let p =
-                    convective_heat_flux_propagate(&set, &[x[0], x[1], x[2]], &sds3, None).unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "convective_enthalpy_air" => {
-                let q =
-                    convective_heat_flux_enthalpy(x[0], x[1], x[2], x[3], &TR_R376_AIR).unwrap();
-                let p = convective_heat_flux_enthalpy_propagate(
-                    &TR_R376_AIR,
-                    &[x[0], x[1], x[2], x[3]],
-                    &[1.0; 4],
-                    None,
-                )
-                .unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "newtonian_velocity_gradient" => {
-                let q = newtonian_velocity_gradient(x[0], x[1], x[2], x[3]).unwrap();
-                let p = newtonian_velocity_gradient_propagate(
-                    &[x[0], x[1], x[2], x[3]],
-                    &[1.0; 4],
-                    None,
-                )
-                .unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "fay_riddell" => {
-                let a: [f64; 10] = x.clone().try_into().unwrap();
-                let q = fay_riddell_heat_flux(
-                    a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9],
-                )
-                .unwrap();
-                let p = fay_riddell_heat_flux_propagate(&FAY_RIDDELL_1958, &a, &[1.0; 10], None)
-                    .unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "venus_high" | "venus_low" => {
-                let q = radiative_heat_flux_venus(x[0], x[1], x[2]).unwrap();
-                let p = radiative_heat_flux_venus_propagate(
-                    &VENUS_RADIATIVE,
-                    &[x[0], x[1], x[2]],
-                    &[0.0; 3],
-                    None,
-                )
-                .unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "radiative_equilibrium_temperature" => {
-                let q = radiative_equilibrium_temperature(x[0], x[1]).unwrap();
-                let p = radiative_equilibrium_temperature_propagate(
-                    &Settings::DEFAULT,
-                    &[x[0], x[1]],
-                    &[1.0; 2],
-                    None,
-                )
-                .unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "ablated_mass_per_area" => {
-                let q = ablated_mass_per_area(x[0], x[1]).unwrap();
-                let p = ablated_mass_per_area_propagate(&[x[0], x[1]], &[1.0; 2], None).unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "recession_depth" => {
-                let q = recession_depth(x[0], x[1], x[2]).unwrap();
-                let p = recession_depth_propagate(&[x[0], x[1], x[2]], &sds3, None).unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            "shock_standoff_ratio" => {
-                let q = shock_standoff_ratio(x[0], x[1], x[2]).unwrap();
-                let p = shock_standoff_ratio_propagate(&[x[0], x[1], x[2]], &sds3, None).unwrap();
-                check_row(q, &p, value, &grad);
-            }
-            other => panic!("unknown row {other}"),
+        if !check_convective(&name, &x, value, &grad) {
+            check_other(&name, &x, value, &grad);
         }
     }
     assert_eq!(seen, 22);
