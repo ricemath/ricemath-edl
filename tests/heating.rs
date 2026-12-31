@@ -161,7 +161,7 @@ fn check_value(name: &str) -> f64 {
 #[test]
 fn temperature_check_value() {
     let t = radiative_equilibrium_temperature(1.0e6, 0.85).unwrap();
-    assert!((t - 2134.235475).abs() < 5e-7);
+    assert!((t - 2_134.235_475).abs() < 5e-7);
     assert!(rel(t, check_value("check_temperature_1e6_0.85")) < 1e-12);
 }
 

@@ -20,9 +20,9 @@ src/settings.rs 1
 src/uncertain.rs 3
 tests/entry_dynamics.rs 2
 tests/exact_numbers.rs 1
-tests/heating.rs 4
-tests/parachute.rs 3
-tests/plasma.rs 4
+tests/heating.rs 3
+tests/parachute.rs 2
+tests/plasma.rs 3
 wasm/src/lib.rs 1
 wasm/tests/blocks.rs 2
 wasm/tests/native_bits.rs 4

@@ -169,35 +169,35 @@ fn setting_partials_equal_the_generator() {
 #[test]
 fn numbers_of_the_task_text() {
     let f = plasma_frequency(1e18).unwrap();
-    assert!(rel(f, 8978662811.33) < 1e-11);
+    assert!(rel(f, 8_978_662_811.33) < 1e-11);
     assert!(rel(f, check_value("check_plasma_frequency_1e18")) < 1e-13);
     let n = critical_electron_density(1575.42e6).unwrap();
-    assert!(rel(n, 3.07871427045e16) < 1e-11);
+    assert!(rel(n, 3.078_714_270_45e16) < 1e-11);
     assert!(rel(n, check_value("check_critical_density_gps_l1")) < 1e-13);
     let l = debye_length(6000.0, 1e18).unwrap();
-    assert!(rel(l, 5.34541265986e-6) < 1e-11);
+    assert!(rel(l, 5.345_412_659_86e-6) < 1e-11);
     assert!(rel(l, check_value("check_debye_6000_1e18")) < 1e-13);
     let x = ionization_fraction(8000.0, 10000.0, 14.534, 2.25).unwrap();
-    assert!(rel(x, 0.007743172230369) < 1e-11);
+    assert!(rel(x, 0.007_743_172_230_369) < 1e-11);
     assert!(rel(x, check_value("check_ionization_8000")) < 1e-12);
     let ne = electron_density(8000.0, 10000.0, 14.534, 2.25).unwrap();
-    assert!(rel(ne, 6.956580023392e20) < 1e-11);
+    assert!(rel(ne, 6.956_580_023_392e20) < 1e-11);
     assert!(rel(ne, check_value("check_density_8000")) < 1e-12);
     let (re, im) = plasma_refractive_index(1e17, 2.2875e9, 1e9).unwrap();
-    assert!((re - 0.072684149781).abs() < 1e-11);
-    assert!((im + 0.733826130715).abs() < 1e-11);
+    assert!((re - 0.072_684_149_781).abs() < 1e-11);
+    assert!((im + 0.733_826_130_715).abs() < 1e-11);
     let a = plasma_attenuation_db_per_m(1e17, 2.2875e9, 1e9).unwrap();
-    assert!(rel(a, 305.581984931) < 1e-11);
+    assert!(rel(a, 305.581_984_931) < 1e-11);
     let layer = layer_attenuation_db(1e17, 2.2875e9, 1e9, 0.25).unwrap();
     assert!(rel(layer, a * 0.25) < 1e-14);
 }
 
 #[test]
 fn low_temperature_gives_a_small_number_and_not_zero() {
-    let x = ionization_fraction(300.0, 101325.0, 14.534, 2.25).unwrap();
+    let x = ionization_fraction(300.0, 101_325.0, 14.534, 2.25).unwrap();
     assert!(x > 0.0);
     assert!(rel(x, check_value("check_ionization_300K")) < 1e-9);
-    let y = ionization_fraction(100.0, 101325.0, 14.534, 2.25).unwrap();
+    let y = ionization_fraction(100.0, 101_325.0, 14.534, 2.25).unwrap();
     assert!((0.0..1e-300).contains(&y));
     let hot = ionization_fraction(1e6, 1.0, 1.0, 1.0).unwrap();
     assert!(hot < 1.0 && hot > 0.999);
@@ -226,7 +226,7 @@ fn refractive_index_edges() {
     // a small imaginary part keeps its digits: Im n = Im eps / 2 to first order
     let (re, im) = plasma_refractive_index(1e5, 1e9, 1e3).unwrap();
     assert!(rel(re, 1.0) < 1e-6);
-    let wp2 = 1e5 * 1.602176634e-19_f64.powi(2) / (8.8541878188e-12 * 9.1093837139e-31);
+    let wp2 = 1e5 * 1.602_176_634e-19_f64.powi(2) / (8.854_187_818_8e-12 * 9.109_383_713_9e-31);
     let w = 2.0 * core::f64::consts::PI * 1e9;
     let want = -0.5 * (1e3 / w) * wp2 / (w * w + 1e6);
     assert!(im < 0.0 && rel(im, want) < 1e-6);
@@ -273,7 +273,7 @@ fn errors_and_settings() {
     ));
     s.set(
         "vacuum_permittivity",
-        Measured::exact(2.0 * 8.8541878188e-12),
+        Measured::exact(2.0 * 8.854_187_818_8e-12),
     )
     .unwrap();
     let f = plasma_frequency_with(&s, 1e18).unwrap();
@@ -283,7 +283,7 @@ fn errors_and_settings() {
             .get("vacuum_permittivity")
             .unwrap()
             .value(),
-        8.8541878188e-12
+        8.854_187_818_8e-12
     );
 }
 
@@ -316,8 +316,8 @@ fn warnings_and_unavailable() {
         Err(UncertainError::BadStdDev { .. })
     ));
     let mut e = Settings::DEFAULT;
-    e.vacuum_permittivity = Measured::exact(8.8541878188e-12);
-    e.constants.electron_mass = Measured::exact(9.1093837139e-31);
+    e.vacuum_permittivity = Measured::exact(8.854_187_818_8e-12);
+    e.constants.electron_mass = Measured::exact(9.109_383_713_9e-31);
     assert_eq!(
         plasma_frequency_u(&e, Measured::exact(1e18))
             .unwrap()
@@ -370,8 +370,8 @@ fn mc<F: Fn(&[f64]) -> f64>(f: F, x: &[f64], sd: &[f64], corr: Option<f64>, seed
 #[test]
 fn monte_carlo_with_a_fixed_seed() {
     let mut e = Settings::DEFAULT;
-    e.vacuum_permittivity = Measured::exact(8.8541878188e-12);
-    e.constants.electron_mass = Measured::exact(9.1093837139e-31);
+    e.vacuum_permittivity = Measured::exact(8.854_187_818_8e-12);
+    e.constants.electron_mass = Measured::exact(9.109_383_713_9e-31);
     let u = plasma_frequency_u(&e, Measured::new(1e18, 3e16).unwrap()).unwrap();
     let m = mc(
         |v| plasma_frequency(v[0]).unwrap(),

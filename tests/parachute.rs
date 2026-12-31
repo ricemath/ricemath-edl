@@ -111,13 +111,13 @@ fn values_and_derivatives_equal_the_generator() {
 #[test]
 fn task_numbers() {
     let v = descent_rate(100.0, 9.80665, 1.225, 0.8 * 50.0).unwrap();
-    assert!((v - 6.3267007877).abs() < 1e-9);
+    assert!((v - 6.326_700_787_7).abs() < 1e-9);
     let a = drag_area_for_rate(100.0, 9.80665, 1.225, v).unwrap();
     assert!(rel(a, 40.0) < 1e-14);
     let e = landing_ellipse(&[[1.0, 0.0], [0.0, 1.0]], 1.0).unwrap();
-    assert!((e.share_inside - 0.3934693403).abs() < 1e-10);
+    assert!((e.share_inside - 0.393_469_340_3).abs() < 1e-10);
     let e = landing_ellipse(&[[1.0, 0.0], [0.0, 1.0]], 3.0).unwrap();
-    assert!((e.share_inside - 0.9888910035).abs() < 1e-10);
+    assert!((e.share_inside - 0.988_891_003_5).abs() < 1e-10);
     for (name, _, value, _) in rows() {
         let expect: f64 = match name.as_str() {
             "check_share_k1" | "check_share_k3" | "check_rate_example" => value.parse().unwrap(),
@@ -240,9 +240,9 @@ fn monte_carlo_of_drift_with_five_layers() {
     let mut state: u64 = 12345;
     let mut uni = || {
         state = state
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((state >> 11) as f64 + 0.5) / 9007199254740992.0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        ((state >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
     };
     let mut normal =
         || (-2.0 * libm_ln(uni())).sqrt() * (2.0 * core::f64::consts::PI * uni()).cos();
