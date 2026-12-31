@@ -174,6 +174,49 @@ public final class ReplayTest {
                 T.check(!e.argument().isEmpty(), fn + " invalid input detail");
                 T.check(e.reason().contains("index " + (rows.size() - 1)), fn + " bad element index");
             }
+            try {
+                batch(fn, options.withCorrelation(new double[nin][nin]), inputs);
+                throw new AssertionError(fn + " accepted a correlation matrix");
+            } catch (com.ricemath.edl.EdlException e) {
+                T.equal(e.kind(), "BadCorrelation", fn + " batch correlation");
+            }
+            double[][] nullInput = inputs.clone();
+            nullInput[nin - 1] = null;
+            try {
+                batch(fn, options, nullInput);
+                throw new AssertionError(fn + " accepted null input");
+            } catch (NullPointerException e) {
+                T.equal(e.getMessage(), "input column", fn + " null input");
+            }
+            if (fn.startsWith("plasma_")) {
+                com.ricemath.edl.Settings custom = com.ricemath.edl.Settings.defaults();
+                custom.set("vacuum_permittivity", custom.get("vacuum_permittivity").value() * 2);
+                Options changed = options.withSettings(custom);
+                double[] configured = batch(fn, changed, inputs);
+                T.check(!Arrays.equals(got, configured), fn + " changed setting has effect");
+                for (int i = 0; i < configured.length; i++) {
+                    double scalar = Call.plain(Edl.SPECS.get(fn), changed, numbers(rows.get(i)[1]))[0];
+                    T.equal(Double.doubleToLongBits(configured[i]), Double.doubleToLongBits(scalar),
+                        fn + " configured batch bits");
+                }
+                com.ricemath.edl.Settings previous = com.ricemath.edl.Settings.getDefault();
+                try {
+                    com.ricemath.edl.Settings.setDefault(custom);
+                    T.check(Arrays.equals(configured, batch(fn, Options.NONE, inputs)), fn + " default settings");
+                } finally {
+                    com.ricemath.edl.Settings.setDefault(previous);
+                }
+            }
+            if (fn.equals("convective_heat_flux")) {
+                for (String key : new String[] {null, "unknown_java_batch_calibration"}) {
+                    try {
+                        batch(fn, Options.NONE.withCalibration(key), inputs);
+                        throw new AssertionError("accepted missing or unknown calibration");
+                    } catch (com.ricemath.edl.EdlException e) {
+                        T.equal(e.kind(), "UnknownSet", "batch calibration required and checked");
+                    }
+                }
+            }
             tested.add(fn);
         }
         T.equal(tested, names, "all eight batches replayed");
