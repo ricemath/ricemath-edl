@@ -200,6 +200,34 @@ function settingsSet(key: Cell, value: Cell, sd: Cell): string {
   return `${key} set`;
 }
 
+/** Sets a fraction through the core config parser, without decimal conversion. */
+function settingsSetFraction(key: Cell, numerator: Cell, denominator: Cell): string {
+  if (typeof key !== 'string' || !/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*$/.test(key)) {
+    throw new ExcelError('#VALUE!', 'key: a setting name is needed');
+  }
+  const n = num(numerator, 'numerator');
+  const d = num(denominator, 'denominator');
+  if (!Number.isInteger(n) || Math.abs(n) > 2 ** 53) {
+    throw new ExcelError('#NUM!', 'numerator: an integer of magnitude at most 2^53 is needed');
+  }
+  if (!Number.isInteger(d) || d < 1 || d > 2 ** 53) {
+    throw new ExcelError('#NUM!', 'denominator: an integer from 1 to 2^53 is needed');
+  }
+  settingsFromYaml(`edl:\n  ${key}: ${n}/${d}\n`, 'program');
+  return `${key} set`;
+}
+
+/** Validates a copy of the current settings through the core YAML parser. */
+function settingsValidate(): boolean {
+  try {
+    const copy = edl.Settings.fromYaml(edl.defaultSettingsObject().yaml());
+    copy.dispose();
+    return true;
+  } catch (e) {
+    throw toExcelError(e);
+  }
+}
+
 /** The settings as a table: key, value, standard deviation, origin. */
 export function settingsDescribe(): (string | number)[][] {
   const text = edl.defaultSettingsObject().yaml();
@@ -227,6 +255,8 @@ const fixed: Record<string, (...a: Arg[]) => Result> = {
   SETTINGS_FROM_YAML: (t) => settingsFromYaml(String(t ?? '')),
   SETTINGS_FROM_ENV: (t) => settingsFromEnvText(String(t ?? '')),
   SETTINGS_SET: (k, v, sd) => settingsSet(k as Cell, v as Cell, sd as Cell),
+  SETTINGS_SET_FRACTION: (k, n, d) => settingsSetFraction(k as Cell, n as Cell, d as Cell),
+  SETTINGS_VALIDATE: () => settingsValidate(),
   SETTINGS_YAML: () => edl.defaultSettingsObject().yaml(),
   SETTINGS_DESCRIBE: () => settingsDescribe(),
 };

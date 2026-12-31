@@ -13,3 +13,35 @@ this brings back lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | entry_ballistic_entry_speed_batch | the name is RICEMATH.EDL.ENTRY_BALLISTIC_ENTRY_SPEED (range inputs, with scalar broadcasting) |
+| excel | heating_convective_heat_flux_batch | the name is RICEMATH.EDL.HEATING_CONVECTIVE_HEAT_FLUX (range inputs, with scalar broadcasting) |
+| excel | heating_fay_riddell_heat_flux_with | the name is RICEMATH.EDL.HEATING_FAY_RIDDELL_HEAT_FLUX (optional final settings argument) |
+| excel | heating_mixture_coefficient | The WebAssembly JavaScript bridge accepts scalar numeric inputs and one set key; it cannot marshal the C array of species-key pointers and mass fractions. |
+| excel | heating_radiative_equilibrium_temperature_with | the name is RICEMATH.EDL.HEATING_RADIATIVE_EQUILIBRIUM_TEMPERATURE (optional final settings argument) |
+| excel | heating_radiative_heat_flux_venus_with | the name is RICEMATH.EDL.HEATING_RADIATIVE_HEAT_FLUX_VENUS (optional final settings argument) |
+| excel | parachute_canopy_diameter_batch | the name is RICEMATH.EDL.PARACHUTE_CANOPY_DIAMETER (range inputs, with scalar broadcasting) |
+| excel | parachute_descent_rate_batch | the name is RICEMATH.EDL.PARACHUTE_DESCENT_RATE (range inputs, with scalar broadcasting) |
+| excel | parachute_drag_area_for_rate_batch | the name is RICEMATH.EDL.PARACHUTE_DRAG_AREA_FOR_RATE (range inputs, with scalar broadcasting) |
+| excel | parachute_filling_time_batch | the name is RICEMATH.EDL.PARACHUTE_FILLING_TIME (range inputs, with scalar broadcasting) |
+| excel | parachute_landing_ellipse | The WebAssembly JavaScript bridge has no marshaller for the C landing-ellipse result record; the scalar worksheet adapter cannot return that record. |
+| excel | parachute_opening_load_g_with | the name is RICEMATH.EDL.PARACHUTE_OPENING_LOAD_G (optional final settings argument) |
+| excel | parachute_wind_drift | The WebAssembly JavaScript bridge has no marshaller for the C wind-drift result record and its parallel layer arrays. |
+| excel | parachute_within_deployment_limits | The WebAssembly JavaScript bridge has no marshaller for the C deployment-limits input record and limit-check output record. |
+| excel | plasma_critical_electron_density_with | the name is RICEMATH.EDL.PLASMA_CRITICAL_ELECTRON_DENSITY (optional final settings argument) |
+| excel | plasma_debye_length_with | the name is RICEMATH.EDL.PLASMA_DEBYE_LENGTH (optional final settings argument) |
+| excel | plasma_electron_density_with | the name is RICEMATH.EDL.PLASMA_ELECTRON_DENSITY (optional final settings argument) |
+| excel | plasma_ionization_fraction_with | the name is RICEMATH.EDL.PLASMA_IONIZATION_FRACTION (optional final settings argument) |
+| excel | plasma_is_blacked_out_with | the name is RICEMATH.EDL.PLASMA_IS_BLACKED_OUT (optional final settings argument) |
+| excel | plasma_layer_attenuation_db_with | the name is RICEMATH.EDL.PLASMA_LAYER_ATTENUATION_DB (optional final settings argument) |
+| excel | plasma_plasma_attenuation_db_per_m_batch | the name is RICEMATH.EDL.PLASMA_PLASMA_ATTENUATION_DB_PER_M (range inputs, with scalar broadcasting) |
+| excel | plasma_plasma_attenuation_db_per_m_with | the name is RICEMATH.EDL.PLASMA_PLASMA_ATTENUATION_DB_PER_M (optional final settings argument) |
+| excel | plasma_plasma_frequency_batch | the name is RICEMATH.EDL.PLASMA_PLASMA_FREQUENCY (range inputs, with scalar broadcasting) |
+| excel | plasma_plasma_frequency_with | the name is RICEMATH.EDL.PLASMA_PLASMA_FREQUENCY (optional final settings argument) |
+| excel | plasma_plasma_refractive_index_with | the name is RICEMATH.EDL.PLASMA_PLASMA_REFRACTIVE_INDEX (optional final settings argument) |
+| excel | settings_apply_yaml | the name is Settings.applyYaml(text) |
+| excel | settings_default | the name is new Settings() |
+| excel | settings_fingerprint | the name is Settings.fingerprint() |
+| excel | settings_get | the name is Settings.get(key) |
+| excel | settings_info | Settings in the WebAssembly JavaScript bridge exposes numeric values and YAML, but has no decoder for the C setting-info record containing string pointers and lengths. |
+| excel | settings_info_count | The WebAssembly JavaScript bridge does not expose the C setting-info catalogue or its count; SETTINGS_DESCRIBE lists serialized values and origins rather than that catalogue. |
+| excel | settings_set_named | the name is Settings.setNamed(key, setKey) |
