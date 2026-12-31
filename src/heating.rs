@@ -14,9 +14,8 @@
 //! from the definition; read: none; locator: missing.
 #![expect(
     clippy::too_many_arguments,
-    clippy::unreadable_literal,
     clippy::doc_markdown,
-    reason = "formulas take one argument for each physical quantity; literals are written as generated; names of symbols in the docs are not code"
+    reason = "formulas take one argument for each physical quantity; names of symbols in the docs are not code"
 )]
 
 use crate::entry::{Interval, NON_NEGATIVE, POSITIVE, check, finite, propagate};
@@ -28,7 +27,7 @@ use crate::uncertain::{
 };
 
 /// One standard atmosphere in pascal (exact; used by NASA TR R-376 for `p_s` in atm).
-const ATM: f64 = ratio(101325, 1);
+const ATM: f64 = ratio(101_325, 1);
 
 // exact-ok-begin: tolerance of the fraction sum
 const SUM_TOLERANCE: f64 = 1e-9;

@@ -8,7 +8,6 @@
 //! not 0.
 #![expect(
     clippy::multiple_unsafe_ops_per_block,
-    clippy::borrow_as_ptr,
     clippy::expect_used,
     clippy::panic,
     reason = "the helper calls the C functions with raw pointers and stops on a wrong reference row"
@@ -154,7 +153,7 @@ fn native_bits_of_reference_rows() {
                 start: 0,
                 end: 0,
             };
-            let Some(status) = native(file, name, cols[1], &mut out, &mut det) else {
+            let Some(status) = native(file, name, cols[1], &raw mut out, &raw mut det) else {
                 continue;
             };
             let bits = if status != 0 {

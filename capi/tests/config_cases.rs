@@ -2,7 +2,6 @@
 //! and each null pointer gives its status.
 #![expect(
     clippy::multiple_unsafe_ops_per_block,
-    clippy::borrow_as_ptr,
     clippy::too_many_lines,
     clippy::cognitive_complexity,
     clippy::panic,
@@ -43,7 +42,7 @@ fn default_settings() -> Settings {
     let mut s = MaybeUninit::<Settings>::uninit();
     let mut d = detail();
     // SAFETY: `s` has the size and alignment of `Settings`; `d` is writable.
-    let r = unsafe { rm_edl_settings_default(s.as_mut_ptr(), &mut d) };
+    let r = unsafe { rm_edl_settings_default(s.as_mut_ptr(), &raw mut d) };
     assert_eq!(r, RM_EDL_OK);
     // SAFETY: the call above wrote the block.
     unsafe { s.assume_init() }
@@ -71,19 +70,19 @@ fn config_cases_through_c() {
         let r = unsafe {
             if form == "yaml" {
                 rm_edl_settings_apply_yaml(
-                    &mut s,
+                    &raw mut s,
                     input.as_ptr(),
                     input.len(),
-                    &mut applied,
-                    &mut d,
+                    &raw mut applied,
+                    &raw mut d,
                 )
             } else {
                 rm_edl_settings_apply_env_text(
-                    &mut s,
+                    &raw mut s,
                     input.as_ptr(),
                     input.len(),
-                    &mut applied,
-                    &mut d,
+                    &raw mut applied,
+                    &raw mut d,
                 )
             }
         };
@@ -114,7 +113,13 @@ fn config_cases_through_c() {
             };
             // SAFETY: all pointers are valid for the lengths given.
             let r = unsafe {
-                rm_edl_settings_get(&s, key.as_ptr(), key.len(), &mut m, core::ptr::null_mut())
+                rm_edl_settings_get(
+                    &raw const s,
+                    key.as_ptr(),
+                    key.len(),
+                    &raw mut m,
+                    core::ptr::null_mut(),
+                )
             };
             assert_eq!(r, RM_EDL_OK, "{id} {key}");
             assert_eq!(m.value, v.parse::<f64>().unwrap(), "{id} {key}");
@@ -142,20 +147,26 @@ fn null_pointers_give_their_status() {
     // SAFETY: the null pointers are the test; the other pointers are valid.
     unsafe {
         assert_eq!(
-            rm_edl_settings_default(core::ptr::null_mut(), &mut d),
+            rm_edl_settings_default(core::ptr::null_mut(), &raw mut d),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(d.kind, RM_EDL_NULL_POINTER);
         assert_eq!(
-            rm_edl_settings_get(np, key.as_ptr(), key.len(), &mut m, nd),
+            rm_edl_settings_get(np, key.as_ptr(), key.len(), &raw mut m, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_get(&s, core::ptr::null(), 0, &mut m, nd),
+            rm_edl_settings_get(&raw const s, core::ptr::null(), 0, &raw mut m, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_get(&s, key.as_ptr(), key.len(), core::ptr::null_mut(), nd),
+            rm_edl_settings_get(
+                &raw const s,
+                key.as_ptr(),
+                key.len(),
+                core::ptr::null_mut(),
+                nd
+            ),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
@@ -170,7 +181,7 @@ fn null_pointers_give_their_status() {
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_set(&mut s, core::ptr::null(), 0, 1.0, 0.0, nd),
+            rm_edl_settings_set(&raw mut s, core::ptr::null(), 0, 1.0, 0.0, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
@@ -178,24 +189,37 @@ fn null_pointers_give_their_status() {
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_set_named(&mut s, key.as_ptr(), key.len(), core::ptr::null(), 0, nd),
+            rm_edl_settings_set_named(
+                &raw mut s,
+                key.as_ptr(),
+                key.len(),
+                core::ptr::null(),
+                0,
+                nd
+            ),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_apply_yaml(np, key.as_ptr(), key.len(), &mut n, nd),
+            rm_edl_settings_apply_yaml(np, key.as_ptr(), key.len(), &raw mut n, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_apply_yaml(&mut s, key.as_ptr(), key.len(), core::ptr::null_mut(), nd),
+            rm_edl_settings_apply_yaml(
+                &raw mut s,
+                key.as_ptr(),
+                key.len(),
+                core::ptr::null_mut(),
+                nd
+            ),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_apply_env_text(&mut s, core::ptr::null(), 0, &mut n, nd),
+            rm_edl_settings_apply_env_text(&raw mut s, core::ptr::null(), 0, &raw mut n, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
             rm_edl_settings_apply_env_var(
-                &mut s,
+                &raw mut s,
                 core::ptr::null(),
                 0,
                 key.as_ptr(),
@@ -206,19 +230,25 @@ fn null_pointers_give_their_status() {
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_yaml(np, core::ptr::null_mut(), 0, &mut n, nd),
+            rm_edl_settings_yaml(np, core::ptr::null_mut(), 0, &raw mut n, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_yaml(&s, core::ptr::null_mut(), 4, &mut n, nd),
+            rm_edl_settings_yaml(&raw const s, core::ptr::null_mut(), 4, &raw mut n, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_yaml(&s, core::ptr::null_mut(), 0, core::ptr::null_mut(), nd),
+            rm_edl_settings_yaml(
+                &raw const s,
+                core::ptr::null_mut(),
+                0,
+                core::ptr::null_mut(),
+                nd
+            ),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(
-            rm_edl_settings_fingerprint(np, &mut fp, nd),
+            rm_edl_settings_fingerprint(np, &raw mut fp, nd),
             RM_EDL_NULL_POINTER
         );
         assert_eq!(rm_edl_settings_validate(np, nd), RM_EDL_NULL_POINTER);
@@ -243,59 +273,77 @@ fn set_get_yaml_info_and_errors() {
     // SAFETY: all pointers are valid for the lengths given.
     unsafe {
         assert_eq!(
-            rm_edl_settings_set(&mut s, key.as_ptr(), key.len(), 3e16, 1e12, &mut d),
+            rm_edl_settings_set(&raw mut s, key.as_ptr(), key.len(), 3e16, 1e12, &raw mut d),
             RM_EDL_OK
         );
         assert_eq!(
-            rm_edl_settings_set(&mut s, key.as_ptr(), key.len(), 3e16, -1.0, &mut d),
+            rm_edl_settings_set(&raw mut s, key.as_ptr(), key.len(), 3e16, -1.0, &raw mut d),
             RM_EDL_BAD_STD_DEV
         );
         assert_eq!(
-            rm_edl_settings_set(&mut s, key.as_ptr(), key.len(), -3.0, 0.0, &mut d),
+            rm_edl_settings_set(&raw mut s, key.as_ptr(), key.len(), -3.0, 0.0, &raw mut d),
             RM_EDL_CONFIG_OUT_OF_RANGE
         );
         assert_eq!(
-            rm_edl_settings_set_fraction(&mut s, key.as_ptr(), key.len(), 1, 0, &mut d),
+            rm_edl_settings_set_fraction(&raw mut s, key.as_ptr(), key.len(), 1, 0, &raw mut d),
             RM_EDL_CONFIG_BAD_NUMBER
         );
         let bad = [0xffu8, 0xfe];
         assert_eq!(
-            rm_edl_settings_set(&mut s, bad.as_ptr(), 2, 1.0, 0.0, &mut d),
+            rm_edl_settings_set(&raw mut s, bad.as_ptr(), 2, 1.0, 0.0, &raw mut d),
             RM_EDL_BAD_ARGUMENT
         );
         assert_eq!(d.kind, RM_EDL_BAD_ARGUMENT);
         let mut applied = 0;
         assert_eq!(
             rm_edl_settings_apply_env_var(
-                &mut s,
+                &raw mut s,
                 b"HOME".as_ptr(),
                 4,
                 b"x".as_ptr(),
                 1,
-                &mut applied,
-                &mut d
+                &raw mut applied,
+                &raw mut d
             ),
             RM_EDL_OK
         );
         assert_eq!(applied, 0);
         let mut needed = 0usize;
         assert_eq!(
-            rm_edl_settings_yaml(&s, core::ptr::null_mut(), 0, &mut needed, &mut d),
+            rm_edl_settings_yaml(
+                &raw const s,
+                core::ptr::null_mut(),
+                0,
+                &raw mut needed,
+                &raw mut d
+            ),
             RM_EDL_OK
         );
         let mut buf = vec![0u8; needed];
         assert_eq!(
-            rm_edl_settings_yaml(&s, buf.as_mut_ptr(), buf.len(), &mut needed, &mut d),
+            rm_edl_settings_yaml(
+                &raw const s,
+                buf.as_mut_ptr(),
+                buf.len(),
+                &raw mut needed,
+                &raw mut d
+            ),
             RM_EDL_OK
         );
         assert_eq!(String::from_utf8(buf).unwrap(), s.yaml().to_string());
         let mut fp = 0;
-        assert_eq!(rm_edl_settings_fingerprint(&s, &mut fp, &mut d), RM_EDL_OK);
+        assert_eq!(
+            rm_edl_settings_fingerprint(&raw const s, &raw mut fp, &raw mut d),
+            RM_EDL_OK
+        );
         assert_eq!(fp, s.fingerprint());
-        assert_eq!(rm_edl_settings_validate(&s, &mut d), RM_EDL_OK);
+        assert_eq!(
+            rm_edl_settings_validate(&raw const s, &raw mut d),
+            RM_EDL_OK
+        );
         let mut info = MaybeUninit::<RmEdlSettingInfo>::uninit();
         assert_eq!(
-            rm_edl_settings_info(0, info.as_mut_ptr(), &mut d),
+            rm_edl_settings_info(0, info.as_mut_ptr(), &raw mut d),
             RM_EDL_OK
         );
         let i = info.assume_init();

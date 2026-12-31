@@ -1,0 +1,1 @@
+- Tests: the soname test finds the shared library in target/debug, target/release and the target-triple folders; on Alpine (musl) and emulated targets a missing library prints a SKIP line instead of failing. The platform workflow builds the C library before the tests.
