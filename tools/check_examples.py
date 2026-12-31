@@ -104,7 +104,8 @@ def check(text: str) -> list[str]:
 def self_test() -> None:
     """Check that a wrong number in an example makes the check fail."""
     text = PAGE.read_text(encoding="utf-8")
-    assert not check(text), "the page must pass"
+    faults = check(text)
+    assert not faults, "the page must pass: " + "\n".join(faults)
     match = re.search(r"(?m)^```text\n([^\n]*?)([0-9])([^\n]*)\n```", text)
     assert match is not None, "an example result is on the page"
     digit = match.group(2)
