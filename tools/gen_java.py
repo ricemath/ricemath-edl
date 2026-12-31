@@ -126,6 +126,34 @@ def function_text(d):
     return "\n".join(out), spec_name
 
 
+
+def batch_text(d, decls):
+    """Write the native array form only when the C header declares it."""
+    symbol = d["u"][0].removesuffix("_u") + "_batch"
+    if symbol not in decls:
+        return ""
+    kinds = decls[symbol][0]
+    prefix = kinds[0] if kinds[0] in "SK" else ""
+    names = [camel(arg) for arg in d["spec"]["args"]]
+    params = ", ".join(f"double[] {name}" for name in names)
+    passing = ", ".join(names)
+    name = camel(d["fn"]) + "Batch"
+    lines = [f"Array form of {{@code {camel(d['fn'])}}}. All input arrays have the same length.",
+             "<p>Units and input ranges are those of the scalar call. Inputs are unchanged.",
+             "<p>An invalid element raises EdlException with its zero-based index in the reason.",
+             "<p>Correlation matrices are not supported by batch calls."]
+    if prefix == "K":
+        lines.append("<p>A calibration key is required in the options.")
+    args_doc = [f"@param {name} the column of {arg} inputs" for name, arg in zip(names, d["spec"]["args"])]
+    short = doc(lines + args_doc + ["@return a new result array, empty for empty inputs"])
+    longdoc = doc(lines + ["@param options the settings or calibration of the scalar call"] + args_doc
+                  + ["@return a new result array, empty for empty inputs"])
+    return (short + f"\n    public static double[] {name}({params}) {{\n"
+            f"        return {name}(Options.NONE, {passing});\n    }}\n\n" + longdoc
+            + f"\n    public static double[] {name}(Options options, {params}) {{\n"
+            f"        return Batch.call({quoted(symbol)}, {quoted(prefix)}, options, {passing});\n    }}\n")
+
+
 def record_text(fn):
     record = pascal(fn)
     plain = (FIRST + "\npackage com.ricemath.edl;\n\n" +
@@ -226,7 +254,7 @@ def build():
             continue
         d = r[1]
         text, spec_name = function_text(d)
-        texts.append(text)
+        texts.append(text + batch_text(d, decls))
         specs.append((d["fn"], spec_name))
         if d["nout"] == 2:
             files.update(record_text(d["fn"]))
