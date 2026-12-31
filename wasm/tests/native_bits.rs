@@ -23,7 +23,7 @@ use std::path::Path;
 
 const FILES: [&str; 4] = ["entry_dynamics", "parachute", "heating", "plasma"];
 
-type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 
 /// Reads the input array, reporting malformed numbers and wrong arity as test failures.
 fn arity<const N: usize>(text: &str) -> TestResult<[f64; N]> {
