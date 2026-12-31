@@ -20,6 +20,14 @@ the changed checker, and check_lints.py. The fixture suites include bit comparis
 against the existing generated reference data. No new numerical accuracy claim
 is made. Whole-gate validation remains with the merge tests by run instruction.
 
+The packaged-test review was reproduced with the assigned-base manifest: the
+standalone `tests/lint_baseline.rs` target failed because its tools were absent.
+Its regression implementation now lives in `tools/lint/baseline_tests.rs`, loaded
+by `tests/exact_numbers.rs`, which the base manifest already excludes from the
+package. There is no manifest change and no skip of the regression in the
+repository. Baseline reductions are in `tools/lint/baseline.d/lint-exceptions.txt`;
+the shared baseline frame is unchanged from the assigned base.
+
 Files with remaining exceptions for the continuation:
 
 - `capi/src/batch.rs`
