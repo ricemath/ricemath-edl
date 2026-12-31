@@ -71,7 +71,7 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Ricemath.Edl.PackageTests</AssemblyName>
+    <AssemblyName>Ricemath.Edl.Tests</AssemblyName>
     <RootNamespace>Ricemath.Edl.Tests</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -88,4 +88,4 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 XML
 dotnet restore "$out/pkgtest" --source "$out/pkg"
 dotnet build "$out/pkgtest" --no-restore -o "$out/pkgtest/out"
-dotnet "$out/pkgtest/out/Ricemath.Edl.PackageTests.dll"
+dotnet "$out/pkgtest/out/Ricemath.Edl.Tests.dll"
