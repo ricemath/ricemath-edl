@@ -36,33 +36,37 @@ fn settings_block_from_alloc_takes_config_text() {
     assert!(rm_edl_settings_align() <= BLOCK_ALIGN);
     let n = rm_edl_settings_size();
     let p = rm_edl_wasm_alloc(n);
+    assert!(!p.is_null());
     let s = p.cast::<ricemath_edl::Settings>();
-    // SAFETY: the block has the size and alignment of the settings; the text is valid for its length.
-    unsafe {
-        assert_eq!(rm_edl_settings_default(s, core::ptr::null_mut()), RM_EDL_OK);
-        let text = b"edl:\n  constants.speed_of_light: 299792458\n";
-        let mut applied = 0usize;
-        assert_eq!(
-            rm_edl_settings_apply_yaml(
-                s,
-                text.as_ptr(),
-                text.len(),
-                &raw mut applied,
-                core::ptr::null_mut()
-            ),
-            RM_EDL_OK
-        );
-        assert_eq!(applied, 1);
-        let mut size = 0usize;
-        let st = rm_edl_settings_yaml(
+    // SAFETY: allocation has at least the size and alignment required for Settings.
+    let status = unsafe { rm_edl_settings_default(s, core::ptr::null_mut()) };
+    assert_eq!(status, RM_EDL_OK);
+    let text = b"edl:\n  constants.speed_of_light: 299792458\n";
+    let mut applied = 0usize;
+    // SAFETY: `s` is initialized and writable; `text` is readable for the supplied length.
+    let status = unsafe {
+        rm_edl_settings_apply_yaml(
+            s,
+            text.as_ptr(),
+            text.len(),
+            &raw mut applied,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, RM_EDL_OK);
+    assert_eq!(applied, 1);
+    let mut size = 0usize;
+    // SAFETY: a null output with zero capacity queries the size; `size` is writable.
+    let status = unsafe {
+        rm_edl_settings_yaml(
             s,
             core::ptr::null_mut(),
             0,
             &raw mut size,
             core::ptr::null_mut(),
-        );
-        assert_eq!(st, RM_EDL_OK);
-        assert!(size > 0);
-    }
+        )
+    };
+    assert_eq!(status, RM_EDL_OK);
+    assert!(size > 0);
     assert_eq!(rm_edl_wasm_free(p, n), RM_EDL_OK);
 }
