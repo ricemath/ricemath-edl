@@ -324,6 +324,44 @@ def render_batch_dispatch():
     return "\n".join(lines + ["    end select", "    r = out(1)", "  end function call_batch", ""])
 
 
+def render_batch_edges():
+    """Generate shape, empty, strided and failure-index checks for every array binding."""
+    lines = ["  subroutine check_batch_edges(fn, x, key, want)",
+             "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
+             "    character(len=*), intent(in) :: fn, key", "    real(dp), intent(in) :: x(:), want",
+             "    real(dp) :: rows(4, size(x)), out(4)", "    integer :: st, bad, i",
+             "    character(len=200) :: msg", "    do i = 1, size(x)", "      rows(:, i) = x(i)",
+             "    end do", "    select case (fn)"]
+    for sym, sig in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
+        fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
+        n = len(re.findall(r"const double \*", sig))
+        def call(slices, output):
+            args = slices + [output]
+            if "set_key" in sig:
+                args.append("calibration=key")
+            args += ["bad_index=bad", "stat=st", "errmsg=msg"]
+            return wrap("      ", f"call {fn}({', '.join(args)})")
+        slices = [f"rows(1:4:2, {i + 1})" for i in range(n)]
+        lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", call(slices, "out(1:4:2)"),
+                  "      if (st /= 0 .or. bad /= 0) error stop 'strided batch status'",
+                  "      if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'",
+                  "      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'"]
+        for i in range(n):
+            mismatch = slices.copy()
+            mismatch[i] = f"rows(1:1, {i + 1})"
+            lines += [call(mismatch, "out(1:2)"), "      if (st /= 4) error stop 'batch input length mismatch'"]
+        lines += [call(slices, "out(1:1)"), "      if (st /= 4) error stop 'batch output length mismatch'",
+                  call([f"rows(1:0, {i + 1})" for i in range(n)], "out(1:0)"),
+                  "      if (st /= 0 .or. bad /= 0) error stop 'empty batch'",
+                  "      rows(3, 1) = ieee_value(0.0_dp, ieee_quiet_nan)", "      out = -1.0_dp",
+                  call(slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
+                  "      if (len_trim(msg) == 0) error stop 'batch error message'",
+                  "      if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'",
+                  "      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'"]
+    return "\n".join(lines + ["    end select", "  end subroutine check_batch_edges", ""])
+
+
+
 def render_dispatch(disp):
     dsp = [MARK, "module replay_dispatch", "  use ricemath_edl", "  implicit none", "contains", "",
            "  !> Call a function with plain numbers; ok is false when the name is not a function of the library.",
@@ -335,7 +373,7 @@ def render_dispatch(disp):
     for fn, cmd in disp:
         dsp += [f"    case ('{fn}')", cmd]
     dsp += ["    case default", "      stat = -1", "    end select", "    if (.not. ok .and. stat == 0) stat = -2",
-            "  end function call_plain", "", render_batch_dispatch(), "end module replay_dispatch\n"]
+            "  end function call_plain", "", render_batch_dispatch(), render_batch_edges(), "end module replay_dispatch\n"]
     return "\n".join(dsp)
 
 
@@ -452,7 +490,8 @@ def build():
             disp.append((fn, dispatch_case(fn, f)))
         inval += invalid_cases(fn, f)
     return {"src": render_src(decls, used, pubs, generic, texts), "dispatch": render_dispatch(disp),
-            "invalid": render_invalid(inval)}, sorted(set(decls) - used)
+            "invalid": render_invalid(inval)}, sorted(set(decls) - used - set(re.findall(r"rm_edl_\w+_batch", HEADER.read_text())) -
+                set(re.findall(r"name='(rm_edl_\w+)'", EXTRA_INTERFACES)))
 
 
 def main():

@@ -49,6 +49,7 @@ program test_replay
       batch_value = call_batch(name, x, key, batch_st)
       if (batch_st /= -1) then
         batch_count = batch_count + 1
+        call check_batch_edges(name, x, key, want)
         if (batch_st /= 0 .or. abs(batch_value - want) > abs(want) * 1.0e-12_dp + 1.0e-300_dp) then
           failures = failures + 1
           print '(2a)', 'FAIL batch ', name
