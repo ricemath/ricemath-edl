@@ -588,6 +588,9 @@ sub _call {
     return wantarray ? @out : $out[0];
 }
 
+# Report a missing C library when the Perl module is loaded.
+_ffi();
+
 1;
 
 __END__
