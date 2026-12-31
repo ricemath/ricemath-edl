@@ -2,8 +2,7 @@
 #![expect(
     clippy::cast_precision_loss,
     clippy::many_single_char_names,
-    clippy::unreadable_literal,
-    reason = "small counts convert to f64 exactly; names follow the symbols of the formulas; literals are written as generated"
+    reason = "small counts convert to f64 exactly; names follow the symbols of the formulas"
 )]
 
 use ricemath_edl::heating::*;

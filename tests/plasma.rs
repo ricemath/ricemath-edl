@@ -3,8 +3,7 @@
     clippy::cast_precision_loss,
     clippy::doc_markdown,
     clippy::many_single_char_names,
-    clippy::unreadable_literal,
-    reason = "small counts convert to f64 exactly; names of symbols in the docs are not code; names follow the symbols of the formulas; literals are written as generated"
+    reason = "small counts convert to f64 exactly; names of symbols in the docs are not code; names follow the symbols of the formulas"
 )]
 
 use ricemath_edl::plasma::*;
