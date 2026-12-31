@@ -105,8 +105,11 @@ def self_test() -> None:
     """Check that a wrong number in an example makes the check fail."""
     text = PAGE.read_text(encoding="utf-8")
     assert not check(text), "the page must pass"
-    wrong = text.replace("descent rate: 6.33 m/s", "descent rate: 6.34 m/s", 1)
-    assert wrong != text, "the test number is on the page"
+    match = re.search(r"(?m)^```text\n([^\n]*?)([0-9])([^\n]*)\n```", text)
+    assert match is not None, "an example result is on the page"
+    digit = match.group(2)
+    replacement = "0" if digit != "0" else "1"
+    wrong = text[: match.start(2)] + replacement + text[match.end(2) :]
     assert check(wrong), "a wrong number must fail"
     print("worked examples self-test: ok")
 
