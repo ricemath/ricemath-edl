@@ -6,6 +6,9 @@ use lib "$Bin/lib";
 use Local::Data         qw(config_cases);
 use Math::RiceMath::Edl qw(plasma_frequency default_settings set_default);
 
+subtest 'repository config cases' => sub {
+    plan skip_all => 'repository spec fixtures are not in the CPAN archive'
+      if !-d Local::Data::root() . '/spec';
 my @cases = config_cases();
 cmp_ok(scalar @cases, '>', 40, 'the file has the cases');
 for my $case (@cases) {
@@ -32,6 +35,8 @@ for my $case (@cases) {
         is_deeply(\@got, [$value + 0, $sd + 0], "$id: $key");
     }
 }
+
+};
 
 # the calls of python/: defaults, copy, fingerprint, yaml, fraction, named set
 my $a = Math::RiceMath::Edl::Settings->new;

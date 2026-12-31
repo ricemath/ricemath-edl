@@ -25,6 +25,9 @@ sub run_row {
     return $code->(@{$x}, {(defined $key ? (calibration => $key) : ()), %{$extra // {}}});
 }
 
+subtest 'repository reference rows' => sub {
+    plan skip_all => 'repository tests/data fixtures are not in the CPAN archive'
+      if !-d Local::Data::root() . '/tests/data';
 my $count = 0;
 for my $row (reference_rows()) {
     my ($name, $x, $value, $grad) = @{$row};
@@ -58,6 +61,8 @@ for my $row (reference_rows()) {
     }
 }
 cmp_ok($count, '>', 30, 'the reference rows were replayed');
+
+};
 
 # one invalid input for each function: the exception object
 for my $name (@Math::RiceMath::Edl::Functions::NAMES) {
