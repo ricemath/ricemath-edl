@@ -70,8 +70,8 @@ program test_replay
     end do
   end do
   print '(a,i0,a,i0,a)', 'test_replay: ', count, ' rows replayed, ', skipped, ' rows not replayed'
-  if (batch_count /= 18) error stop 'test_replay: missing batch rows'
   print '(a,i0)', 'batch rows replayed: ', batch_count
+  if (batch_count /= 18) error stop 'test_replay: missing batch rows'
   if (count <= 30) error stop 'test_replay: too few rows replayed'
   if (failures > 0) error stop 'test_replay: failed'
 end program test_replay

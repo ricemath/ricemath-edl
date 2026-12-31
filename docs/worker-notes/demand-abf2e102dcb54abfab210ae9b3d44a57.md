@@ -6,3 +6,4 @@ Confirmed thirteen missing bindings; added a Rust regression and removed their c
 - 2026-12-31T22:47:07Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-abf2e102dcb54abfab210ae9b3d44a57.md, fortran/test/test_coverage.f90, tests/fortran_gaps.rs.
 The initial Rust and Fortran coverage regressions failed on the expected missing bindings. Added generated batch and record wrappers plus settings validation; checking compiler diagnostics next.
 Language checker now reports zero Fortran gaps, with no exceptions. Added record oracle replays and invalid-input tests; batch replay count includes four heating rows, so the expected total is eighteen.
+Record replay tests pass. Added all-batch checks for strided inputs and outputs, empty arrays, each length mismatch, and partial failure indices; resolving strict Fortran warning checks.

@@ -345,7 +345,7 @@ def render_batch_edges():
         lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", call(slices, "out(1:4:2)"),
                   "      if (st /= 0 .or. bad /= 0) error stop 'strided batch status'",
                   "      if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'",
-                  "      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'"]
+                  "      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'"]
         for i in range(n):
             mismatch = slices.copy()
             mismatch[i] = f"rows(1:1, {i + 1})"
@@ -357,7 +357,7 @@ def render_batch_edges():
                   call(slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
                   "      if (len_trim(msg) == 0) error stop 'batch error message'",
                   "      if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'",
-                  "      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'"]
+                  "      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'"]
     return "\n".join(lines + ["    end select", "  end subroutine check_batch_edges", ""])
 
 

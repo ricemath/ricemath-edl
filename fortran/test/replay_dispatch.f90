@@ -223,7 +223,7 @@ contains
           5), out(1:4:2), bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call ballistic_entry_speed_batch(rows(1:1, 1), rows(1:4:2, 2), rows(1:4:2, 3), rows(1:4:2, 4), rows(1:4:2, 5), &
           out(1:2), bad_index=bad, stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
@@ -252,14 +252,14 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('convective_heat_flux')
       out = -1.0_dp
       call convective_heat_flux_batch(rows(1:4:2, 1), rows(1:4:2, 2), rows(1:4:2, 3), out(1:4:2), calibration=key, &
           bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call convective_heat_flux_batch(rows(1:1, 1), rows(1:4:2, 2), rows(1:4:2, 3), out(1:2), calibration=key, &
           bad_index=bad, stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
@@ -282,14 +282,14 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('plasma_attenuation_db_per_m')
       out = -1.0_dp
       call plasma_attenuation_db_per_m_batch(rows(1:4:2, 1), rows(1:4:2, 2), rows(1:4:2, 3), out(1:4:2), &
           bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call plasma_attenuation_db_per_m_batch(rows(1:1, 1), rows(1:4:2, 2), rows(1:4:2, 3), out(1:2), bad_index=bad, &
           stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
@@ -312,13 +312,13 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('plasma_frequency')
       out = -1.0_dp
       call plasma_frequency_batch(rows(1:4:2, 1), out(1:4:2), bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call plasma_frequency_batch(rows(1:1, 1), out(1:2), bad_index=bad, stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
       call plasma_frequency_batch(rows(1:4:2, 1), out(1:1), bad_index=bad, stat=st, errmsg=msg)
@@ -331,14 +331,14 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('descent_rate')
       out = -1.0_dp
       call descent_rate_batch(rows(1:4:2, 1), rows(1:4:2, 2), rows(1:4:2, 3), rows(1:4:2, 4), out(1:4:2), &
           bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call descent_rate_batch(rows(1:1, 1), rows(1:4:2, 2), rows(1:4:2, 3), rows(1:4:2, 4), out(1:2), bad_index=bad, &
           stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
@@ -364,14 +364,14 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('drag_area_for_rate')
       out = -1.0_dp
       call drag_area_for_rate_batch(rows(1:4:2, 1), rows(1:4:2, 2), rows(1:4:2, 3), rows(1:4:2, 4), out(1:4:2), &
           bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call drag_area_for_rate_batch(rows(1:1, 1), rows(1:4:2, 2), rows(1:4:2, 3), rows(1:4:2, 4), out(1:2), &
           bad_index=bad, stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
@@ -397,13 +397,13 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('canopy_diameter')
       out = -1.0_dp
       call canopy_diameter_batch(rows(1:4:2, 1), rows(1:4:2, 2), out(1:4:2), bad_index=bad, stat=st, errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call canopy_diameter_batch(rows(1:1, 1), rows(1:4:2, 2), out(1:2), bad_index=bad, stat=st, errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
       call canopy_diameter_batch(rows(1:4:2, 1), rows(1:1, 2), out(1:2), bad_index=bad, stat=st, errmsg=msg)
@@ -418,14 +418,14 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     case ('filling_time')
       out = -1.0_dp
       call filling_time_batch(rows(1:4:2, 1), rows(1:4:2, 2), rows(1:4:2, 3), out(1:4:2), bad_index=bad, stat=st, &
           errmsg=msg)
       if (st /= 0 .or. bad /= 0) error stop 'strided batch status'
       if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'
-      if (any(out(2:4:2) /= -1.0_dp)) error stop 'strided batch untouched elements'
+      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'
       call filling_time_batch(rows(1:1, 1), rows(1:4:2, 2), rows(1:4:2, 3), out(1:2), bad_index=bad, stat=st, &
           errmsg=msg)
       if (st /= 4) error stop 'batch input length mismatch'
@@ -447,7 +447,7 @@ contains
       if (st == 0 .or. bad /= 2) error stop 'batch failure index'
       if (len_trim(msg) == 0) error stop 'batch error message'
       if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'
-      if (out(3) /= -1.0_dp) error stop 'batch failed element untouched'
+      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'
     end select
   end subroutine check_batch_edges
 
