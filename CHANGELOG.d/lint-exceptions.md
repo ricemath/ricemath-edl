@@ -1,1 +1,2 @@
 - Lint exceptions: removed `unreadable_literal` from `src/heating.rs`, `src/settings.rs` and `tests/entry_dynamics.rs` (underscores, same bits).
+- Check lint exception counts against the assembled writer parts once, including replacements and removals, even before generated files exist.

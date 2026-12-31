@@ -16,10 +16,8 @@ impl Drop for Tree {
 
 impl Tree {
     fn new() -> Result<Self, Box<dyn core::error::Error>> {
-        let root = std::env::temp_dir().join(format!(
-            "ricemath_lint_baseline_{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("ricemath_lint_baseline_{}", std::process::id()));
         fs::create_dir(&root)?;
         let tree = Self(root);
         fs::create_dir_all(tree.0.join("tools/lint/baseline.d"))?;
@@ -51,7 +49,11 @@ fn baseline_uses_writer_overrides_with_or_without_a_joined_file() -> TestResult 
     let tree = Tree::new()?;
     // Given a removed exception, the writer deletion must override the frame.
     let output = tree.run()?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert!(String::from_utf8_lossy(&output.stdout).contains("0 exceptions"));
 
     // A generated copy must not be counted a second time, even when stale.
@@ -71,7 +73,10 @@ fn baseline_uses_writer_overrides_with_or_without_a_joined_file() -> TestResult 
     assert!(String::from_utf8_lossy(&output.stderr).contains("does not agree"));
 
     // A matching count never excuses an exception without a reason.
-    tree.write("src/lib.rs", "#![forbid(unsafe_code)]\n#[expect(dead_code)]\nfn sample() {}\n")?;
+    tree.write(
+        "src/lib.rs",
+        "#![forbid(unsafe_code)]\n#[expect(dead_code)]\nfn sample() {}\n",
+    )?;
     let output = tree.run()?;
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("write expect with a reason"));
