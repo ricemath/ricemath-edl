@@ -1,1 +1,2 @@
 - Added the eight Fortran batch bindings, mixture and parachute record calls, and settings validation, with shared oracle replay and invalid-input tests.
+- Clarified batch parameter types and used tuple iteration in the Fortran generator; generated bindings are unchanged.
