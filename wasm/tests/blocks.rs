@@ -1,9 +1,5 @@
 //! The memory calls and the settings calls on the host: a wrong length is a status, not a trap.
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::cast_ptr_alignment,
-    reason = "the test reads blocks of the module memory as the C records"
-)]
+
 use ricemath_edl_wasm::*;
 
 #[test]

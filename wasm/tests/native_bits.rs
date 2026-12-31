@@ -6,12 +6,7 @@
 //! Columns: file, row (index among the non-empty, non-comment rows of the file, from 0), function,
 //! status, and the result as 16 hex digits of the bits, `NaN` for a NaN, or `-` when the status is
 //! not 0.
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::expect_used,
-    clippy::panic,
-    reason = "the helper calls the C functions with raw pointers and stops on a wrong reference row"
-)]
+
 
 use core::fmt::Write as _;
 use ricemath_edl_capi::{

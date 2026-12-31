@@ -1,8 +1,5 @@
 //! Tests of the `_batch` exports: bits of the plain call, length error, bad element, 4 threads.
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "the test calls the C functions with raw pointers"
-)]
+
 
 use ricemath_edl::{Settings, parachute};
 use ricemath_edl_capi::batch::*;
