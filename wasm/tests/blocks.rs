@@ -8,7 +8,9 @@ static BLOCKS: Mutex<()> = Mutex::new(());
 
 #[test]
 fn alloc_free_roundtrip_and_wrong_length() {
-    let _guard = BLOCKS.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = BLOCKS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let before = rm_edl_wasm_blocks_in_use();
     let p = rm_edl_wasm_alloc(100);
     assert!(!p.is_null());
@@ -38,7 +40,9 @@ fn bad_sizes_give_null() {
 
 #[test]
 fn settings_block_from_alloc_takes_config_text() {
-    let _guard = BLOCKS.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = BLOCKS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     assert!(rm_edl_settings_align() <= BLOCK_ALIGN);
     let n = rm_edl_settings_size();
     let p = rm_edl_wasm_alloc(n);
