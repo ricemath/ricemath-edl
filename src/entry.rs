@@ -158,9 +158,8 @@ fn propagated_std_dev<const N: usize>(
             if std_devs[i] == 0.0 || std_devs[j] == 0.0 || r == 0.0 {
                 continue;
             }
-            scaled_var += (gradient[i] * std_devs[i] / scale)
-                * (gradient[j] * std_devs[j] / scale)
-                * r;
+            scaled_var +=
+                (gradient[i] * std_devs[i] / scale) * (gradient[j] * std_devs[j] / scale) * r;
         }
     }
     if !scaled_var.is_finite() {
@@ -1273,18 +1272,53 @@ pub fn entry_corridor(model: &EntryModel, search: &CorridorSearch) -> Result<Cor
 
 #[cfg(test)]
 mod uncertainty_overflow_tests {
-    use super::{propagate, Interval};
+    use super::{Interval, propagate};
 
     #[test]
     fn overflow_and_zero_deviation_keep_nonzero_uncertainty() {
-        let ranges = [Interval { lo: f64::NEG_INFINITY, hi: f64::INFINITY, lo_closed: false, hi_closed: false }; 2];
+        let ranges = [Interval {
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+            lo_closed: false,
+            hi_closed: false,
+        }; 2];
         let names = ["first", "second"];
-        let zero_deviation = propagate(0.0, [1.0e200, 1.0], &[1.0, 1.0], &[0.0, 1.0], None, &ranges, &names, 0.0).unwrap();
+        let zero_deviation = propagate(
+            0.0,
+            [1.0e200, 1.0],
+            &[1.0, 1.0],
+            &[0.0, 1.0],
+            None,
+            &ranges,
+            &names,
+            0.0,
+        )
+        .unwrap();
         assert_eq!(zero_deviation.output.std_dev, 1.0);
         let correlation = [[1.0, -0.5], [-0.5, 1.0]];
-        let cancellation = propagate(0.0, [1.0e200, 1.0e200], &[1.0, 1.0], &[1.0, 1.0], Some(&correlation), &ranges, &names, 0.0).unwrap();
+        let cancellation = propagate(
+            0.0,
+            [1.0e200, 1.0e200],
+            &[1.0, 1.0],
+            &[1.0, 1.0],
+            Some(&correlation),
+            &ranges,
+            &names,
+            0.0,
+        )
+        .unwrap();
         assert!((cancellation.output.std_dev / 1.0e200 - 1.0).abs() < 1.0e-15);
-        let ordinary = propagate(0.0, [3.0, 4.0], &[1.0, 1.0], &[1.0, 1.0], None, &ranges, &names, 0.0).unwrap();
+        let ordinary = propagate(
+            0.0,
+            [3.0, 4.0],
+            &[1.0, 1.0],
+            &[1.0, 1.0],
+            None,
+            &ranges,
+            &names,
+            0.0,
+        )
+        .unwrap();
         assert_eq!(ordinary.output.std_dev, 5.0);
     }
 }

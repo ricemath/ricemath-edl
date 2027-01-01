@@ -302,7 +302,6 @@ fn correlation_is_checked_and_used() {
     ));
 }
 
-
 // ----- Monte Carlo with a fixed seed ---------------------------------------------------------
 
 struct Rng(u64);
