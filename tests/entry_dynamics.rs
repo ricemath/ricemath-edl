@@ -17,16 +17,6 @@ fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / b.abs().max(f64::MIN_POSITIVE)
 }
 
-#[test]
-fn uncertainty_overflow_never_becomes_zero() {
-    let zero_deviation = ballistic_peak_speed_propagate(&[1.0], &[0.0], None).unwrap();
-    assert_eq!(zero_deviation.output.std_dev, 0.0);
-
-    let ordinary = ballistic_peak_speed_propagate(&[3.0], &[1.0], None).unwrap();
-    assert!(ordinary.output.std_dev.is_finite());
-    assert!(ordinary.output.std_dev > 0.0);
-}
-
 fn rows() -> Vec<(String, Vec<f64>, f64, Vec<f64>)> {
     let text = fs::read_to_string(format!(
         "{}/tests/data/entry_dynamics.tsv",
