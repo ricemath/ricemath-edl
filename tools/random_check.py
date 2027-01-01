@@ -17,6 +17,7 @@ import re
 import secrets
 import struct
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
@@ -235,10 +236,17 @@ def f32(value: float) -> float:
 
 def cell(kind: str, value: Value) -> str:
     """Serialize a typed number without losing its bits."""
+    if kind in {"u", "r"}:
+        assert isinstance(value, tuple)
+    else:
+        assert not isinstance(value, tuple)
     if kind == "u":
+        assert isinstance(value, tuple)
         return "u:" + cell("d", value[0]) + "," + cell("d", value[1])
     if kind == "r":
+        assert isinstance(value, tuple)
         return f"r:{value[0]}/{value[1]}"
+    assert not isinstance(value, tuple)
     if kind == "i":
         return f"i:{int(value)}"
     fmt = ">d" if kind == "d" else ">f"
@@ -256,7 +264,7 @@ class Library:
     def __init__(self, path: Path) -> None:
         """Require a real shared library; a missing library is an error."""
         self.library = ctypes.CDLL(str(path.resolve()))
-        self.types = {**PRIMITIVES, "rm_edl_measured_t": Measured,
+        self.types = PRIMITIVES | {"rm_edl_measured_t": Measured,
                       "rm_edl_uncertain_t": Uncertain, "rm_edl_ratio_t": Ratio}
 
     def call(self, export: Export, values: list[Value]) -> tuple[int, Value]:
@@ -266,7 +274,11 @@ class Library:
         output = output_type()
         args, argtypes = [], []
         if export.packed:
-            args.append((Measured * len(values))(*(Measured(*v) for v in values)))
+            measured = []
+            for value in values:
+                assert isinstance(value, tuple)
+                measured.append(Measured(*value))
+            args.append((Measured * len(values))(*measured))
             argtypes.append(ctypes.POINTER(Measured))
         else:
             for param, value in zip(export.inputs, values, strict=True):
@@ -372,7 +384,7 @@ def draw_inputs(export: Export, rng: random.Random, sources: tuple) -> list[Valu
 
 
 def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
-                 case: tuple[list[Value], Value], mode: str) -> tuple[bool, Value, float]:
+                 case: tuple[Sequence[Value], Value], mode: str) -> tuple[bool, Value, float]:
     """Compare a form with a fresh plain call at exactly its nominal inputs."""
     values, result = case
     allowed = {"f32": {"rounded", "native"}, "ratio": {"rounded", "exact"},
@@ -383,14 +395,24 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
     plain = exports.get(export.base)
     if plain is None or plain.name == export.name:
         return math.isfinite(nominal(result)), result, 0.0
-    inputs = [v[0] / v[1] if p.kind == "r" else nominal(v)
-              for p, v in zip(export.inputs, values, strict=True)]
+    inputs = []
+    for param, value in zip(export.inputs, values, strict=True):
+        if param.kind == "r":
+            assert isinstance(value, tuple)
+            inputs.append(value[0] / value[1])
+        else:
+            inputs.append(nominal(value))
     inputs = [int(v) if p.kind == "i" else v
               for p, v in zip(plain.inputs, inputs, strict=True)]
     status, expected = backend.call(plain, inputs)
     if status:
         return False, math.nan, 0.0
-    actual = result[0] / result[1] if export.output.kind == "r" else nominal(result)
+    expected = nominal(expected)
+    if export.output.kind == "r":
+        assert isinstance(result, tuple)
+        actual = result[0] / result[1]
+    else:
+        actual = nominal(result)
     if export.form == "f32" and mode == "native":
         limit = F32_RELATIVE_LIMIT * abs(expected)
         return math.isfinite(actual) and abs(actual - expected) <= limit, expected, limit
@@ -403,6 +425,7 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
     good = same == cell(export.output.kind if export.output.kind in {"f", "d"} else "d",
                         float(expected))
     if export.form == "u":
+        assert isinstance(result, tuple)
         good = good and math.isfinite(result[1]) and result[1] >= 0
     return good and math.isfinite(actual), expected, 0.0
 
@@ -412,7 +435,7 @@ def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int
     """Draw at most twenty candidates per case and compare every available form."""
     ranges, examples, modes, findings = sources
     sources = (ranges, examples, modes)
-    rng = random.Random(seed)  # noqa: S311 -- reproducible test inputs, not security.
+    rng = random.Random(seed)
     run = Run(seed, [f"open findings: {len(findings)}"], [])
     missing = []
     for name, export in sorted(exports.items()):
@@ -421,6 +444,7 @@ def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int
         completed = 0
         for _ in range(count):
             values = None
+            status, result = 0, 0.0
             for _attempt in range(MAX_ATTEMPTS):
                 values = draw_inputs(export, rng, sources)
                 if values is None:
@@ -488,7 +512,11 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
                 self.reject -= 1
                 return 10, 0.0
             value = values[0]
-            x = value[0] / value[1] if export.form == "ratio" else nominal(value)
+            if export.form == "ratio":
+                assert isinstance(value, tuple)
+                x = value[0] / value[1]
+            else:
+                x = nominal(value)
             answer = x ** 2
             if export.form == "f32":
                 answer = f32(answer) + int(self.wrong)

@@ -4,6 +4,7 @@ These are test domains, not measured constants. Separate enthalpy/pressure inter
 keep edge values above wall/free-stream values without post-draw sorting.
 """
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,8 +56,6 @@ thickness_m 0.001 100 log
 
 def main() -> None:
     """Read scalar parameter names from the header and emit explicit ranges."""
-    import re  # noqa: PLC0415 -- this generator has no import-time work.
-
     domains = {cells[0]: cells[1:] for line in DOMAINS.strip().splitlines()
                if (cells := line.split())}
     header = (ROOT / "capi/include/ricemath_edl.h").read_text()
