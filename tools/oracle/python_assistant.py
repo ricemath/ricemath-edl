@@ -5,9 +5,8 @@ Run after building the C library. check_assistant.py writes the runtime results 
 
 import ast
 import json
-import os
 import re
-import subprocess
+import runpy
 import sys
 from pathlib import Path
 
@@ -50,9 +49,9 @@ def main() -> None:
         if entry["function"] in NAMES:
             entry["example"] = {"arguments": examples[entry["function"]]}
     path.write_text(json.dumps(data, ensure_ascii=False) + "\n")
-    environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
-    subprocess.run([sys.executable, str(ROOT / "tools/check_assistant.py"),
-                    "pyrmathedl", "--write"], cwd=ROOT, env=environment, check=True)
+    sys.path.insert(0, str(ROOT / "python"))
+    sys.argv = ["check_assistant.py", "pyrmathedl", "--write"]
+    runpy.run_path(str(ROOT / "tools/check_assistant.py"), run_name="__main__")
 
 
 if __name__ == "__main__":
