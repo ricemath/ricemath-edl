@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { init, blocksInUse, Settings, EdlError, entry, heating, plasma, parachute } from './index.js';
 
-const bytes = readFileSync(process.argv[2]);
+const bytes = readFileSync(process.argv[2] ?? new URL('../../target/wasm32-unknown-unknown/release/ricemath_edl_wasm.wasm', import.meta.url));
 await init(bytes);
 
 const unescape = (s) => s.replace(/\\n/g, '\n').replace(/\\r/g, '\r').replace(/\\t/g, '\t');
@@ -90,6 +90,51 @@ assert.equal(cases, 41);
 s.dispose();
 s2.dispose();
 assert.throws(() => s.get('standard_gravity'), EdlError);
+
+// Given the settings table, metadata enumeration preserves every field and rejects bad indices.
+const settingRows = rows('spec/settings.tsv').slice(1);
+assert.equal(Settings.infoCount(), settingRows.length);
+for (const [index, row] of settingRows.entries()) {
+  const [key, , , sd, unit, , , citation, locator, text] = row;
+  assert.deepEqual(Settings.info(index), {
+    key, unit, citation, locator, text, exact: sd === '0',
+  });
+}
+for (const index of [-1, Settings.infoCount(), 2 ** 32, 0.5, NaN, Infinity]) {
+  assert.throws(() => Settings.info(index), (e) => e instanceof EdlError && e.kind === 'badArgument');
+}
+assert.equal(blocksInUse(), before, 'metadata calls return their memory');
+
+// Given an oracle-generated set_fraction row, replay it through the JavaScript method.
+const [fractionCall, fractionResult] = rows('tests/data/plain_api.tsv')
+  .find(([call]) => call.includes('s.set_fraction(key,'));
+const [, numerator, denominator] = /set_fraction\(key, (-?\d+), (-?\d+)\)/.exec(fractionCall);
+const [, value, stdDev] = /value: ([^,]+), std_dev: ([^ }]+)/.exec(fractionResult);
+const fractionSettings = new Settings();
+const fractionBlocks = blocksInUse();
+assert.equal(fractionSettings.setFraction('standard_gravity', BigInt(numerator), BigInt(denominator)), fractionSettings);
+assert.deepEqual(fractionSettings.get('standard_gravity'), { value: Number(value), stdDev: Number(stdDev) });
+assert.equal(fractionSettings.validate(), fractionSettings);
+const fingerprint = fractionSettings.fingerprint();
+for (const [num, den, kind] of [
+  [BigInt(numerator), 0n, 'badNumber'],
+  [BigInt(numerator), -BigInt(denominator), 'badNumber'],
+  [2n ** 53n + 1n, 1n, 'badNumber'],
+  [2n ** 64n + BigInt(numerator), BigInt(denominator), 'badNumber'],
+  [BigInt(numerator), 2n ** 64n + BigInt(denominator), 'badNumber'],
+  [-BigInt(numerator), BigInt(denominator), 'configOutOfRange'],
+]) {
+  assert.throws(() => fractionSettings.setFraction('standard_gravity', num, den),
+    (e) => e instanceof EdlError && e.kind === kind);
+  assert.equal(fractionSettings.fingerprint(), fingerprint, 'failed fraction is atomic');
+}
+assert.throws(() => fractionSettings.setFraction('no_such_key', BigInt(numerator), BigInt(denominator)),
+  (e) => e instanceof EdlError && e.kind === 'unknownKey');
+assert.equal(blocksInUse(), fractionBlocks, 'settings calls return their memory');
+fractionSettings.dispose();
+assert.throws(() => fractionSettings.validate(), (e) => e instanceof EdlError && e.kind === 'badArgument');
+assert.throws(() => fractionSettings.setFraction('standard_gravity', BigInt(numerator), BigInt(denominator)), EdlError);
+assert.equal(blocksInUse(), before, 'disposed settings calls return their memory');
 
 // 5. Uncertain call with settings and a warning field.
 const set3 = new Settings();
