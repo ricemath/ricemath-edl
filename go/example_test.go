@@ -39,5 +39,6 @@ func ExampleDescentRateU() {
 	p, _ := edl.DescentRatePropagate([]float64{80, 9.81, 1.2, 20}, []float64{1, 0.01, 0.02, 0.5}, nil)
 	fmt.Printf("%.3f +/- %.3f, %d derivatives\n", p.Output.Value, p.Output.StdDev, len(p.Gradient))
 	// Output:
-	// x
+	// 8.087 +/- 0.132
+	// 8.087 +/- 0.132, 4 derivatives
 }
