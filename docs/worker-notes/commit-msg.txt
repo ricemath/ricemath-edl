@@ -1,7 +1,0 @@
-EDL-LANGUAGE-GATE-SCRIPTS-STOP-ON-A-MISSING-TOOL: serialize the wasm block tests
-
-The three tests in wasm/tests/blocks.rs share one global block counter and
-ran in parallel, so the count changed under the round-trip test and the gate
-failed. Each test now holds a shared lock while it uses the counter.
-
-Plan-Items: LIB-GAT-02/edl
