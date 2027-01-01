@@ -323,3 +323,8 @@ Fortran: each function has the same name in the Fortran package `ricemath_edl` (
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-edl/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-edl/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Python also exposes `mixture_coefficient(components)`, `within_deployment_limits(mach, dynamic_pressure, limits)`,
+`wind_drift(layer_heights, descent_rates, wind_east, wind_north)`, `landing_ellipse(covariance, k)` and
+`is_blacked_out(electron_density, frequency, settings=...)`. See [Python records and arrays](../../python/README.md#records-and-arrays)
+for their result fields and units. The `settings=` argument selects the blackout C `_with` form.
