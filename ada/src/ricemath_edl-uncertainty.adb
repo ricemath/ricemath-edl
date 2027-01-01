@@ -53,7 +53,7 @@ package body Ricemath_Edl.Uncertainty is
    end Bad_Corr;
 
    function Correlation_At
-     (Correlation : Matrix; Use_Corr : Boolean; N, I, J : Positive) return Long_Float
+     (Correlation : Matrix; Use_Corr : Boolean; I, J : Positive) return Long_Float
    is
    begin
       if I = J then
@@ -73,7 +73,7 @@ package body Ricemath_Edl.Uncertainty is
       for I in 1 .. N loop
          for J in 1 .. N loop
             declare
-               Rho : constant Long_Float := Correlation_At (Correlation, Use_Corr, N, I, J);
+               Rho : constant Long_Float := Correlation_At (Correlation, Use_Corr, I, J);
             begin
                if Std_Devs (Std_Devs'First + I - 1) /= 0.0
                  and then Std_Devs (Std_Devs'First + J - 1) /= 0.0 and then Rho /= 0.0
