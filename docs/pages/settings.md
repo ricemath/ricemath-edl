@@ -99,7 +99,7 @@ The module `heating` adds no field to `Settings`. `radiative_equilibrium_tempera
 
 ## 4. Go
 
-The Go library (`go/`) has the same keys and the same text rules: `edl.DefaultSettings()`, `SettingsFromFile`, `ApplyEnviron`, `ApplyYAML`, `Set`, `YAML()` and `edl.Describe()`. Its tests replay `spec/config_cases.tsv`. The entry function `BallisticPeakDecelerationGWith` reads `standard_gravity` and the heating function `RadiativeEquilibriumTemperatureWith` reads `constants.stefan_boltzmann_constant` from the settings; a calibration set is an argument of its function and has no key.
+The Go library (`go/`) has the same keys and the same text rules: `edl.DefaultSettings()`, `SettingsFromFile`, `ApplyEnviron`, `ApplyYAML`, `Set`, `YAML()` and `edl.Describe()`. `s.Fingerprint()` identifies the settings; `len(edl.SettingsInfo())` gives the number of metadata entries. Its tests replay `spec/config_cases.tsv`. The entry function `BallisticPeakDecelerationGWith` reads `standard_gravity` and the heating function `RadiativeEquilibriumTemperatureWith` reads `constants.stefan_boltzmann_constant` from the settings; a calibration set is an argument of its function and has no key.
 
 ## 4. Python
 

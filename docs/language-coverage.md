@@ -67,3 +67,7 @@ this brings back lines of finished functions.
 | excel-xll | settings_set_fraction | The call changes a settings handle in place; a worksheet function has no handle that stays between calls, and a formula must not change state. |
 | excel-xll | settings_set_named | The call changes a settings handle in place; a worksheet function has no handle that stays between calls, and a formula must not change state. |
 | excel-xll | settings_validate | The call checks a settings handle that stays between calls; a worksheet function has no such handle. A wrong YAML text gives #VALUE! in each function that takes settings. |
+| go | settings_apply_yaml | the name is `Settings.ApplyYAML` |
+| go | settings_fingerprint | the name is `Settings.Fingerprint` |
+| go | settings_info_count | the name is `len(SettingsInfo())` |
+| go | settings_yaml | the name is `Settings.YAML` |
