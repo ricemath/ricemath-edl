@@ -1,0 +1,3 @@
+I will inspect the retained Fortran implementation and its packaged-crate test failure.
+I will keep the change scoped to the task and preserve the existing API and generated bindings.
+I will run focused tests and generator checks; the whole gate belongs to merge tests.
