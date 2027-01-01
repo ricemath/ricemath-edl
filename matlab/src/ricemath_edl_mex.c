@@ -83,7 +83,7 @@ static mxArray *blob(const rm_edl_settings *s) {
 }
 
 static char *text_of(const mxArray *a, const char *what) {
-    if (!mxIsChar(a)) raise_text("BadArgument", what, "a text is needed", 0, 0);
+    if (!a || !mxIsChar(a)) raise_text("BadArgument", what, "a text is needed", 0, 0);
     return mxArrayToString(a);
 }
 
@@ -95,6 +95,22 @@ static mxArray *mx_text(const uint8_t *p, size_t n) {
     r = mxCreateString(s);
     mxFree(s);
     return r;
+}
+
+static const double *numbers(const mxArray *a, size_t n, const char *what) {
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a) || mxGetNumberOfElements(a) != n)
+        raise_text("BadArgument", what, "a real full double array of the required size is needed", 0, 0);
+    return mxGetPr(a);
+}
+
+static double scalar(const mxArray *a, const char *what) {
+    return *numbers(a, 1, what);
+}
+
+static int64_t integer(const mxArray *a, const char *what) {
+    if (!mxIsInt64(a) || mxGetNumberOfElements(a) != 1)
+        raise_text("BadArgument", what, "an int64 scalar is needed", 0, 0);
+    return *(const int64_t *)mxGetData(a);
 }
 
 static void settings_call(const char *name, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
@@ -132,6 +148,32 @@ static void settings_call(const char *name, mxArray *plhs[], int nrhs, const mxA
         k = text_of(prhs[2], "key");
         st = rm_edl_settings_set(s, (const uint8_t *)k, strlen(k), mxGetScalar(prhs[3]), sd, &d);
         if (st) raise(st, &d, 0);
+    } else if (!strcmp(name, "settings_set_fraction")) {
+        char *k;
+        if (nrhs != 5) raise_text("BadArgument", "fraction", "key, numerator and denominator are needed", 0, 0);
+        k = text_of(prhs[2], "key");
+        st = rm_edl_settings_set_fraction(s, (const uint8_t *)k, strlen(k),
+                                         integer(prhs[3], "numerator"), integer(prhs[4], "denominator"), &d);
+        if (st) raise(st, &d, 0);
+    } else if (!strcmp(name, "settings_set_named")) {
+        char *k, *set;
+        if (nrhs != 4) raise_text("BadArgument", "set", "key and set key are needed", 0, 0);
+        k = text_of(prhs[2], "key");
+        set = text_of(prhs[3], "set_key");
+        st = rm_edl_settings_set_named(s, (const uint8_t *)k, strlen(k), (const uint8_t *)set, strlen(set), &d);
+        if (st) raise(st, &d, 0);
+    } else if (!strcmp(name, "settings_validate")) {
+        st = rm_edl_settings_validate(s, &d);
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateLogicalScalar(1);
+        return;
+    } else if (!strcmp(name, "settings_fingerprint")) {
+        uint64_t value;
+        st = rm_edl_settings_fingerprint(s, &value, &d);
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+        memcpy(mxGetData(plhs[0]), &value, sizeof value);
+        return;
     } else if (!strcmp(name, "settings_get")) {
         rm_edl_measured_t m;
         char *k;
@@ -190,6 +232,102 @@ static void env_call(mxArray *plhs[]) {
         if (!strncmp(*e, "RICEMATH_EDL_", 13)) n += (size_t)sprintf(buf + n, "%s\n", *e);
     buf[n] = 0;
     plhs[0] = mxCreateString(buf);
+}
+
+/* Record calls preserve the C field names; all mathematical work stays in the core. */
+static int record_call(const char *name, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    rm_edl_detail_t d = {0};
+    int st;
+    if (!strcmp(name, "is_blacked_out")) {
+        int32_t flag;
+        if (nrhs != 3 && nrhs != 5)
+            raise_text("BadArgument", "inputs", "density, frequency and optional Settings pair are needed", 0, 0);
+        if (nrhs == 5) {
+            if (strcmp(text_of(prhs[3], "option"), "Settings"))
+                raise_text("BadArgument", "option", "the option must be Settings", 0, 0);
+            st = rm_edl_plasma_is_blacked_out_with(copy_settings(prhs[4]), scalar(prhs[1], "density"),
+                                                  scalar(prhs[2], "frequency"), &flag, &d);
+        } else {
+            st = rm_edl_plasma_is_blacked_out_with(copy_settings(0), scalar(prhs[1], "density"),
+                                                  scalar(prhs[2], "frequency"), &flag, &d);
+        }
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateLogicalScalar(flag);
+    } else if (!strcmp(name, "mixture_coefficient")) {
+        size_t n, i;
+        const uint8_t **keys;
+        size_t *lens;
+        const double *fractions;
+        rm_edl_measured_t result;
+        if (nrhs != 3 || !mxIsCell(prhs[1]))
+            raise_text("BadArgument", "keys", "a cell array of keys and mass fractions are needed", 0, 0);
+        n = mxGetNumberOfElements(prhs[1]);
+        fractions = numbers(prhs[2], n, "mass_fractions");
+        keys = mxCalloc(n, sizeof *keys);
+        lens = mxCalloc(n, sizeof *lens);
+        for (i = 0; i < n; ++i) {
+            keys[i] = (const uint8_t *)text_of(mxGetCell(prhs[1], i), "key");
+            lens[i] = strlen((const char *)keys[i]);
+        }
+        st = rm_edl_heating_mixture_coefficient(keys, lens, fractions, n, &result, &d);
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateDoubleScalar(result.value);
+        plhs[1] = mxCreateDoubleScalar(result.std_dev);
+    } else if (!strcmp(name, "within_deployment_limits")) {
+        const char *fields[] = {"mach_min", "mach_max", "dynamic_pressure_min_pa", "dynamic_pressure_max_pa"};
+        const char *out_fields[] = {"mach_min", "mach_max", "dynamic_pressure_min", "dynamic_pressure_max", "all"};
+        double limits[4];
+        rm_edl_deployment_limits_t input;
+        rm_edl_limit_check_t result;
+        int i;
+        if (nrhs != 4 || !mxIsStruct(prhs[3]) || mxGetNumberOfElements(prhs[3]) != 1)
+            raise_text("BadArgument", "limits", "a limits struct is needed", 0, 0);
+        for (i = 0; i < 4; ++i) {
+            const mxArray *field = mxGetField(prhs[3], 0, fields[i]);
+            if (!field) raise_text("BadArgument", fields[i], "a limits field is missing", 0, 0);
+            limits[i] = scalar(field, fields[i]);
+        }
+        input.mach_min = limits[0]; input.mach_max = limits[1];
+        input.dynamic_pressure_min_pa = limits[2]; input.dynamic_pressure_max_pa = limits[3];
+        st = rm_edl_parachute_within_deployment_limits(scalar(prhs[1], "mach"), scalar(prhs[2], "pressure"), &input, &result, &d);
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateStructMatrix(1, 1, 5, out_fields);
+        mxSetField(plhs[0], 0, out_fields[0], mxCreateLogicalScalar(result.mach_min));
+        mxSetField(plhs[0], 0, out_fields[1], mxCreateLogicalScalar(result.mach_max));
+        mxSetField(plhs[0], 0, out_fields[2], mxCreateLogicalScalar(result.dynamic_pressure_min));
+        mxSetField(plhs[0], 0, out_fields[3], mxCreateLogicalScalar(result.dynamic_pressure_max));
+        mxSetField(plhs[0], 0, out_fields[4], mxCreateLogicalScalar(result.all));
+    } else if (!strcmp(name, "wind_drift")) {
+        const char *fields[] = {"east_m", "north_m", "time_s"};
+        rm_edl_wind_drift_t result;
+        size_t n;
+        if (nrhs != 5) raise_text("BadArgument", "layers", "four layer arrays are needed", 0, 0);
+        n = mxGetNumberOfElements(prhs[1]);
+        st = rm_edl_parachute_wind_drift(numbers(prhs[1], n, "heights"), numbers(prhs[2], n, "rates"),
+                                       numbers(prhs[3], n, "east"), numbers(prhs[4], n, "north"), n, &result, &d);
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateStructMatrix(1, 1, 3, fields);
+        mxSetField(plhs[0], 0, fields[0], mxCreateDoubleScalar(result.east_m));
+        mxSetField(plhs[0], 0, fields[1], mxCreateDoubleScalar(result.north_m));
+        mxSetField(plhs[0], 0, fields[2], mxCreateDoubleScalar(result.time_s));
+    } else if (!strcmp(name, "landing_ellipse")) {
+        const char *fields[] = {"major_m", "minor_m", "angle_rad", "share_inside"};
+        rm_edl_landing_ellipse_t result;
+        const double *v;
+        double covariance[4];
+        if (nrhs != 3 || mxGetM(prhs[1]) != 2 || mxGetN(prhs[1]) != 2)
+            raise_text("BadArgument", "covariance", "a 2 by 2 matrix and k are needed", 0, 0);
+        v = numbers(prhs[1], 4, "covariance");
+        covariance[0] = v[0]; covariance[1] = v[2]; covariance[2] = v[1]; covariance[3] = v[3];
+        st = rm_edl_parachute_landing_ellipse(covariance, scalar(prhs[2], "k"), &result, &d);
+        if (st) raise(st, &d, 0);
+        plhs[0] = mxCreateStructMatrix(1, 1, 4, fields);
+        mxSetField(plhs[0], 0, fields[0], mxCreateDoubleScalar(result.major_m));
+        mxSetField(plhs[0], 0, fields[1], mxCreateDoubleScalar(result.minor_m));
+        mxSetField(plhs[0], 0, fields[2], mxCreateDoubleScalar(result.angle_rad));
+        mxSetField(plhs[0], 0, fields[3], mxCreateDoubleScalar(result.share_inside));
+    } else return 0;
+    return 1;
 }
 
 static const char *warning_text(const rm_edl_uncertain_t *u, char *buf, size_t cap) {
@@ -304,5 +442,6 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     init();
     if (!strncmp(name, "settings_", 9)) settings_call(name, plhs, nrhs, prhs);
     else if (!strcmp(name, "env")) env_call(plhs);
+    else if (record_call(name, plhs, nrhs, prhs)) return;
     else function_call(plhs, nrhs, prhs);
 }

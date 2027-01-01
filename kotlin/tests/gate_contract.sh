@@ -21,8 +21,10 @@ ln -sf "$(command -v java)" "$scratch/missing-javac/java"
 for tool in java javac python3; do
     ln -sf "$(command -v "$tool")" "$scratch/no-stdlib/$tool"
 done
-output=$(PATH="$scratch/empty" /bin/bash "$script")
-[[ "$output" == 'SKIPPED: Kotlin: kotlinc is not installed, nothing was tested' ]]
+status=0
+output=$(PATH="$scratch/empty" /bin/bash "$script" 2>&1) || status=$?
+[[ "$status" == 1 ]]
+[[ "$output" == 'MISSING TOOL: kotlinc' ]]
 for case in missing-java missing-javac no-stdlib; do
     status=0
     output=$(PATH="$scratch/$case" /bin/bash "$script" 2>&1) || status=$?
@@ -34,4 +36,4 @@ for case in missing-java missing-javac no-stdlib; do
         no-stdlib) [[ "$output" == 'Kotlin: kotlin-stdlib.jar is missing beside kotlinc' ]] ;;
     esac
 done
-echo 'Kotlin gate contract: missing compiler skips; missing Java tools or stdlib fail'
+echo 'Kotlin gate contract: missing compiler, Java tools, or stdlib fail'

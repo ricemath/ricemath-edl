@@ -5,7 +5,14 @@ from __future__ import annotations
 import os as _os
 
 from . import functions as _functions
-from ._call import Uncertain, Warning_
+from ._call import (
+    DeploymentLimits,
+    LandingEllipse,
+    LimitCheck,
+    Uncertain,
+    Warning_,
+    WindDrift,
+)
 from .core import Measured, Settings, _initial, load_env_file
 from .errors import ConfigError, EdlError, SettingError
 from .functions import *
@@ -18,12 +25,16 @@ settings: Settings = _initial(_os.environ)
 
 __all__ = [
     "ConfigError",
+    "DeploymentLimits",
     "EdlError",
+    "LandingEllipse",
+    "LimitCheck",
     "Measured",
     "SettingError",
     "Settings",
     "Uncertain",
     "Warning_",
+    "WindDrift",
     "__version__",
     "load_env_file",
     "settings",

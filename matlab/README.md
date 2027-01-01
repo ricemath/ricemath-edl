@@ -149,10 +149,37 @@ The list of keys is in `docs/pages/settings.md`.
 
 A function with a calibration set takes the option `'Calibration'` with the key of the set. The sets are listed in `docs/pages/calibrations.md`.
 
+### Records and blackout checks
+
+These calls return records or flags rather than uncertain results. They take scalar
+inputs unless an array is specified here. The C header's module prefixes are omitted.
+
+| Call after `import ricemath.edl.*` | Inputs and result |
+| --- | --- |
+| `mixture_coefficient(keys, mass_fractions)` | A cell array of heating calibration keys and an equally long array of mass fractions; returns the mixture coefficient and its standard deviation. |
+| `within_deployment_limits(mach, dynamic_pressure, limits)` | Dynamic pressure in Pa; `limits` has `mach_min`, `mach_max`, `dynamic_pressure_min_pa`, `dynamic_pressure_max_pa`. Returns logical fields `mach_min`, `mach_max`, `dynamic_pressure_min`, `dynamic_pressure_max`, `all`. Boundaries are inclusive. |
+| `wind_drift(heights, rates, east, north)` | Equally long layer arrays: heights in m, descent rates and winds in m/s. Returns `east_m`, `north_m`, `time_s`. |
+| `landing_ellipse(covariance, k)` | A 2 by 2 position covariance matrix in m^2 and a dimensionless scale. Returns `major_m`, `minor_m`, `angle_rad`, `share_inside`. |
+| `is_blacked_out(electron_density, frequency)` | Electron density in 1/m^3 and frequency in Hz; returns a logical flag. Accepts `'Settings', s` for the C `_with` form. Uses the program default settings otherwise. |
+
+The eight C batch calls use the existing array forms of `ballistic_entry_speed`,
+`convective_heat_flux`, `canopy_diameter`, `descent_rate`, `drag_area_for_rate`,
+`filling_time`, `plasma_attenuation_db_per_m` and `plasma_frequency`.
+They preserve the shape of array inputs and accept the same options as scalar calls.
+
+### Exact settings and validation
+
+| Call after `import ricemath.edl.*` | What it does |
+| --- | --- |
+| `settings_set_fraction(s, key, numerator, denominator)` | Set an exact fraction. Both integers must be `int64` scalars; the denominator must be nonzero. Returns a changed copy. |
+| `settings_set_named(s, key, set_key)` | Select a named constants or calibration set; returns a changed copy. |
+| `settings_validate(s)` | Return logical true for valid settings; raise a library error otherwise. |
+| `settings_fingerprint(s)` | Return a `uint64` fingerprint without rounding it through a double. |
+
 ## Release notes
 
-- Not released. The first version has the 31 functions above with uncertainty forms and the settings calls.
-- Not in this version: the batch calls, the budget calls and the functions that take a list or a record (`mixture_coefficient`, `wind_drift`, `landing_ellipse`, `within_deployment_limits`, `entry_rates`, `integrate_entry`, `entry_corridor`).
+- Not released. The package has the scalar functions above with uncertainty forms, array calls, record results, blackout checks and settings calls.
+- Not in this version: the budget calls and the entry dynamics calls `entry_rates`, `integrate_entry` and `entry_corridor`.
 
 ## Technical notes
 

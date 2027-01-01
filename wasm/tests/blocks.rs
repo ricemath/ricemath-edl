@@ -1,9 +1,21 @@
 //! The memory calls and the settings calls on the host: a wrong length is a status, not a trap.
 
 use ricemath_edl_wasm::*;
+use std::sync::Mutex;
+
+// The block counter is global to the test binary; these tests run in parallel,
+// so each one holds this lock while it reads or changes the counter.
+static COUNTER_LOCK: Mutex<()> = Mutex::new(());
+
+fn counter_guard() -> std::sync::MutexGuard<'static, ()> {
+    COUNTER_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 #[test]
 fn alloc_free_roundtrip_and_wrong_length() {
+    let _guard = counter_guard();
     let before = rm_edl_wasm_blocks_in_use();
     let p = rm_edl_wasm_alloc(100);
     assert!(!p.is_null());
@@ -26,6 +38,7 @@ fn alloc_free_roundtrip_and_wrong_length() {
 
 #[test]
 fn bad_sizes_give_null() {
+    let _guard = counter_guard();
     assert!(rm_edl_wasm_alloc(0).is_null());
     assert!(rm_edl_wasm_alloc(BLOCK_MAX + 1).is_null());
     assert!(rm_edl_wasm_alloc(usize::MAX).is_null());
@@ -33,6 +46,7 @@ fn bad_sizes_give_null() {
 
 #[test]
 fn settings_block_from_alloc_takes_config_text() {
+    let _guard = counter_guard();
     assert!(rm_edl_settings_align() <= BLOCK_ALIGN);
     let n = rm_edl_settings_size();
     let p = rm_edl_wasm_alloc(n);

@@ -60,6 +60,21 @@ print(edl.canopy_diameter_batch([10.0, 20.0], [1.5, 1.5]))
 array('d', [2.9134624815788777, 4.120258154914022])
 ```
 
+## Records and arrays
+
+| Function | Inputs and result |
+| --- | --- |
+| `mixture_coefficient(components)` | Sequence of `(calibration_key, mass_fraction)` pairs; returns `Measured`, a float with `std_dev`. |
+| `within_deployment_limits(mach, dynamic_pressure, limits)` | Mach, Pa and `DeploymentLimits(mach_min, mach_max, dynamic_pressure_min_pa, dynamic_pressure_max_pa)`; returns `LimitCheck` with four bound flags and `all`. Bounds are inclusive. |
+| `wind_drift(layer_heights, descent_rates, wind_east, wind_north)` | Four equally sized sequences, in m and m/s; returns `WindDrift(east_m, north_m, time_s)`. |
+| `landing_ellipse(covariance, k)` | A 2 by 2 covariance in m^2 and dimensionless scale; returns `LandingEllipse(major_m, minor_m, angle_rad, share_inside)`. |
+| `is_blacked_out(electron_density, frequency, *, settings=None)` | Density in 1/m^3 and frequency in Hz; returns `bool`. `settings=` is the C `_with` form and otherwise uses the module settings. |
+
+These calls use the C validation and raise `EdlError` for invalid inputs. Records are named tuples.
+The mixture result carries the calibration uncertainty. The other calls return plain records or
+a flag and have no uncertain C form. `wind_drift` checks equal lengths and `landing_ellipse`
+checks the matrix shape before calling C.
+
 ## Settings
 
 A setting is a number with a standard deviation, a unit and a citation. Order of sources: defaults,
