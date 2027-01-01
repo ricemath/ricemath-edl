@@ -186,6 +186,9 @@ root = Path.cwd()
 data = json.loads((root / 'docs/assistant/functions.json').read_text())
 module = ast.parse((root / 'python/pyrmathedl/functions.py').read_text())
 functions = {node.name for node in module.body if isinstance(node, ast.FunctionDef)}
+plain = {name for name in functions if not name.endswith('_batch')}
+catalogue = {entry['function'] for entry in data['functions']}
+assert plain <= catalogue, ('missing assistant entries', sorted(plain - catalogue))
 works = {}
 for part in sorted((root / 'docs/bibliography/works.d').glob('*.toml')):
     works.update(tomllib.loads(part.read_text()))

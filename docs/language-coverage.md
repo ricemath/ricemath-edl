@@ -71,6 +71,7 @@ this brings back lines of finished functions.
 | go | settings_fingerprint | the name is `Settings.Fingerprint` |
 | go | settings_info_count | the name is `len(SettingsInfo())` |
 | go | settings_yaml | the name is `Settings.YAML` |
+| python | plasma_is_blacked_out | the name is is_blacked_out |
 | r | entry_ballistic_entry_speed_batch | the name is ballistic_entry_speed() (numeric vectors, with scalar recycling) |
 | r | heating_convective_heat_flux_batch | the name is convective_heat_flux() (numeric vectors, with scalar recycling) |
 | r | heating_radiative_equilibrium_temperature | the name is radiative_equilibrium_temperature() (optional settings argument) |

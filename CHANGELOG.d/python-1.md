@@ -1,0 +1,2 @@
+- Python: add mixture, deployment limits, wind drift, landing ellipse and blackout calls, with record results and oracle replay tests.
+- Add assistant descriptions and generated oracle examples for the Python record and blackout calls, and check catalogue completeness.
