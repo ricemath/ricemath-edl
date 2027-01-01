@@ -268,19 +268,19 @@ func TestPlasmaAndParachuteUncertainForms(t *testing.T) {
 }
 
 func TestOverflowAndZeroDeviationKeepUncertainty(t *testing.T) {
-    ranges := []interval{open(math.Inf(-1), math.Inf(1)), open(math.Inf(-1), math.Inf(1))}
-    names := []string{"first", "second"}
-    p, err := propagate(0, []float64{1e200, 1}, []float64{1, 1}, []float64{0, 1}, nil, ranges, names, 0)
-    if err != nil || p.Output.StdDev != 1 {
-        t.Fatalf("zero deviation: got %v, %v", p.Output.StdDev, err)
-    }
-    correlation := [][]float64{{1, -0.5}, {-0.5, 1}}
-    p, err = propagate(0, []float64{1e200, 1e200}, []float64{1, 1}, []float64{1, 1}, correlation, ranges, names, 0)
-    if err != nil || math.Abs(p.Output.StdDev/1e200-1) > 1e-15 {
-        t.Fatalf("correlated overflow: got %v, %v", p.Output.StdDev, err)
-    }
-    p, err = propagate(0, []float64{3, 4}, []float64{1, 1}, []float64{1, 1}, nil, ranges, names, 0)
-    if err != nil || p.Output.StdDev != 5 {
-        t.Fatalf("ordinary: got %v, %v", p.Output.StdDev, err)
-    }
+	ranges := []interval{open(math.Inf(-1), math.Inf(1)), open(math.Inf(-1), math.Inf(1))}
+	names := []string{"first", "second"}
+	p, err := propagate(0, []float64{1e200, 1}, []float64{1, 1}, []float64{0, 1}, nil, ranges, names, 0)
+	if err != nil || p.Output.StdDev != 1 {
+		t.Fatalf("zero deviation: got %v, %v", p.Output.StdDev, err)
+	}
+	correlation := [][]float64{{1, -0.5}, {-0.5, 1}}
+	p, err = propagate(0, []float64{1e200, 1e200}, []float64{1, 1}, []float64{1, 1}, correlation, ranges, names, 0)
+	if err != nil || math.Abs(p.Output.StdDev/1e200-1) > 1e-15 {
+		t.Fatalf("correlated overflow: got %v, %v", p.Output.StdDev, err)
+	}
+	p, err = propagate(0, []float64{3, 4}, []float64{1, 1}, []float64{1, 1}, nil, ranges, names, 0)
+	if err != nil || p.Output.StdDev != 5 {
+		t.Fatalf("ordinary: got %v, %v", p.Output.StdDev, err)
+	}
 }
