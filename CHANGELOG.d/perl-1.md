@@ -1,2 +1,3 @@
 - Add eight Perl C batch bindings and mixture, deployment, drift, ellipse and blackout bindings, with generated replay fixtures.
 - Check missing C declarations and wind replay data before use in Perl generation; keep lint checks clean without changing generated output.
+- Set the Perl replay runner's module path as the Perl gate does, preserving existing paths so locally installed FFI dependencies load during Rust tests.

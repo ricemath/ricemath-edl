@@ -7,7 +7,12 @@ fn perl5lib(home: Option<&OsStr>, existing: Option<&OsStr>) -> Option<OsString> 
         return existing.map(OsStr::to_os_string);
     };
     let local = Path::new(home).join("perl5/lib/perl5");
-    let paths = std::iter::once(local).chain(existing.into_iter().flat_map(std::env::split_paths));
+    let paths = core::iter::once(local).chain(
+        existing
+            .filter(|value| !value.is_empty())
+            .into_iter()
+            .flat_map(std::env::split_paths),
+    );
     Some(std::env::join_paths(paths).expect("Perl module paths must form a search path"))
 }
 
@@ -33,6 +38,10 @@ fn perl_module_path_includes_local_install_and_preserves_existing_paths() {
     assert_eq!(
         perl5lib(Some(home.as_os_str()), None),
         Some(home.join("perl5/lib/perl5").into_os_string())
+    );
+    assert_eq!(
+        perl5lib(Some(home.as_os_str()), Some(OsStr::new(""))),
+        perl5lib(Some(home.as_os_str()), None)
     );
 }
 
