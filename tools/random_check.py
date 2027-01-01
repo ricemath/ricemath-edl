@@ -185,7 +185,8 @@ def rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as stream:
-        return list(csv.DictReader((line for line in stream if not line.startswith("#")),
+        return list(csv.DictReader((line for line in stream if line.strip()
+                                    and not line.startswith("#")),
                                    delimiter="\t"))
 
 
@@ -366,8 +367,9 @@ def draw_inputs(export: Export, rng: random.Random, sources: tuple) -> list[Valu
 
 
 def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
-                 values: list[Value], result: Value, *, mode: str) -> tuple[bool, Value, float]:
+                 case: tuple[list[Value], Value], mode: str) -> tuple[bool, Value, float]:
     """Compare a form with a fresh plain call at exactly its nominal inputs."""
+    values, result = case
     plain = exports.get(export.base)
     if plain is None or plain.name == export.name:
         return math.isfinite(nominal(result)), result, 0.0
@@ -397,8 +399,10 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
 
 
 def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int,
-             sources: tuple, *, findings: set[str]) -> Run:
+             sources: tuple) -> Run:
     """Draw at most twenty candidates per case and compare every available form."""
+    ranges, examples, modes, findings = sources
+    sources = (ranges, examples, modes)
     rng = random.Random(seed)  # noqa: S311 -- reproducible test inputs, not security.
     run = Run(seed, [f"open findings: {len(findings)}"], [])
     missing = []
@@ -422,8 +426,8 @@ def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int
                 missing.append(name)
                 break
             completed += 1
-            good, expected, limit = compare_form(backend, export, exports, values, result,
-                                                  mode=sources[2].get(name, "rounded"))
+            good, expected, limit = compare_form(backend, export, exports, (values, result),
+                                                  sources[2].get(name, "rounded"))
             if not good:
                 run.failure(name, values, result, expected, limit)
             cells = [cell(p.kind, v) for p, v in zip(export.inputs, values, strict=True)]
@@ -449,12 +453,13 @@ def self_test() -> None:
     header = """
 int32_t rm_edl_test(double x, double *out, rm_edl_detail_t *detail);
 int32_t rm_edl_test_f32(float x, float *out, rm_edl_detail_t *detail);
-int32_t rm_edl_test_u(const rm_edl_measured_t *inputs, rm_edl_uncertain_t *out, rm_edl_detail_t *detail);
+int32_t rm_edl_test_u(const rm_edl_measured_t *inputs,
+    rm_edl_uncertain_t *out, rm_edl_detail_t *detail);
 int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail);
 """
     exports, excluded = parse_header(header)
     assert set(excluded) == {"buffer"}
-    sources = ({("test", "x"): {"low": "1", "high": "4", "kind": "log"}}, {}, {})
+    sources = ({("test", "x"): {"low": "1", "high": "4", "kind": "log"}}, {}, {}, set())
 
     class StandIn:
         """A deliberately controllable implementation at the C boundary."""
@@ -479,17 +484,17 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
             return 0, answer
 
     backend = StandIn()
-    first = exercise(backend, exports, 17, 3, sources, findings=set())
-    second = exercise(backend, exports, 17, 3, sources, findings=set())
+    first = exercise(backend, exports, 17, 3, sources)
+    second = exercise(backend, exports, 17, 3, sources)
     assert first.table == second.table
     assert first.lines == second.lines
     assert not first.failures
     seed_a, seed_b = secrets.randbits(63), secrets.randbits(63)
     assert seed_a != seed_b
-    assert exercise(backend, exports, seed_a, 1, sources, findings=set()).table != exercise(
-        backend, exports, seed_b, 1, sources, findings=set()).table
+    assert exercise(backend, exports, seed_a, 1, sources).table != exercise(
+        backend, exports, seed_b, 1, sources).table
     backend.wrong = True
-    bad = exercise(backend, exports, 17, 1, sources, findings=set())
+    bad = exercise(backend, exports, 17, 1, sources)
     with contextlib.redirect_stdout(io.StringIO()) as stream:
         assert bad.finish() == 1
     output = stream.getvalue()
@@ -499,14 +504,14 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
         assert part in output
     backend.reject, backend.calls = MAX_ATTEMPTS, 0
     only_plain = {"test": exports["test"]}
-    failed = exercise(backend, only_plain, 17, 1, sources, findings=set())
+    failed = exercise(backend, only_plain, 17, 1, sources)
     assert backend.calls == MAX_ATTEMPTS
     assert failed.failures
     backend.reject = MAX_ATTEMPTS - 1
-    retried = exercise(backend, only_plain, 17, 1, sources, findings=set())
+    retried = exercise(backend, only_plain, 17, 1, sources)
     assert len(retried.table) == 1
     assert not retried.failures
-    assert exercise(backend, only_plain, 17, 1, ({}, {}, {}), findings=set()).failures
+    assert exercise(backend, only_plain, 17, 1, ({}, {}, {}, set())).failures
     print("random check self-test: passed")
 
 
@@ -537,7 +542,7 @@ def main() -> int:
         check_exclusions(ROOT, excluded)
         backend = Library(args.library)
         findings = {row["function"] for row in rows(ROOT / "tools/random_inputs.d/findings.tsv")}
-        run = exercise(backend, exports, seed, args.count, input_sources(ROOT), findings=findings)
+        run = exercise(backend, exports, seed, args.count, (*input_sources(ROOT), findings))
         if args.table:
             args.table.write_text(f"# seed {seed}\n" + "\n".join(run.table) + "\n")
         return run.finish()
