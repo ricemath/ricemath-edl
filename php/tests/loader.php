@@ -57,8 +57,8 @@ $env['RICEMATH_EDL_LIB'] = $library;
 check($status === 0 && $out === "loaded\n" && $err === '', 'environment library');
 $env['PATH'] = $folder . '/empty-path';
 [$status, $out, $err] = process(['/bin/bash', 'php/gate.sh'], $env);
-check($status === 0 && $out === "SKIPPED: PHP: php is not installed, nothing was tested\n"
-    && $err === '', 'missing PHP is the sole skip');
+check($status === 1 && $out === "" && $err === "MISSING TOOL: php\n",
+    'missing PHP is an error');
 // A found but unusable PHP executable must fail, rather than claim a skip.
 $fake = $folder . '/empty-path/php';
 file_put_contents($fake, "#!/bin/sh\necho 'PHP 8.2 or FFI requirement failed' >&2\nexit 1\n");

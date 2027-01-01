@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 trap 'exit 1' ERR
 cd "$(dirname "$0")/.."
 

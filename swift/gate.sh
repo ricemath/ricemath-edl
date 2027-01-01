@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 python3 tools/gen_swift.py --check
 nice -n 10 cargo build -j 2 --release --offline --locked -p ricemath-edl-capi

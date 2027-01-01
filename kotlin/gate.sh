@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 trap 'exit 1' ERR
 for tool in javac java python3 readlink; do
