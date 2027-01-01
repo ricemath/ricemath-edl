@@ -1,2 +1,0 @@
-double rm_edl_entry_ballistic_coefficient_propagate(void);
-double rm_edl_entry_ballistic_coefficient_u(void);
