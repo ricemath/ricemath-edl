@@ -396,9 +396,9 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
     plain = exports.get(export.base)
     if plain is None or plain.name == export.name:
         return math.isfinite(nominal(result)), result, 0.0
-    inputs: list[Value] = [nominal(v, p.kind) for p, v in zip(export.inputs, values, strict=True)]
-    inputs = [int(nominal(v)) if p.kind == "i" else v
-              for p, v in zip(plain.inputs, inputs, strict=True)]
+    scalars = [nominal(v, p.kind) for p, v in zip(export.inputs, values, strict=True)]
+    inputs: list[Value] = [int(v) if p.kind == "i" else v
+                           for p, v in zip(plain.inputs, scalars, strict=True)]
     status, expected = backend.call(plain, inputs)
     if status:
         return False, math.nan, 0.0
