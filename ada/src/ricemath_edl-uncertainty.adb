@@ -60,6 +60,7 @@ package body Ricemath_Edl.Uncertainty is
       N : constant Positive := Values'Length;
       R : Uncertain_Result;
       Var : Long_Float := Setting_Variance;
+      Scale : Long_Float := 0.0;
       Use_Corr : constant Boolean := Correlation'Length (1) /= 1 or else Correlation'Length (2) /= 1
         or else N = 1;
       function Sd (I : Positive) return Long_Float is (Std_Devs (Std_Devs'First + I - 1));
@@ -90,15 +91,64 @@ package body Ricemath_Edl.Uncertainty is
       end if;
       for I in 1 .. N loop
          for J in 1 .. N loop
-            Var := Var + Gradient (Gradient'First + I - 1) * Gradient (Gradient'First + J - 1)
-              * Sd (I) * Sd (J)
-              * (if I = J then 1.0
-                 elsif Use_Corr then Correlation (Correlation'First (1) + I - 1,
-                                                  Correlation'First (2) + J - 1)
-                 else 0.0);
+            declare
+               Rho : constant Long_Float :=
+                 (if I = J then 1.0
+                  elsif Use_Corr then Correlation (Correlation'First (1) + I - 1,
+                                                   Correlation'First (2) + J - 1)
+                  else 0.0);
+            begin
+               if Sd (I) /= 0.0 and then Sd (J) /= 0.0 and then Rho /= 0.0 then
+                  Var := Var + Gradient (Gradient'First + I - 1) * Gradient (Gradient'First + J - 1)
+                    * Sd (I) * Sd (J) * Rho;
+               end if;
+            end;
          end loop;
       end loop;
-      R.Std_Dev := Ada.Numerics.Long_Elementary_Functions.Sqrt (Long_Float'Max (Var, 0.0));
+      if Is_Finite (Var) then
+         R.Std_Dev := Ada.Numerics.Long_Elementary_Functions.Sqrt (Long_Float'Max (Var, 0.0));
+      else
+         for I in 1 .. N loop
+            declare
+               Contribution : constant Long_Float := Gradient (Gradient'First + I - 1) * Sd (I);
+            begin
+               if not Is_Finite (Contribution) then
+                  R.Status := Unavailable;
+                  R.Reason := Names.To_Bounded_String ("the uncertainty is not finite");
+                  return R;
+               end if;
+               Scale := Long_Float'Max (Scale, abs Contribution);
+            end;
+         end loop;
+         if Scale = 0.0 then
+            R.Status := Unavailable;
+            R.Reason := Names.To_Bounded_String ("the uncertainty is not finite");
+            return R;
+         end if;
+         Var := Setting_Variance / Scale / Scale;
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               declare
+                  Rho : constant Long_Float :=
+                    (if I = J then 1.0
+                     elsif Use_Corr then Correlation (Correlation'First (1) + I - 1,
+                                                      Correlation'First (2) + J - 1)
+                     else 0.0);
+               begin
+                  if Sd (I) /= 0.0 and then Sd (J) /= 0.0 and then Rho /= 0.0 then
+                     Var := Var + (Gradient (Gradient'First + I - 1) * Sd (I) / Scale)
+                       * (Gradient (Gradient'First + J - 1) * Sd (J) / Scale) * Rho;
+                  end if;
+               end;
+            end loop;
+         end loop;
+         if not Is_Finite (Var) then
+            R.Status := Unavailable;
+            R.Reason := Names.To_Bounded_String ("the uncertainty is not finite");
+            return R;
+         end if;
+         R.Std_Dev := Scale * Ada.Numerics.Long_Elementary_Functions.Sqrt (Long_Float'Max (Var, 0.0));
+      end if;
       R.Gradient (1 .. N) := Gradient (Gradient'First .. Gradient'First + N - 1);
       for I in 1 .. N loop
          declare
