@@ -66,12 +66,13 @@ lines += [
     "   procedure Dispatch (Name : String; Found : out Boolean) is",
     "   begin",
     "      Found := True;",
-    "      case Name is",
+    "      if False then",
+    "         null;",
 ]
 for name, n, kind, (mod, fn), is_u in cases:
     base = name[:-2] if is_u else name
     call = f"Ricemath_Edl.{mod}.{fn}"
-    lines.append(f'         when "{name}" =>')
+    lines.append(f'      elsif Name = "{name}" then')
     lines.append("            declare")
     if is_u:
         margs = ", ".join(f"M ({i})" for i in range(1, n + 1))
@@ -92,9 +93,9 @@ for name, n, kind, (mod, fn), is_u in cases:
         ]
     lines += ["            end;"]
 lines += [
-    "         when others =>",
-    "            Found := False;",
-    "      end case;",
+    "      else",
+    "         Found := False;",
+    "      end if;",
     "   end Dispatch;",
     "",
     "end Random_Cases;",
