@@ -71,3 +71,22 @@ this brings back lines of finished functions.
 | go | settings_fingerprint | the name is `Settings.Fingerprint` |
 | go | settings_info_count | the name is `len(SettingsInfo())` |
 | go | settings_yaml | the name is `Settings.YAML` |
+| r | entry_ballistic_entry_speed_batch | the name is ballistic_entry_speed() (numeric vectors, with scalar recycling) |
+| r | heating_convective_heat_flux_batch | the name is convective_heat_flux() (numeric vectors, with scalar recycling) |
+| r | heating_radiative_equilibrium_temperature | the name is radiative_equilibrium_temperature() (optional settings argument) |
+| r | parachute_canopy_diameter_batch | the name is canopy_diameter() (numeric vectors, with scalar recycling) |
+| r | parachute_descent_rate_batch | the name is descent_rate() (numeric vectors, with scalar recycling) |
+| r | parachute_drag_area_for_rate_batch | the name is drag_area_for_rate() (numeric vectors, with scalar recycling) |
+| r | parachute_filling_time_batch | the name is filling_time() (numeric vectors, with scalar recycling) |
+| r | parachute_opening_load_g | the name is opening_load_g() (optional settings argument) |
+| r | plasma_critical_electron_density | the name is critical_electron_density() (optional settings argument) |
+| r | plasma_debye_length | the name is debye_length() (optional settings argument) |
+| r | plasma_electron_density | the name is electron_density() (optional settings argument) |
+| r | plasma_ionization_fraction | the name is ionization_fraction() (optional settings argument) |
+| r | plasma_is_blacked_out | the name is is_blacked_out() (optional settings argument) |
+| r | plasma_layer_attenuation_db | the name is layer_attenuation_db() (optional settings argument) |
+| r | plasma_plasma_attenuation_db_per_m | the name is plasma_attenuation_db_per_m() (optional settings argument) |
+| r | plasma_plasma_attenuation_db_per_m_batch | the name is plasma_attenuation_db_per_m() (numeric vectors, with scalar recycling) |
+| r | plasma_plasma_frequency | the name is plasma_frequency() (optional settings argument) |
+| r | plasma_plasma_frequency_batch | the name is plasma_frequency() (numeric vectors, with scalar recycling) |
+| r | plasma_plasma_refractive_index | the name is plasma_refractive_index() (optional settings argument) |

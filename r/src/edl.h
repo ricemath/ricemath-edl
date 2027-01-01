@@ -14,6 +14,10 @@ typedef int (*edl_plain_fn)(const rm_edl_settings *, const uint8_t *, size_t, co
 typedef int (*edl_unc_fn)(const rm_edl_settings *, const uint8_t *, size_t,
                           const rm_edl_measured_t *, rm_edl_uncertain_t *, rm_edl_detail_t *);
 
+typedef int (*edl_prop_fn)(const rm_edl_settings *, const uint8_t *, size_t,
+                           const double *, const double *, const double *,
+                           rm_edl_uncertain_t *, double *, rm_edl_detail_t *);
+
 /* One function of the table in table.c (written by tools/gen_r.py). */
 typedef struct {
     const char *name;
@@ -25,6 +29,7 @@ typedef struct {
     edl_plain_fn plain_no_key;
     edl_plain_fn plain_key;
     edl_unc_fn uncertain;
+    edl_prop_fn propagate;
 } edl_function;
 
 extern const edl_function edl_functions[];
@@ -33,7 +38,8 @@ extern const int edl_function_count;
 rm_edl_settings *edl_settings_of(SEXP ptr);
 SEXP edl_error(int status, const rm_edl_detail_t *detail, R_xlen_t index);
 
-SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds);
+SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds, SEXP correlation);
+SEXP edl_record(SEXP name, SEXP ptr, SEXP args);
 SEXP edl_settings_new(void);
 SEXP edl_settings_copy(SEXP ptr);
 SEXP edl_settings_get(SEXP ptr, SEXP key);
