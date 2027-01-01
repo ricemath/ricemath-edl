@@ -1,0 +1,1 @@
+- JavaScript/WebAssembly: add `Settings.infoCount()`, `Settings.info(index)`, `setFraction()` with BigInt integers, and `validate()`, with TypeScript declarations and settings replay tests.

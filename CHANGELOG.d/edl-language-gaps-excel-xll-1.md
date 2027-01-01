@@ -1,0 +1,1 @@
+- Excel (XLL): docs/language-coverage.md gives the reason for 15 functions (batch calls, two-result call, settings handle calls); the gap list of excel-xll is empty.

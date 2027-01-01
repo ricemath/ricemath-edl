@@ -50,12 +50,15 @@ func exportedFuncs(t *testing.T) map[string]bool {
 }
 
 // missingByModule counts each function of the header by its full name: the plain name and each of the
-// forms With, U and Propagate that the header has. The array forms (_batch) are not counted.
+// forms With, U, Propagate and Batch that the header has.
 func missingByModule(funcs []fixture.Function, have map[string]bool) map[string][]string {
 	missing := map[string][]string{}
 	for _, f := range funcs {
 		name := pascal(f.Name)
 		want := []string{name}
+		if f.HasBatch {
+			want = append(want, name+"Batch")
+		}
 		if f.HasWith {
 			want = append(want, name+"With")
 		}
@@ -125,6 +128,9 @@ func TestCoverageFailsForAMissingFunction(t *testing.T) {
 			continue
 		}
 		forms := []string{pascal(f.Name)}
+		if f.HasBatch {
+			forms = append(forms, pascal(f.Name)+"Batch")
+		}
 		if f.HasWith {
 			forms = append(forms, pascal(f.Name)+"With")
 		}

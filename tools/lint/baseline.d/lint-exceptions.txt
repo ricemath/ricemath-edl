@@ -1,4 +1,4 @@
-capi/tests/batch.rs 1
+-capi/tests/batch.rs
 capi/tests/config_cases.rs 4
 capi/tests/plasma_parachute.rs 6
 src/entry.rs 4
@@ -11,4 +11,4 @@ src/settings.rs 1
 -tests/heating.rs
 -tests/parachute.rs
 -tests/plasma.rs
-wasm/tests/native_bits.rs 3
+-wasm/tests/native_bits.rs

@@ -1,0 +1,1 @@
+- Excel (Office.js): document C-header aliases for ranges, settings arguments and Settings methods, with technical exclusions for structured bridge calls and the setting-info catalogue. Add exact fraction setting and settings validation worksheet functions, with replay and coverage regressions.
