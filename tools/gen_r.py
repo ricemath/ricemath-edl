@@ -91,8 +91,9 @@ def c_text(fns):
                       "{", "    (void)s; (void)k; (void)kl;",
                       f"    return {f['base']}_propagate({', '.join(call)});", "}", ""]
         dk = f'"{f["default"]}"' if f["default"] else "NULL"
+        prop = 'g_' + n if f['propagate'] else 'NULL'
         rows.append(f'    {{"{n}", {nin}, {nout}, {int(f["key"])}, {int(f["settings"])}, {dk}, '
-                    f'{slot.get(False, "NULL")}, {slot.get(True, "NULL")}, u_{n}, {('g_' + n) if f['propagate'] else 'NULL'}}},')
+                    f'{slot.get(False, "NULL")}, {slot.get(True, "NULL")}, u_{n}, {prop}}},')
     lines += ["const edl_function edl_functions[] = {"] + rows + ["};",
               f"const int edl_function_count = {len(fns)};", ""]
     return "\n".join(lines)

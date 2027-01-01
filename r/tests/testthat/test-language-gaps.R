@@ -80,9 +80,11 @@ test_that("propagation returns reference gradients and correlated input variance
     }
   }
   expect_setequal(unique(checked), targets)
-  row <- Filter(function(x) x$name == "debye_length", reference_rows())[[1L]]
-  expect_error(do.call(debye_length, c(as.list(row$x), list(correlation = diag(length(row$x))))),
+  row <- Filter(function(x) x[[1L]] == "debye_length",
+    read_tsv_rows(file.path(repo_root(), "tests/data/plasma.tsv")))[[1L]]
+  x <- as.numeric(strsplit(row[[2L]], ",", fixed = TRUE)[[1L]])
+  expect_error(do.call(debye_length, c(as.list(x), list(correlation = diag(length(x))))),
     class = "ricemath_edl_error")
-  expect_error(do.call(debye_length, c(as.list(row$x), list(std_dev = rep(0, length(row$x)), correlation = diag(1L)))),
+  expect_error(do.call(debye_length, c(as.list(x), list(std_dev = rep(0, length(x)), correlation = diag(1L)))),
     class = "ricemath_edl_error")
 })

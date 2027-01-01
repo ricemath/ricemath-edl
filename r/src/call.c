@@ -66,6 +66,11 @@ SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds, SEXP corr
         if (len > n) {
             n = len;
         }
+        if (unc) {
+            len = XLENGTH(VECTOR_ELT(sds, j));
+            if (len == 0) { n = 0; break; }
+            if (len > n) n = len;
+        }
     }
     const rm_edl_settings *s = f->has_settings ? edl_settings_of(settings) : NULL;
     size_t kl = 0;
