@@ -91,7 +91,7 @@ def c_text(fns):
                       "{", "    (void)s; (void)k; (void)kl;",
                       f"    return {f['base']}_propagate({', '.join(call)});", "}", ""]
         dk = f'"{f["default"]}"' if f["default"] else "NULL"
-        prop = 'g_' + n if f['propagate'] else 'NULL'
+        prop = "g_" + n if f["propagate"] else "NULL"
         rows.append(f'    {{"{n}", {nin}, {nout}, {int(f["key"])}, {int(f["settings"])}, {dk}, '
                     f'{slot.get(False, "NULL")}, {slot.get(True, "NULL")}, u_{n}, {prop}}},')
     lines += ["const edl_function edl_functions[] = {"] + rows + ["};",
@@ -114,7 +114,8 @@ def r_text(fns, examples):
         lines += [f"{n} <- function({formals}) {{",
                   (f'  .edl_call("{n}", list({", ".join(a + " = " + a for a in args)}), std_dev, '
                   f'{"settings" if f["settings"] else "NULL"}, '
-                  f'{"calibration" if f["key"] else "NULL"}, {"TRUE" if f["settings"] else "FALSE"}, '
+                  f'{"calibration" if f["key"] else "NULL"}, '
+                  f'{"TRUE" if f["settings"] else "FALSE"}, '
                   f'{"correlation" if f["propagate"] else "NULL"})'),
                   "}", ""]
     return "\n".join(lines)
@@ -145,7 +146,8 @@ def rd_text(fns, examples):
              "numeric vector, or one number per input in the order of the arguments.}"),
             "\\item{calibration}{The key of a calibration set (functions with a calibration).}",
             "\\item{settings}{A settings object, or NULL for the default settings.}",
-            "\\item{correlation}{An input correlation matrix; with std_dev, returns gradients too.}",
+            "\\item{correlation}{An input correlation matrix; "
+            "with std_dev, returns gradients too.}",
             "}", "\\value{A numeric vector, a complex vector or an uncertain number.}",
             "\\details{"]
     for f in fns:

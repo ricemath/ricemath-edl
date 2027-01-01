@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 
 
-def r_value(value):
+def r_value(value: object) -> str:
     """Represent JSON data using R lists and scalar literals for dget."""
     if isinstance(value, dict):
-        return "list(" + ",\n".join(json.dumps(k) + " = " + r_value(v) for k, v in value.items()) + ")"
+        items = (json.dumps(k) + " = " + r_value(v) for k, v in value.items())
+        return "list(" + ",\n".join(items) + ")"
     if isinstance(value, list):
         return "list(" + ", ".join(r_value(v) for v in value) + ")"
     if isinstance(value, str):
@@ -17,7 +18,7 @@ def r_value(value):
     return repr(value)
 
 
-def main():
+def main() -> None:
     """Write the R fixture from the shared C ABI replay data."""
     data = json.loads(Path("tests/data/perl_gaps.json").read_text())
     target = Path("r/tests/fixtures/records.R")
