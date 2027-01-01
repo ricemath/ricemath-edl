@@ -13,3 +13,4 @@ this brings back lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| python | plasma_is_blacked_out | the name is is_blacked_out |

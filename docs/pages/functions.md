@@ -317,14 +317,14 @@ The package `ricemath.edl` in `matlab/` has the functions of this page that take
 The functions of this page are also in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`, package `Math::RiceMath::Edl`), with the same names, units and errors.
 Fortran: each function has the same name in the Fortran package `ricemath_edl` (`fortran/README.md`), for plain numbers and for `measured` numbers.
 
+Python also exposes `mixture_coefficient(components)`, `within_deployment_limits(mach, dynamic_pressure, limits)`,
+`wind_drift(layer_heights, descent_rates, wind_east, wind_north)`, `landing_ellipse(covariance, k)` and
+`is_blacked_out(electron_density, frequency, settings=...)`. See [Python records and arrays](../../python/README.md#records-and-arrays)
+for their result fields and units. The `settings=` argument selects the blackout C `_with` form.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-edl/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-edl/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Python also exposes `mixture_coefficient(components)`, `within_deployment_limits(mach, dynamic_pressure, limits)`,
-`wind_drift(layer_heights, descent_rates, wind_east, wind_north)`, `landing_ellipse(covariance, k)` and
-`is_blacked_out(electron_density, frequency, settings=...)`. See [Python records and arrays](../../python/README.md#records-and-arrays)
-for their result fields and units. The `settings=` argument selects the blackout C `_with` form.
