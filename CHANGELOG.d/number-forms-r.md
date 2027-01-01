@@ -1,0 +1,1 @@
+- `r/` takes `correlation =` for all 31 functions that have a propagated form, and a random-input test checks the package against the Rust library on each gate run.
