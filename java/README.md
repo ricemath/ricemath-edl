@@ -211,7 +211,30 @@ the form `nameU` and the form with `Options` as first argument.
 `Edl.isBlackedOut(density, frequency)` gives a `boolean`. `Edl.withinDeploymentLimits(mach, dynamicPressure, limits)`
 takes `Structured.DeploymentLimits` and gives `Structured.LimitCheck`. `Edl.windDrift(heights, rates, east, north)`
 gives `Structured.WindDrift`. `Edl.landingEllipse(covariance, k)` takes the 4 numbers of a 2 by 2 covariance, row
-by row, and gives `Structured.LandingEllipse`. The array (batch) calls are not in this version.
+by row, and gives `Structured.LandingEllipse`.
+
+The eight native batch calls take one `double[]` per scalar input, in the same order and units.
+They return a new `double[]`. All input arrays must have equal lengths; empty arrays give an empty
+result. Each output has the same bits as its scalar call. Input arrays stay unchanged, including when
+an element fails. An invalid element raises `EdlException` with its zero-based index in `reason()`.
+Unequal lengths give `LengthMismatch`; null arrays give `NullPointerException`.
+
+| Batch method | Inputs, in scalar order |
+| --- | --- |
+| `Edl.ballisticEntrySpeedBatch` | entry speed, entry angle, density, scale height, ballistic coefficient |
+| `Edl.convectiveHeatFluxBatch` | density, speed, nose radius |
+| `Edl.canopyDiameterBatch` | drag area, drag coefficient |
+| `Edl.descentRateBatch` | mass, gravity, density, drag area |
+| `Edl.dragAreaForRateBatch` | mass, gravity, density, rate |
+| `Edl.fillingTimeBatch` | fill constant, nominal diameter, speed |
+| `Edl.plasmaAttenuationDbPerMBatch` | electron density, frequency, collision frequency |
+| `Edl.plasmaFrequencyBatch` | electron density |
+
+Each batch method also takes `Options` as its first argument. The plasma methods use those settings,
+including `Settings.getDefault()` when no settings are given. `convectiveHeatFluxBatch` requires
+`Options.NONE.withCalibration(key)`, with the same calibration keys as the scalar call. A missing or
+unknown key gives `UnknownSet`. Batch calls have no uncertain or correlated form; a correlation matrix
+gives `BadCorrelation`.
 
 ## Release notes
 

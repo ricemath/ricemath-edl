@@ -99,7 +99,7 @@ The module `heating` adds no field to `Settings`. `radiative_equilibrium_tempera
 
 ## 4. Go
 
-The Go library (`go/`) has the same keys and the same text rules: `edl.DefaultSettings()`, `SettingsFromFile`, `ApplyEnviron`, `ApplyYAML`, `Set`, `YAML()` and `edl.Describe()`. Its tests replay `spec/config_cases.tsv`. The entry function `BallisticPeakDecelerationGWith` reads `standard_gravity` and the heating function `RadiativeEquilibriumTemperatureWith` reads `constants.stefan_boltzmann_constant` from the settings; a calibration set is an argument of its function and has no key.
+The Go library (`go/`) has the same keys and the same text rules: `edl.DefaultSettings()`, `SettingsFromFile`, `ApplyEnviron`, `ApplyYAML`, `Set`, `YAML()` and `edl.Describe()`. `s.Fingerprint()` identifies the settings; `len(edl.SettingsInfo())` gives the number of metadata entries. Its tests replay `spec/config_cases.tsv`. The entry function `BallisticPeakDecelerationGWith` reads `standard_gravity` and the heating function `RadiativeEquilibriumTemperatureWith` reads `constants.stefan_boltzmann_constant` from the settings; a calibration set is an argument of its function and has no key.
 
 ## 4. Python
 
@@ -167,6 +167,8 @@ Fortran: `settings_t` has `init`, `set`, `get`, `apply_yaml`, `apply_file`, `app
 ## 9. Excel (Office.js)
 
 The package `excel/` has the same three ways. `SETTINGS_FROM_YAML(text)` and `SETTINGS_FROM_ENV(text)` apply the text of a `.yml` file or of lines `RICEMATH_EDL_*`, `SETTINGS_SET(key, value, std_dev)` sets one number, `SETTINGS_DEFAULTS()` goes back to the defaults, `SETTINGS_YAML()` writes the settings and `SETTINGS_DESCRIBE()` gives a table with the origin of each key. A function takes an optional last argument `settings`: a set key or the text of settings. The C library parses the text.
+
+`SETTINGS_SET_FRACTION(key, numerator, denominator)` sets an exact fraction and clears its standard deviation. Integers have magnitude at most 2^53, and the denominator is positive. `SETTINGS_VALIDATE()` validates a copy of the current settings through the core YAML parser and returns true. Both report invalid input as an Excel error without changing the current settings. The exported `Settings` class also provides `get`, `setNamed`, `applyYaml` and `fingerprint`; see [the Excel package](../../excel/README.md).
 
 ## 10. COBOL
 

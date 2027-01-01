@@ -4779,6 +4779,45 @@
    }
   },
   {
+   "id": "SETTINGS_SET_FRACTION",
+   "name": "SETTINGS_SET_FRACTION",
+   "description": "Set one number to an exact fraction, with zero standard deviation.",
+   "parameters": [
+    {
+     "name": "key",
+     "description": "key",
+     "type": "string",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "numerator",
+     "description": "numerator",
+     "type": "number",
+     "dimensionality": "scalar"
+    },
+    {
+     "name": "denominator",
+     "description": "denominator",
+     "type": "number",
+     "dimensionality": "scalar"
+    }
+   ],
+   "result": {
+    "type": "string",
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "id": "SETTINGS_VALIDATE",
+   "name": "SETTINGS_VALIDATE",
+   "description": "Check that all current settings are finite and in range; gives true on success.",
+   "parameters": [],
+   "result": {
+    "type": "boolean",
+    "dimensionality": "scalar"
+   }
+  },
+  {
    "id": "SETTINGS_YAML",
    "name": "SETTINGS_YAML",
    "description": "Write the default settings as .yml text.",

@@ -262,3 +262,23 @@ func IsBlackedOutWith(s *Settings, electronDensity, frequency float64) (bool, er
 	}
 	return frequency < fp, nil
 }
+
+// PlasmaFrequencyBatch writes one PlasmaFrequency result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+// A nil settings argument selects the defaults.
+func PlasmaFrequencyBatch(s *Settings, electronDensity []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"electron_density", electronDensity}}, func(i int) (float64, error) {
+		return PlasmaFrequencyWith(s, electronDensity[i])
+	})
+}
+
+// PlasmaAttenuationDbPerMBatch writes one PlasmaAttenuationDbPerM result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+// A nil settings argument selects the defaults.
+func PlasmaAttenuationDbPerMBatch(s *Settings, electronDensity, frequency, collisionFrequency []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"electron_density", electronDensity}, {"frequency", frequency}, {"collision_frequency", collisionFrequency}}, func(i int) (float64, error) {
+		return PlasmaAttenuationDbPerMWith(s, electronDensity[i], frequency[i], collisionFrequency[i])
+	})
+}

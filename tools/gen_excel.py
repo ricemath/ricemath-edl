@@ -26,6 +26,9 @@ FIXED = [  # the settings functions: id, description, parameters (name, kind, op
      [("text", "string", False)], "number"),
     ("SETTINGS_SET", "Set one number of the default settings, with an optional standard deviation.",
      [("key", "string", False), ("value", "number", False), ("stdDev", "number", True)], "string"),
+    ("SETTINGS_SET_FRACTION", "Set one number to an exact fraction, with zero standard deviation.",
+     [("key", "string", False), ("numerator", "number", False), ("denominator", "number", False)], "string"),
+    ("SETTINGS_VALIDATE", "Check that all current settings are finite and in range; gives true on success.", [], "boolean"),
     ("SETTINGS_YAML", "Write the default settings as .yml text.", [], "string"),
     ("SETTINGS_DESCRIBE", "A table of each setting: key, value, standard deviation and origin.", [], "matrix"),
 ]

@@ -23,6 +23,9 @@ package Ricemath_Edl.Settings is
 
    function Validate (S : Settings_Type) return Result;
 
+   function Info_Count return Natural;
+   --  The number of entries of the list of settings.
+
    function Describe (S : Settings_Type) return String;
    --  One line for each setting: key, value, standard deviation, unit, citation.
 
