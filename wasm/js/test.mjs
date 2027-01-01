@@ -75,6 +75,7 @@ for (const [id, form, raw, expect, chk = ''] of rows('spec/config_cases.tsv')) {
   const apply = () => (form === 'yaml' ? st.applyYaml(text2) : st.applyEnvText(text2));
   if (w[0] === 'ok') {
     assert.equal(apply(), Number(w[1]), id);
+    assert.equal(st.validate(), st, `${id} validates after replay`);
     for (const k of chk.split(';').filter(Boolean)) {
       const [key, vals] = k.split('=');
       const [v, sd] = vals.split(' ').map(Number);
@@ -120,6 +121,9 @@ for (const [num, den, kind] of [
   [BigInt(numerator), 0n, 'badNumber'],
   [BigInt(numerator), -BigInt(denominator), 'badNumber'],
   [2n ** 53n + 1n, 1n, 'badNumber'],
+  [1n, 2n ** 53n + 1n, 'badNumber'],
+  [Number(numerator), BigInt(denominator), 'badNumber'],
+  [BigInt(numerator), Number(denominator), 'badNumber'],
   [2n ** 64n + BigInt(numerator), BigInt(denominator), 'badNumber'],
   [BigInt(numerator), 2n ** 64n + BigInt(denominator), 'badNumber'],
   [-BigInt(numerator), BigInt(denominator), 'configOutOfRange'],

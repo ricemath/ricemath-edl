@@ -3,3 +3,4 @@ Read the repository rules and inspect existing generated bindings and language t
 Add focused replay coverage before changing the generator, then update documentation and generated gaps.
 Run focused checks only; the full gate is reserved for merge tests by the task packet.
 Inspected the C ABI and JavaScript runtime: all four operations need public Settings methods; metadata has five pointer/length pairs and an exact flag on wasm32. Existing oracle rows can supply fraction replay inputs without new fixture values.
+The focused JavaScript test failed on missing Settings.infoCount before implementation, then passed with all four methods. Added metadata replay, generated fraction replay, atomic failures, index/integer bounds, memory cleanup and disposal checks; updated declarations and user documentation.
