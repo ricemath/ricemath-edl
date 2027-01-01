@@ -88,3 +88,30 @@ test_that("propagation returns reference gradients and correlated input variance
   expect_error(do.call(debye_length, c(as.list(x), list(std_dev = rep(0, length(x)), correlation = diag(1L)))),
     class = "ricemath_edl_error")
 })
+
+test_that("propagation recycles scalar inputs to vector standard deviations", {
+  rows <- read_tsv_rows(file.path(repo_root(), "tests/data/plasma.tsv"))
+  row <- Filter(function(x) x[[1L]] == "debye_length", rows)[[1L]]
+  x <- as.numeric(strsplit(row[[2L]], ",", fixed = TRUE)[[1L]])
+  n <- length(x)
+  sds <- lapply(x, function(v) abs(v) / c(100, 200))
+  args <- c(as.list(x), list(std_dev = sds, correlation = diag(n)))
+  got <- do.call(debye_length, args)
+  expect_length(got$value, 2L)
+  expect_equal(dim(got$gradient), c(2L, n))
+  for (i in seq_len(2L)) {
+    scalar <- do.call(debye_length, c(as.list(x),
+      list(std_dev = vapply(sds, function(v) v[[i]], numeric(1)), correlation = diag(n))))
+    expect_identical(got$value[[i]], scalar$value)
+    expect_identical(got$std_dev[[i]], scalar$std_dev)
+    expect_equal(got$gradient[i, ], as.numeric(scalar$gradient))
+  }
+  empty <- do.call(debye_length, c(as.list(x),
+    list(std_dev = list(numeric(), numeric()), correlation = diag(n))))
+  expect_length(empty$value, 0L)
+  expect_equal(dim(empty$gradient), c(0L, n))
+  invalid <- diag(n)
+  invalid[1L, 2L] <- 1
+  expect_error(do.call(debye_length, c(as.list(x),
+    list(std_dev = rep(0, n), correlation = invalid))), class = "ricemath_edl_error")
+})

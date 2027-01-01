@@ -4,6 +4,7 @@ Use `--check` to compare the committed files with the output (the gate does this
 The functions are the same as those of python/ (tools/gen_python.py): a function is written when its
 plain form or its `_u` form takes only numbers. Each function gets a small C adapter for the plain call
 and one for the `_u` call; r/src/call.c does the loop over the vectors.
+The ten targeted propagated forms also get correlation and gradient adapters.
 """
 import sys
 from pathlib import Path
@@ -146,8 +147,8 @@ def rd_text(fns, examples):
              "numeric vector, or one number per input in the order of the arguments.}"),
             "\\item{calibration}{The key of a calibration set (functions with a calibration).}",
             "\\item{settings}{A settings object, or NULL for the default settings.}",
-            "\\item{correlation}{An input correlation matrix; "
-            "with std_dev, returns gradients too.}",
+            ("\\item{correlation}{An input correlation matrix; "
+             "with std_dev, returns gradients too.}"),
             "}", "\\value{A numeric vector, a complex vector or an uncertain number.}",
             "\\details{"]
     for f in fns:
