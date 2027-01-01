@@ -231,7 +231,7 @@ class _Ellipse(C.Structure):
     _fields_ = [(name, C.c_double) for name in LandingEllipse._fields]
 
 
-def _record_call(symbol: str, args: list, out: Any) -> None:
+def _record_call(symbol: str, args: list, out: C.Structure | C.c_int32) -> None:
     det = N.Detail()
     fn = getattr(N.lib, symbol)
     fn.restype = C.c_int32
@@ -268,7 +268,8 @@ def drift_call(columns: tuple[Sequence[float], ...]) -> WindDrift:
     """Check array lengths before passing the common length to C."""
     count = len(columns[0])
     if any(len(column) != count for column in columns):
-        raise EdlError("LengthMismatch", 0, "layers", "layer arrays must have equal lengths")
+        message = "layer arrays must have equal lengths"
+        raise EdlError("LengthMismatch", 0, "layers", message)
     args = [(C.c_double * count)(*column) for column in columns]
     out = _Drift()
     _record_call("rm_edl_parachute_wind_drift", [*args, C.c_size_t(count)], out)
@@ -287,6 +288,7 @@ def ellipse_call(covariance: Sequence[Sequence[float]], k: float) -> LandingElli
 def blackout_call(density: float, frequency: float, settings: Settings | None) -> bool:
     """Use the resolved Python settings, including the module settings object."""
     out = C.c_int32()
+    pointer = C.c_void_p(getattr(_resolve(settings), "_ptr"))
     _record_call("rm_edl_plasma_is_blacked_out_with",
-                 [C.c_void_p(_resolve(settings)._ptr), C.c_double(density), C.c_double(frequency)], out)
+                 [pointer, C.c_double(density), C.c_double(frequency)], out)
     return bool(out.value)

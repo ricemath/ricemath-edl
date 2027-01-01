@@ -195,8 +195,8 @@ STRUCTURED = {
         "_limits_call(mach, dynamic_pressure, limits)",
         "Mach and pressure in Pa against caller limits; returns individual flags and all."),
     "wind_drift": (
-        "layer_heights: Sequence[float], descent_rates: Sequence[float], "
-        "wind_east: Sequence[float], wind_north: Sequence[float]", "WindDrift",
+        ("layer_heights: Sequence[float], descent_rates: Sequence[float], "
+         "wind_east: Sequence[float], wind_north: Sequence[float]"), "WindDrift",
         "_drift_call((layer_heights, descent_rates, wind_east, wind_north))",
         "Layer heights in m, descent rates and winds in m/s; returns drift in m and time in s."),
     "landing_ellipse": (
@@ -209,7 +209,8 @@ STRUCTURED = {
 }
 
 
-def structured_text():
+def structured_text() -> list[str]:
+    """Generate the record and flag wrappers using their function specifications."""
     body = []
     for name, (args, result, call, summary) in STRUCTURED.items():
         spec = read_spec(name)
