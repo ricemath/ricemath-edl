@@ -143,7 +143,7 @@ def parse_parameters(parameters: tuple[str, ...]) -> tuple[list, list, list]:
 def parse_header(text: str) -> tuple[dict[str, Export], dict[str, str]]:
     """Account for every prototype, accepting only known scalar ABIs."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    prototypes = re.findall(r"^([\w ]+?)\s+(rm_edl_\w+)\(([^;]*)\);", text, re.MULTILINE)
+    prototypes = re.findall(r"^([\w *]+?)\s*\b(rm_edl_\w+)\(([^;]*)\);", text, re.MULTILINE)
     exports, excluded = {}, {}
     for result_type, full, arguments in prototypes:
         name = full.removeprefix(PREFIX)
@@ -357,10 +357,11 @@ def draw_inputs(export: Export, rng: random.Random, sources: tuple) -> list[Valu
         if param.kind == "u":
             value = (value, abs(value) * 10 ** rng.uniform(-6, -2))
         elif param.kind == "r":
-            value = (rng.randint(-1000, 1000), rng.randint(1, 1000))
+            value = (rng.randint(1, 1000) * (-1 if value < 0 else 1),
+                     rng.randint(1, 1000))
         elif export.form == "i64":
-            value = rng.randint(-1000, 1000)
-        elif param.kind == "f":
+            value = rng.randint(1, 1000) * (-1 if value < 0 else 1)
+        elif param.kind == "f" or export.form == "f32":
             value = f32(value)
         values.append(value)
     return values
@@ -370,6 +371,11 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
                  case: tuple[list[Value], Value], mode: str) -> tuple[bool, Value, float]:
     """Compare a form with a fresh plain call at exactly its nominal inputs."""
     values, result = case
+    allowed = {"f32": {"rounded", "native"}, "ratio": {"rounded", "exact"},
+               "i64": {"rounded", "exact"}, "u": {"rounded"}, "": {"rounded"}}
+    if mode not in allowed[export.form]:
+        message = f"unsupported comparison mode {mode} for {export.name}"
+        raise ValueError(message)
     plain = exports.get(export.base)
     if plain is None or plain.name == export.name:
         return math.isfinite(nominal(result)), result, 0.0

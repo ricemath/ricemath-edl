@@ -1,0 +1,1 @@
+- Add fresh random C input checks, replay tables, explicit sampling ranges and exclusion reasons, and seeded failure diagnostics to the gate.

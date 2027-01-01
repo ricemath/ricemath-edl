@@ -93,3 +93,5 @@ before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 A Rust test that reads a joined file gets its text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR), because `cargo test --offline` must pass in a fresh clone where `tools/parts.py --write` never ran. Use no `include_str!` and no read_to_string of a joined file.
+
+`tools/random_check.py` checks fresh C number-form inputs; repeat failures with its printed `RICEMATH_RANDOM_SEED` (see `docs/random-input-check.md`).
