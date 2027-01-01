@@ -152,6 +152,8 @@ def parse_header(text: str) -> tuple[dict[str, Export], dict[str, str]]:
         direct = number_kind(result_type.strip())
         if not outputs and direct and not any("*" in p for p in parameters):
             outputs = [Parameter("return", result_type.strip(), direct)]
+        if not direct:
+            reasons.append(f"unsupported return type: {result_type.strip()}")
         if len(outputs) != 1:
             reasons.append("requires exactly one numeric result")
         if reasons:
@@ -284,7 +286,9 @@ class Library:
         function.restype = self.types[export.result_type]
         result = function(*args)
         if direct:
-            return 0, result
+            if export.output.kind not in {"u", "r"}:
+                return 0, result
+            output, result = result, 0
         if export.output.kind == "u":
             return result, (output.value, output.std_dev)
         if export.output.kind == "r":
@@ -309,7 +313,9 @@ class Run:
             if isinstance(value, tuple):
                 return "(" + ",".join(describe(v) for v in value) + ")"
             return f"{value:.17g}[{cell('d', float(value))}]"
-        difference = abs(nominal(actual) - nominal(expected))
+        actual_value = (actual[0] / actual[1] if name.endswith("_ratio")
+                        and isinstance(actual, tuple) else nominal(actual))
+        difference = abs(actual_value - nominal(expected))
         self.failures += 1
         self.lines.append(f"seed {self.seed} {name} inputs={','.join(map(describe, inputs))} "
                           f"actual={describe(actual)} expected={describe(expected)} "
@@ -391,7 +397,6 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
         limit = F32_RELATIVE_LIMIT * abs(expected)
         return math.isfinite(actual) and abs(actual - expected) <= limit, expected, limit
     if export.form in {"ratio", "i64"} and mode == "exact":
-        actual = result[0] / result[1] if export.output.kind == "r" else actual
         limit = max(EXACT_ABSOLUTE_LIMIT, EXACT_RELATIVE_LIMIT * abs(expected))
         return math.isfinite(actual) and abs(actual - expected) <= limit, expected, limit
     if export.form == "f32":
