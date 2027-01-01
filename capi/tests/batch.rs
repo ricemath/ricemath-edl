@@ -1,8 +1,4 @@
 //! Tests of the `_batch` exports: bits of the plain call, length error, bad element, 4 threads.
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "the test calls the C functions with raw pointers"
-)]
 
 use ricemath_edl::{Settings, parachute};
 use ricemath_edl_capi::batch::*;
@@ -26,15 +22,14 @@ fn block(yaml: &str) -> Vec<u64> {
     let mut b = vec![0_u64; rm_edl_settings_size().div_ceil(8)];
     let s = b.as_mut_ptr().cast::<Settings>();
     let mut d = detail();
-    // SAFETY: `b` is aligned to 8 bytes and has the size of the block; the text pointer is valid.
-    unsafe {
-        assert_eq!(rm_edl_settings_default(s, &raw mut d), RM_EDL_OK);
-        let mut n = 0;
-        assert_eq!(
-            rm_edl_settings_apply_yaml(s, yaml.as_ptr(), yaml.len(), &raw mut n, &raw mut d),
-            RM_EDL_OK
-        );
-    }
+    // SAFETY: `b` is aligned to 8 bytes and has room for one settings block.
+    let status = unsafe { rm_edl_settings_default(s, &raw mut d) };
+    assert_eq!(status, RM_EDL_OK);
+    let mut n = 0;
+    // SAFETY: the initialized settings block is writable and `yaml` is readable for its length.
+    let status =
+        unsafe { rm_edl_settings_apply_yaml(s, yaml.as_ptr(), yaml.len(), &raw mut n, &raw mut d) };
+    assert_eq!(status, RM_EDL_OK);
     b
 }
 

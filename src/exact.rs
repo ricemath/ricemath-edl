@@ -19,7 +19,7 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     }
     #[expect(
         clippy::cast_precision_loss,
-        reason = "small counts convert to f64 exactly"
+        reason = "the 2^53 bound is checked before these i64 to f64 conversions so both integers are exactly representable"
     )]
     Some(num as f64 / den as f64)
 }
@@ -47,9 +47,8 @@ mod tests {
     const THIRD: f64 = ratio(1, 3);
 
     #[test]
-    #[expect(clippy::float_cmp_const, reason = "the test compares exact bits")]
     fn limits() {
-        assert_eq!(THIRD, 1.0 / 3.0);
+        assert_eq!(THIRD.to_bits(), (1.0_f64 / 3.0).to_bits());
         assert!(fraction(1 << 53, 1).is_some());
         assert!(fraction((1 << 53) + 1, 1).is_none());
         assert!(fraction(1, (1 << 53) + 1).is_none());
