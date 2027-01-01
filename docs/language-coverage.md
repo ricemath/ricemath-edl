@@ -71,7 +71,6 @@ this brings back lines of finished functions.
 | go | settings_fingerprint | the name is `Settings.Fingerprint` |
 | go | settings_info_count | the name is `len(SettingsInfo())` |
 | go | settings_yaml | the name is `Settings.YAML` |
-<<<<<<< HEAD
 | matlab | entry_ballistic_entry_speed_batch | the name is ricemath.edl.ballistic_entry_speed with array inputs |
 | matlab | heating_convective_heat_flux_batch | the name is ricemath.edl.convective_heat_flux with array inputs |
 | matlab | heating_radiative_equilibrium_temperature | the name is ricemath.edl.radiative_equilibrium_temperature |
@@ -91,7 +90,6 @@ this brings back lines of finished functions.
 | matlab | plasma_plasma_frequency | the name is ricemath.edl.plasma_frequency |
 | matlab | plasma_plasma_frequency_batch | the name is ricemath.edl.plasma_frequency with array inputs |
 | matlab | plasma_plasma_refractive_index | the name is ricemath.edl.plasma_refractive_index |
-=======
 | r | entry_ballistic_entry_speed_batch | the name is ballistic_entry_speed() (numeric vectors, with scalar recycling) |
 | r | heating_convective_heat_flux_batch | the name is convective_heat_flux() (numeric vectors, with scalar recycling) |
 | r | heating_radiative_equilibrium_temperature | the name is radiative_equilibrium_temperature() (optional settings argument) |
@@ -111,4 +109,3 @@ this brings back lines of finished functions.
 | r | plasma_plasma_frequency | the name is plasma_frequency() (optional settings argument) |
 | r | plasma_plasma_frequency_batch | the name is plasma_frequency() (numeric vectors, with scalar recycling) |
 | r | plasma_plasma_refractive_index | the name is plasma_refractive_index() (optional settings argument) |
->>>>>>> 9a795a4bd496df5afe4f045be746e53a41adeb32
