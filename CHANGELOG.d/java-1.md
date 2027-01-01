@@ -1,0 +1,1 @@
+- Add eight native Java batch methods with generated bindings, oracle replay tests, settings and calibration handling, and array error checks.
