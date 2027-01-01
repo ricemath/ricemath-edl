@@ -195,10 +195,53 @@ pub(crate) fn propagate<const N: usize>(
                 None if i == j => 1.0,
                 None => 0.0,
             };
+            if r == 0.0 {
+                continue;
+            }
             var += gradient[i] * gradient[j] * std_devs[i] * std_devs[j] * r;
         }
     }
-    let std_dev = libm::sqrt(var.max(0.0));
+    let std_dev = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        let mut scale = 0.0_f64;
+        for i in 0..N {
+            let contribution = gradient[i] * std_devs[i];
+            if !contribution.is_finite() {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "the uncertainty is not finite",
+                }));
+            }
+            scale = scale.max(contribution.abs());
+        }
+        if scale == 0.0 {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "the uncertainty is not finite",
+            }));
+        }
+        let mut scaled_var = extra_var / scale / scale;
+        for i in 0..N {
+            for j in 0..N {
+                let r = match correlation {
+                    Some(r) => r[i][j],
+                    None if i == j => 1.0,
+                    None => 0.0,
+                };
+                if std_devs[i] == 0.0 || std_devs[j] == 0.0 || r == 0.0 {
+                    continue;
+                }
+                scaled_var += (gradient[i] * std_devs[i] / scale)
+                    * (gradient[j] * std_devs[j] / scale)
+                    * r;
+            }
+        }
+        if !scaled_var.is_finite() {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "the uncertainty is not finite",
+            }));
+        }
+        scale * libm::sqrt(scaled_var.max(0.0))
+    };
     let mut warning = None;
     for i in 0..N {
         if ranges[i].near_limit(values[i], std_devs[i]) && std_devs[i] > 0.0 {
@@ -1215,4 +1258,22 @@ pub fn entry_corridor(model: &EntryModel, search: &CorridorSearch) -> Result<Cor
         steepest,
         shallowest,
     })
+}
+
+#[cfg(test)]
+mod uncertainty_overflow_tests {
+    use super::{propagate, Interval};
+
+    #[test]
+    fn overflow_and_zero_deviation_keep_nonzero_uncertainty() {
+        let ranges = [Interval { lo: f64::NEG_INFINITY, hi: f64::INFINITY, lo_closed: false, hi_closed: false }; 2];
+        let names = ["first", "second"];
+        let zero_deviation = propagate(0.0, [1.0e200, 1.0], &[1.0, 1.0], &[0.0, 1.0], None, &ranges, &names, 0.0).unwrap();
+        assert_eq!(zero_deviation.output.std_dev, 1.0);
+        let correlation = [[1.0, -0.5], [-0.5, 1.0]];
+        let cancellation = propagate(0.0, [1.0e200, 1.0e200], &[1.0, 1.0], &[1.0, 1.0], Some(&correlation), &ranges, &names, 0.0).unwrap();
+        assert!((cancellation.output.std_dev / 1.0e200 - 1.0).abs() < 1.0e-15);
+        let ordinary = propagate(0.0, [3.0, 4.0], &[1.0, 1.0], &[1.0, 1.0], None, &ranges, &names, 0.0).unwrap();
+        assert_eq!(ordinary.output.std_dev, 5.0);
+    }
 }
