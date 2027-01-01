@@ -168,6 +168,8 @@ Fortran: `settings_t` has `init`, `set`, `get`, `apply_yaml`, `apply_file`, `app
 
 The package `excel/` has the same three ways. `SETTINGS_FROM_YAML(text)` and `SETTINGS_FROM_ENV(text)` apply the text of a `.yml` file or of lines `RICEMATH_EDL_*`, `SETTINGS_SET(key, value, std_dev)` sets one number, `SETTINGS_DEFAULTS()` goes back to the defaults, `SETTINGS_YAML()` writes the settings and `SETTINGS_DESCRIBE()` gives a table with the origin of each key. A function takes an optional last argument `settings`: a set key or the text of settings. The C library parses the text.
 
+`SETTINGS_SET_FRACTION(key, numerator, denominator)` sets an exact fraction and clears its standard deviation. Integers have magnitude at most 2^53, and the denominator is positive. `SETTINGS_VALIDATE()` validates a copy of the current settings through the core YAML parser and returns true. Both report invalid input as an Excel error without changing the current settings. The exported `Settings` class also provides `get`, `setNamed`, `applyYaml` and `fingerprint`; see [the Excel package](../../excel/README.md).
+
 ## 10. COBOL
 
 A COBOL program calls `rm_edl_settings_default`, `rm_edl_settings_apply_yaml`, `rm_edl_settings_apply_env_var`, `rm_edl_settings_set`, `rm_edl_settings_get`, `rm_edl_settings_yaml` and `rm_edl_settings_info` of the C library. The same cases of `spec/config_cases.tsv` pass. See `cobol/README.md`.
