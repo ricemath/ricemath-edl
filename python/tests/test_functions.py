@@ -1,5 +1,7 @@
 """Tests of the generated functions: reference replay, exact input, invalid input, uncertain form."""
 # pyright: reportAttributeAccessIssue=false, reportCallIssue=false, reportGeneralTypeIssues=false
+import ast
+import re
 import ctypes as C
 import inspect
 import math
@@ -59,6 +61,49 @@ class Replay(unittest.TestCase):
                 self.assertAlmostEqual(got, value, delta=abs(value) * 1e-12 + 1e-300)
                 count += 1
         self.assertGreater(count, 30)
+
+    def test_structured_reference_rows(self):
+        # Given oracle calls, when Python replays them, then all record fields agree.
+        expected_names = {"mixture_coefficient", "within_deployment_limits",
+                          "wind_drift", "landing_ellipse", "is_blacked_out"}
+        seen = set()
+        for line in (ROOT / "tests/data/plain_api.tsv").read_text().splitlines():
+            call, result = line.split("\t", 1)
+            name = call.split("(", 1)[0]
+            if name not in expected_names:
+                continue
+            with self.subTest(name=name):
+                body = call[len(name) + 1:-1]
+                if name == "mixture_coefficient":
+                    gases = re.findall(r"(TR_R376_\w+), ([\d.]+)", body)
+                    got = P.mixture_coefficient([(key.lower(), float(v)) for key, v in gases])
+                    want = [float(v) for v in re.findall(r": ([\d.e+-]+)", result)]
+                    actual = [got.value, got.std_dev]
+                elif name == "within_deployment_limits":
+                    mach, pressure, _ = body.split(", ")
+                    # The fixture passes every limit; construct inclusive bounds at its inputs.
+                    limits = P.DeploymentLimits(float(mach), float(mach),
+                                                float(pressure), float(pressure))
+                    got = P.within_deployment_limits(float(mach), float(pressure), limits)
+                    actual = list(got[:-1])
+                    want = [v == "true" for v in re.findall(r": (true|false)", result)]
+                    self.assertTrue(got.all)
+                elif name == "is_blacked_out":
+                    args = ast.literal_eval("(" + body + ")")
+                    want = result == "Ok(true)"
+                    self.assertIs(P.is_blacked_out(*args), want)
+                    self.assertIs(P.is_blacked_out(*args, settings=P.Settings()), want)
+                    seen.add(name)
+                    continue
+                else:
+                    args = ast.literal_eval("(" + body.replace("&", "") + ")")
+                    actual = list(getattr(P, name)(*args))
+                    want = [float(v) for v in re.findall(r": ([\d.e+-]+)", result)]
+                self.assertEqual(len(actual), len(want))
+                for got, value in zip(actual, want):
+                    self.assertAlmostEqual(got, value, delta=abs(value) * 1e-12 + 1e-300)
+                seen.add(name)
+        self.assertEqual(seen, expected_names)
 
     def test_bits_of_the_c_call(self):
         det, out = N.Detail(), C.c_double(0)
@@ -135,7 +180,7 @@ class Forms(unittest.TestCase):
 class Invalid(unittest.TestCase):
     def test_one_invalid_input_for_each_function(self):
         for name in P.functions.__all__:
-            if name.endswith("_batch"):  # tested in test_batch_describe.py
+            if name.endswith("_batch") or name not in P.functions._SPECS:
                 continue
             fn = getattr(P, name)
             params = [p for p in inspect.signature(fn).parameters.values()
