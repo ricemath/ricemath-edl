@@ -74,12 +74,14 @@ lines += [
 for name, n, kind, (mod, fn), is_u in cases:
     base = name[:-2] if is_u else name
     call = f"Ricemath_Edl.{mod}.{fn}"
-    lines.append(f'      elsif Name = "{name}" then')
-    lines.append("            declare")
+    lines.extend((f'      elsif Name = "{name}" then', "            declare"))
     if is_u:
         margs = ", ".join(f"M ({i})" for i in range(1, n + 1))
         pargs = ", ".join(f"M ({i}).Value" for i in range(1, n + 1))
-        pmod, pfn = ada_name(base)
+        plain = ada_name(base)
+        if plain is None:
+            continue
+        pmod, pfn = plain
         lines += [
             f"               U : constant Uncertain_Result := {call} ({margs});",
             f"               P : constant Result := Ricemath_Edl.{pmod}.{pfn} ({pargs});",
