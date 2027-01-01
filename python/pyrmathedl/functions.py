@@ -7,7 +7,11 @@ from collections.abc import Sequence
 from ._batch import call_batch as _call_batch
 from ._call import Uncertain
 from ._call import call as _call
-from .core import Settings
+from .core import Measured, Settings
+from ._call import DeploymentLimits, LimitCheck, WindDrift, LandingEllipse
+from ._call import mixture_call as _mixture_call, limits_call as _limits_call
+from ._call import drift_call as _drift_call, ellipse_call as _ellipse_call
+from ._call import blackout_call as _blackout_call
 
 Matrix = Sequence[Sequence[float]]
 Column = object  # a list, array.array or buffer object
@@ -41,7 +45,10 @@ __all__ = [
     "glide_range",
     "glide_speed",
     "ionization_fraction",
+    "is_blacked_out",
+    "landing_ellipse",
     "layer_attenuation_db",
+    "mixture_coefficient",
     "newtonian_velocity_gradient",
     "opening_load",
     "opening_load_g",
@@ -54,7 +61,59 @@ __all__ = [
     "radiative_heat_flux_venus",
     "recession_depth",
     "shock_standoff_ratio",
+    "wind_drift",
+    "within_deployment_limits",
 ]
+
+def mixture_coefficient(components: Sequence[tuple[str, float]]) -> Measured:
+    """Gas calibration keys and mass fractions; returns Measured(value, std_dev).
+
+    Units: kg s^-1 m^-3/2 atm^-1/2, mass fractions
+    Source: Sutton and Graves 1971, NASA TR R-376, Eq. (44) (docs/sources/ntrs-19720003329.pdf); read: direct
+    Example: see python/README.md for mixture_coefficient.
+    """
+    return _mixture_call(components)
+
+
+def within_deployment_limits(mach: float, dynamic_pressure: float, limits: DeploymentLimits) -> LimitCheck:
+    """Mach and pressure in Pa against caller limits; returns individual flags and all.
+
+    Units: none, Pa
+    Source: derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing
+    Example: see python/README.md for within_deployment_limits.
+    """
+    return _limits_call(mach, dynamic_pressure, limits)
+
+
+def wind_drift(layer_heights: Sequence[float], descent_rates: Sequence[float], wind_east: Sequence[float], wind_north: Sequence[float]) -> WindDrift:
+    """Layer heights in m, descent rates and winds in m/s; returns drift in m and time in s.
+
+    Units: m, m/s, m/s, m/s; result m, m, s
+    Source: derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing
+    Example: see python/README.md for wind_drift.
+    """
+    return _drift_call((layer_heights, descent_rates, wind_east, wind_north))
+
+
+def landing_ellipse(covariance: Matrix, k: float) -> LandingEllipse:
+    """A 2 by 2 covariance in m^2 and dimensionless k; returns half axes, angle and share.
+
+    Units: m^2, none; result m, m, rad, none
+    Source: derived from the definition; read: none; locator: missing; the book of Knacke (NWC TP 6575) is the usual reference for canopy numbers; read: none; locator: missing
+    Example: see python/README.md for landing_ellipse.
+    """
+    return _ellipse_call(covariance, k)
+
+
+def is_blacked_out(electron_density: float, frequency: float, *, settings: Settings | None = None) -> bool:
+    """Electron density in 1/m^3 and frequency in Hz; returns a blackout flag.
+
+    Units: 1/m^3, Hz; result flag
+    Source: derived from the definition (equations in the doc of the function); read: none; locator: missing; CODATA 2022, arXiv:2409.03787, same document as spec/constants.tsv, for the constants and vacuum_permittivity; read: none; locator: missing
+    Example: see python/README.md for is_blacked_out.
+    """
+    return _blackout_call(electron_density, frequency, settings)
+
 
 _SPECS["ballistic_coefficient"] = {'name': 'ballistic_coefficient', 'nin': 3, 'nout': 1, 'plain': [], 'u': ('rm_edl_entry_ballistic_coefficient_u', 'IUT'), 'p': ('rm_edl_entry_ballistic_coefficient_propagate', 'VERUGT'), 'default_key': None}
 

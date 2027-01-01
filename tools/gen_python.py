@@ -184,10 +184,48 @@ def batch_text(fn, base, decls, spec, default):
             f'{uses_settings}, {uses_key})\n')
 
 
+# Record calls have no scalar uncertainty ABI. Their marshalling lives with the call runtime.
+STRUCTURED = {
+    "mixture_coefficient": (
+        "components: Sequence[tuple[str, float]]", "Measured",
+        "_mixture_call(components)",
+        "Gas calibration keys and mass fractions; returns Measured(value, std_dev)."),
+    "within_deployment_limits": (
+        "mach: float, dynamic_pressure: float, limits: DeploymentLimits", "LimitCheck",
+        "_limits_call(mach, dynamic_pressure, limits)",
+        "Mach and pressure in Pa against caller limits; returns individual flags and all."),
+    "wind_drift": (
+        "layer_heights: Sequence[float], descent_rates: Sequence[float], "
+        "wind_east: Sequence[float], wind_north: Sequence[float]", "WindDrift",
+        "_drift_call((layer_heights, descent_rates, wind_east, wind_north))",
+        "Layer heights in m, descent rates and winds in m/s; returns drift in m and time in s."),
+    "landing_ellipse": (
+        "covariance: Matrix, k: float", "LandingEllipse", "_ellipse_call(covariance, k)",
+        "A 2 by 2 covariance in m^2 and dimensionless k; returns half axes, angle and share."),
+    "is_blacked_out": (
+        "electron_density: float, frequency: float, *, settings: Settings | None = None", "bool",
+        "_blackout_call(electron_density, frequency, settings)",
+        "Electron density in 1/m^3 and frequency in Hz; returns a blackout flag."),
+}
+
+
+def structured_text():
+    body = []
+    for name, (args, result, call, summary) in STRUCTURED.items():
+        spec = read_spec(name)
+        assert spec is not None, name
+        doc = (f"{summary}\n\n    Units: {spec['units']}\n"
+               f"    Source: {spec['citation']}\n"
+               f"    Example: see python/README.md for {name}.\n")
+        body.append(f'def {name}({args}) -> {result}:\n    """{doc}    """\n'
+                    f'    return {call}\n')
+    return body
+
+
 def main():
     decls = parse_header()
     examples = example_rows()
-    body, names, skipped = [], [], []
+    body, names, skipped = structured_text(), list(STRUCTURED), []
     for sym in sorted(decls):
         text, fn = function_text(sym, decls, examples)
         if text and fn:
@@ -203,7 +241,11 @@ def main():
             "from ._batch import call_batch as _call_batch",
             "from ._call import Uncertain",
             "from ._call import call as _call",
-            "from .core import Settings", "",
+            "from .core import Measured, Settings",
+            "from ._call import DeploymentLimits, LimitCheck, WindDrift, LandingEllipse",
+            "from ._call import mixture_call as _mixture_call, limits_call as _limits_call",
+            "from ._call import drift_call as _drift_call, ellipse_call as _ellipse_call",
+            "from ._call import blackout_call as _blackout_call", "",
             "Matrix = Sequence[Sequence[float]]", "Column = object  # a list, array.array or buffer object", "", "_SPECS: dict[str, dict] = {}", "",
             "__all__ = ["]
     head += [f'    "{n}",' for n in sorted(names)]

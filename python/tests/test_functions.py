@@ -78,7 +78,7 @@ class Replay(unittest.TestCase):
                     gases = re.findall(r"(TR_R376_\w+), ([\d.]+)", body)
                     got = P.mixture_coefficient([(key.lower(), float(v)) for key, v in gases])
                     want = [float(v) for v in re.findall(r": ([\d.e+-]+)", result)]
-                    actual = [got.value, got.std_dev]
+                    actual = [float(got), got.std_dev]
                 elif name == "within_deployment_limits":
                     mach, pressure, _ = body.split(", ")
                     # The fixture passes every limit; construct inclusive bounds at its inputs.

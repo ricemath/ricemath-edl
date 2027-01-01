@@ -177,3 +177,116 @@ def call(spec: dict, args: tuple, settings: Settings | None, calibration: str | 
     if not uncertain:
         return results[0].value if nout == 1 else complex(results[0].value, results[1].value)
     return results[0] if nout == 1 else tuple(results)
+
+
+class DeploymentLimits(NamedTuple):
+    """Caller limits: Mach bounds and dynamic pressure bounds in Pa, inclusive."""
+
+    mach_min: float
+    mach_max: float
+    dynamic_pressure_min_pa: float
+    dynamic_pressure_max_pa: float
+
+
+class LimitCheck(NamedTuple):
+    """Whether each deployment bound is met, and whether all four are met."""
+
+    mach_min: bool
+    mach_max: bool
+    dynamic_pressure_min: bool
+    dynamic_pressure_max: bool
+    all: bool
+
+
+class WindDrift(NamedTuple):
+    """East and north displacement in m and descent time in s."""
+
+    east_m: float
+    north_m: float
+    time_s: float
+
+
+class LandingEllipse(NamedTuple):
+    """Half axes in m, angle in rad and probability share inside the ellipse."""
+
+    major_m: float
+    minor_m: float
+    angle_rad: float
+    share_inside: float
+
+
+class _Limits(C.Structure):
+    _fields_ = [(name, C.c_double) for name in DeploymentLimits._fields]
+
+
+class _Check(C.Structure):
+    _fields_ = [(name, C.c_int32) for name in LimitCheck._fields]
+
+
+class _Drift(C.Structure):
+    _fields_ = [(name, C.c_double) for name in WindDrift._fields]
+
+
+class _Ellipse(C.Structure):
+    _fields_ = [(name, C.c_double) for name in LandingEllipse._fields]
+
+
+def _record_call(symbol: str, args: list, out: Any) -> None:
+    det = N.Detail()
+    fn = getattr(N.lib, symbol)
+    fn.restype = C.c_int32
+    # Pointer types remain explicit, including the output record type.
+    fn.argtypes = [type(arg) for arg in args] + [C.POINTER(type(out)), C.POINTER(N.Detail)]
+    status = fn(*args, C.byref(out), C.byref(det))
+    if status:
+        _raise(status, det)
+
+
+def mixture_call(components: Sequence[tuple[str, float]]) -> Measured:
+    """Marshal gas keys and mass fractions to the C mixture call."""
+    keys = [_bytes(key) for key, _ in components]
+    count = len(keys)
+    key_array = (C.c_char_p * count)(*keys)
+    lengths = (C.c_size_t * count)(*[len(key) for key in keys])
+    fractions = (C.c_double * count)(*[fraction for _, fraction in components])
+    out = N.Measured()
+    _record_call("rm_edl_heating_mixture_coefficient",
+                 [key_array, lengths, fractions, C.c_size_t(count)], out)
+    return Measured(out.value, out.std_dev)
+
+
+def limits_call(mach: float, pressure: float, limits: DeploymentLimits) -> LimitCheck:
+    """Marshal caller limits and return the individual C flags."""
+    record = _Limits(*limits)
+    out = _Check()
+    _record_call("rm_edl_parachute_within_deployment_limits",
+                 [C.c_double(mach), C.c_double(pressure), C.pointer(record)], out)
+    return LimitCheck(*(bool(getattr(out, name)) for name in LimitCheck._fields))
+
+
+def drift_call(columns: tuple[Sequence[float], ...]) -> WindDrift:
+    """Check array lengths before passing the common length to C."""
+    count = len(columns[0])
+    if any(len(column) != count for column in columns):
+        raise EdlError("LengthMismatch", 0, "layers", "layer arrays must have equal lengths")
+    args = [(C.c_double * count)(*column) for column in columns]
+    out = _Drift()
+    _record_call("rm_edl_parachute_wind_drift", [*args, C.c_size_t(count)], out)
+    return WindDrift(*(getattr(out, name) for name in WindDrift._fields))
+
+
+def ellipse_call(covariance: Sequence[Sequence[float]], k: float) -> LandingEllipse:
+    """Validate the matrix shape before passing four row-major values to C."""
+    values = _flat_matrix(covariance, 2)
+    out = _Ellipse()
+    _record_call("rm_edl_parachute_landing_ellipse",
+                 [(C.c_double * len(values))(*values), C.c_double(k)], out)
+    return LandingEllipse(*(getattr(out, name) for name in LandingEllipse._fields))
+
+
+def blackout_call(density: float, frequency: float, settings: Settings | None) -> bool:
+    """Use the resolved Python settings, including the module settings object."""
+    out = C.c_int32()
+    _record_call("rm_edl_plasma_is_blacked_out_with",
+                 [C.c_void_p(_resolve(settings)._ptr), C.c_double(density), C.c_double(frequency)], out)
+    return bool(out.value)
