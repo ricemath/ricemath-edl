@@ -17,10 +17,12 @@ import re
 import secrets
 import struct
 import sys
-from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "rm_edl_"
@@ -236,10 +238,6 @@ def f32(value: float) -> float:
 
 def cell(kind: str, value: Value) -> str:
     """Serialize a typed number without losing its bits."""
-    if kind in {"u", "r"}:
-        assert isinstance(value, tuple)
-    else:
-        assert not isinstance(value, tuple)
     if kind == "u":
         assert isinstance(value, tuple)
         return "u:" + cell("d", value[0]) + "," + cell("d", value[1])
@@ -253,8 +251,11 @@ def cell(kind: str, value: Value) -> str:
     return kind + ":" + struct.pack(fmt, value).hex()
 
 
-def nominal(value: Value) -> float:
-    """Extract the nominal value of a measured input or a scalar."""
+def nominal(value: Value, kind: str = "") -> float:
+    """Extract a scalar, a measured nominal value, or a ratio quotient."""
+    if kind == "r":
+        assert isinstance(value, tuple)
+        return value[0] / value[1]
     return float(value[0]) if isinstance(value, tuple) else float(value)
 
 
@@ -395,24 +396,14 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
     plain = exports.get(export.base)
     if plain is None or plain.name == export.name:
         return math.isfinite(nominal(result)), result, 0.0
-    inputs = []
-    for param, value in zip(export.inputs, values, strict=True):
-        if param.kind == "r":
-            assert isinstance(value, tuple)
-            inputs.append(value[0] / value[1])
-        else:
-            inputs.append(nominal(value))
+    inputs = [nominal(v, p.kind) for p, v in zip(export.inputs, values, strict=True)]
     inputs = [int(v) if p.kind == "i" else v
               for p, v in zip(plain.inputs, inputs, strict=True)]
     status, expected = backend.call(plain, inputs)
     if status:
         return False, math.nan, 0.0
     expected = nominal(expected)
-    if export.output.kind == "r":
-        assert isinstance(result, tuple)
-        actual = result[0] / result[1]
-    else:
-        actual = nominal(result)
+    actual = nominal(result, export.output.kind)
     if export.form == "f32" and mode == "native":
         limit = F32_RELATIVE_LIMIT * abs(expected)
         return math.isfinite(actual) and abs(actual - expected) <= limit, expected, limit
@@ -512,11 +503,7 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
                 self.reject -= 1
                 return 10, 0.0
             value = values[0]
-            if export.form == "ratio":
-                assert isinstance(value, tuple)
-                x = value[0] / value[1]
-            else:
-                x = nominal(value)
+            x = nominal(value, export.inputs[0].kind)
             answer = x ** 2
             if export.form == "f32":
                 answer = f32(answer) + int(self.wrong)
