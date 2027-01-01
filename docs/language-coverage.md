@@ -90,6 +90,7 @@ this brings back lines of finished functions.
 | matlab | plasma_plasma_frequency | the name is ricemath.edl.plasma_frequency |
 | matlab | plasma_plasma_frequency_batch | the name is ricemath.edl.plasma_frequency with array inputs |
 | matlab | plasma_plasma_refractive_index | the name is ricemath.edl.plasma_refractive_index |
+| python | plasma_is_blacked_out | the name is is_blacked_out |
 | r | entry_ballistic_entry_speed_batch | the name is ballistic_entry_speed() (numeric vectors, with scalar recycling) |
 | r | heating_convective_heat_flux_batch | the name is convective_heat_flux() (numeric vectors, with scalar recycling) |
 | r | heating_radiative_equilibrium_temperature | the name is radiative_equilibrium_temperature() (optional settings argument) |

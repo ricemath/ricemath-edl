@@ -1,0 +1,2 @@
+- The Kotlin, PHP, Swift and Visual Basic gate scripts stop with `MISSING TOOL` and status 1 when their tool is not installed; they no longer print a skipped line and exit 0. A new gate step checks this with a PATH that has only bash, dirname and readlink.
+- The gate test wasm/tests/blocks.rs serializes its tests on the shared block counter, so parallel test threads no longer change the count.

@@ -5,12 +5,15 @@ program test_replay
   use tsv_util
   implicit none
   character(len=*), parameter :: files(4) = [character(len=16) :: 'entry_dynamics', 'heating', 'parachute', 'plasma']
-  integer :: f, i, j, count, skipped, failures, st
+  integer :: f, i, j, count, skipped, failures, st, batch_count, batch_st
   type(str_t), allocatable :: lines(:), cols(:), xs(:)
   real(dp), allocatable :: x(:)
   character(len=:), allocatable :: text, name, key
   complex(dp) :: got
-  real(dp) :: want, g
+  real(dp) :: want, g, batch_value, changed(1), scalar_changed
+  type(settings_t) :: custom
+  type(measured) :: setting
+  batch_count = 0
   failures = 0
   count = 0
   skipped = 0
@@ -45,6 +48,35 @@ program test_replay
       else
         got = call_plain(name, x, stat=st)
       end if
+      batch_value = call_batch(name, x, key, batch_st)
+      if (batch_st /= -1) then
+        batch_count = batch_count + 1
+        call check_batch_edges(name, x, key, want)
+        if (name == 'convective_heat_flux') then
+          call convective_heat_flux_batch([x(1)], [x(2)], [x(3)], changed, calibration='unknown_set', stat=batch_st)
+          if (batch_st == 0) error stop 'batch unknown calibration accepted'
+          batch_st = 0
+        else if (name == 'plasma_frequency' .or. name == 'plasma_attenuation_db_per_m') then
+          call custom%init()
+          setting = custom%get('constants.electron_mass')
+          call custom%set('constants.electron_mass', 2 * setting%value)
+          if (name == 'plasma_frequency') then
+            call plasma_frequency_batch([x(1)], changed, settings=custom, stat=batch_st)
+            scalar_changed = plasma_frequency(x(1), settings=custom)
+          else
+            call plasma_attenuation_db_per_m_batch([x(1)], [x(2)], [x(3)], changed, settings=custom, stat=batch_st)
+            scalar_changed = plasma_attenuation_db_per_m(x(1), x(2), x(3), settings=custom)
+          end if
+          if (batch_st /= 0) error stop 'batch custom settings status'
+          if (abs(changed(1) - scalar_changed) > abs(scalar_changed) * 1.0e-12_dp) then
+            error stop 'batch custom settings result'
+          end if
+        end if
+        if (batch_st /= 0 .or. abs(batch_value - want) > abs(want) * 1.0e-12_dp + 1.0e-300_dp) then
+          failures = failures + 1
+          print '(2a)', 'FAIL batch ', name
+        end if
+      end if
       deallocate (x)
       if (st /= 0) then
         skipped = skipped + 1
@@ -60,6 +92,8 @@ program test_replay
     end do
   end do
   print '(a,i0,a,i0,a)', 'test_replay: ', count, ' rows replayed, ', skipped, ' rows not replayed'
+  print '(a,i0)', 'batch rows replayed: ', batch_count
+  if (batch_count /= 21) error stop 'test_replay: missing batch rows'
   if (count <= 30) error stop 'test_replay: too few rows replayed'
   if (failures > 0) error stop 'test_replay: failed'
 end program test_replay

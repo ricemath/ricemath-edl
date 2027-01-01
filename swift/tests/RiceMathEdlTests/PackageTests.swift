@@ -48,9 +48,10 @@ final class PackageTests: XCTestCase {
         try process.run()
         let data = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        XCTAssertEqual(process.terminationStatus, 0)
-        XCTAssertEqual(String(decoding: data, as: UTF8.self),
-                       "SKIPPED: Swift: swift is not installed, nothing was tested\n")
+        XCTAssertEqual(process.terminationStatus, 1)
+        let message = String(decoding: data, as: UTF8.self)
+        XCTAssertEqual(message, "MISSING TOOL: swift\n")
+        XCTAssertFalse(message.contains("SKIPPED"))
     }
 
     func testHeaderCoverage() throws {

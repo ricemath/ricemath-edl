@@ -56,7 +56,7 @@ Each function has two optional arguments, `stat` and `errmsg`. When you give `st
 good call and a code of the library after a bad call (3 bad argument, 10 out of range, 11 not finite,
 20 bad standard deviation, 21 bad correlation, 30 to 39 errors of config text). `errmsg` then holds the
 kind, the reason and the name of the argument. When you do not give `stat`, a bad call stops the program
-with the same text. After an error the result is 0.
+with the same text. After an error the scalar result is 0. Batch calls retain their completed output prefix.
 
 ## Uncertain numbers
 
@@ -74,6 +74,7 @@ for a calibration, `calibration` (the key of a set). Without `settings` the defa
 type(settings_t) :: s
 integer :: n
 call s%init()                                  ! the defaults
+call s%validate()                              ! check every setting
 call s%set('standard_gravity', 9.81_dp, 0.01_dp)
 n = s%apply_yaml('edl:' // new_line('a') // '  standard_gravity: 9.8' // new_line('a'))
 n = s%apply_file('settings.yaml')             ! settings from a file
@@ -124,8 +125,33 @@ Arguments in the order of the call. Each function has a form for plain numbers a
 - `recession_depth(heat_load, effective_heat_of_ablation, density)`: inputs and units: J/m^2, J/kg, kg/m^3; result m.
 - `shock_standoff_ratio(mach, a, b)`: inputs and units: 1, 1, 1; result 1.
 
-The functions `mixture_coefficient`, `within_deployment_limits`, `wind_drift`, `landing_ellipse`,
-the array (`_batch`) functions and `settings_t%validate` are not in this package yet.
+### Arrays and record results
+
+These calls use plain numbers and the same optional `stat` and `errmsg` arguments.
+
+- `mixture_coefficient(keys, mass_fractions)` returns a `measured` coefficient. `keys` is an array of calibration key strings.
+- `within_deployment_limits(mach, dynamic_pressure_pa, limits)` takes a `deployment_limits(mach_min, mach_max, dynamic_pressure_min_pa, dynamic_pressure_max_pa)` and returns a `limit_check`. Its integer fields `mach_min`, `mach_max`, `dynamic_pressure_min`, `dynamic_pressure_max` and `all` are 1 when passed, 0 otherwise. Bounds are inclusive.
+- `wind_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s)` returns a `wind_drift_t` with `east_m`, `north_m` and `time_s`.
+- `landing_ellipse(covariance_m2, k)` takes a 2 by 2 covariance matrix and returns a `landing_ellipse_t` with `major_m`, `minor_m`, `angle_rad` and `share_inside`.
+- `call s%validate(stat, errmsg)` validates a settings block. An uninitialised block uses the active defaults.
+
+Batch calls take one array per input and write into the caller's `out` array. All arrays must
+have equal lengths. Empty arrays succeed. Inputs and outputs may be strided slices.
+`bad_index` is an optional integer output: 0 when no element failed, otherwise the one-based
+index of the first failed element. Results before that index remain written; the failed element
+and the remaining output remain unchanged. A length mismatch returns status 4 before writing output.
+
+- `call ballistic_entry_speed_batch(entry_speed_m_per_s, entry_angle_rad, density_kg_per_m3, scale_height_m, ballistic_coefficient_kg_per_m2, out, bad_index, stat, errmsg)`
+- `call convective_heat_flux_batch(density_kg_per_m3, speed_m_per_s, nose_radius_m, out, calibration, bad_index, stat, errmsg)`; `calibration` is required.
+- `call plasma_attenuation_db_per_m_batch(electron_density_per_m3, frequency_hz, collision_frequency_hz, out, settings, bad_index, stat, errmsg)`
+- `call plasma_frequency_batch(electron_density_per_m3, out, settings, bad_index, stat, errmsg)`
+- `call descent_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, drag_area_m2, out, bad_index, stat, errmsg)`
+- `call drag_area_for_rate_batch(mass_kg, gravity_m_per_s2, density_kg_per_m3, rate_m_per_s, out, bad_index, stat, errmsg)`
+- `call canopy_diameter_batch(drag_area_m2, drag_coefficient, out, bad_index, stat, errmsg)`
+- `call filling_time_batch(fill_constant, nominal_diameter_m, speed_m_per_s, out, bad_index, stat, errmsg)`
+
+`settings` is optional on the two plasma batch calls. Units match the scalar calls above.
+After an error, record and mixture results are zero; batch output follows the prefix rule above.
 
 ## Release notes
 

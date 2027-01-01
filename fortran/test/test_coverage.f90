@@ -2,13 +2,7 @@
 program test_coverage
   use tsv_util
   implicit none
-  character(len=*), parameter :: open_list = ' ' // &
-    'rm_edl_settings_validate rm_edl_settings_align rm_edl_heating_mixture_coefficient ' // &
-    'rm_edl_parachute_within_deployment_limits rm_edl_parachute_wind_drift rm_edl_parachute_landing_ellipse ' // &
-    'rm_edl_entry_ballistic_entry_speed_batch rm_edl_heating_convective_heat_flux_batch ' // &
-    'rm_edl_parachute_canopy_diameter_batch rm_edl_parachute_descent_rate_batch ' // &
-    'rm_edl_parachute_drag_area_for_rate_batch rm_edl_parachute_filling_time_batch ' // &
-    'rm_edl_plasma_plasma_attenuation_db_per_m_batch rm_edl_plasma_plasma_frequency_batch '
+  character(len=*), parameter :: open_list = ' rm_edl_settings_align '
   type(str_t), allocatable :: lines(:)
   character(len=:), allocatable :: header, sources, name
   integer :: i, a, b, found, missing, open_count, uforms
