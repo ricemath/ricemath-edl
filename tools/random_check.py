@@ -587,8 +587,9 @@ def reference_run(backend: Backend, exports: dict[str, Export], seed: int, count
             done += 1
             run.table.append(name)
         run.functions += done > 0
-    run.lines[:0] = [f"reference: {counts['reference']} functions, none: {counts['none']}, "
-                     f"no line: {counts['no line']}, open findings: {len(findings)}", *open_lines]
+    summary = (f"reference: {counts['reference']} functions, none: {counts['none']}, "
+               f"no line: {counts['no line']}, open findings: {len(findings)}")
+    run.lines[:0] = [summary, *open_lines]
     return run
 
 

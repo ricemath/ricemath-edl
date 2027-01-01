@@ -1,0 +1,1 @@
+- Add `--reference` and `--complete` to tools/random_check.py: each drawn Rust function is compared with an mpmath result at 50 digits on new random inputs (tools/random_reference.d/, gate step 41).
