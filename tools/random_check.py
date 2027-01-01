@@ -152,8 +152,6 @@ def parse_header(text: str) -> tuple[dict[str, Export], dict[str, str]]:
         direct = number_kind(result_type.strip())
         if not outputs and direct and not any("*" in p for p in parameters):
             outputs = [Parameter("return", result_type.strip(), direct)]
-        if not direct:
-            reasons.append(f"unsupported return type: {result_type.strip()}")
         if len(outputs) != 1:
             reasons.append("requires exactly one numeric result")
         if reasons:
