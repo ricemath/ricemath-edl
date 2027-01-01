@@ -16,6 +16,11 @@ OUT_C = ROOT / "r/src/table.c"
 OUT_R = ROOT / "r/R/functions.R"
 OUT_RD = ROOT / "r/man/functions.Rd"
 
+PROPAGATE = {"radiative_equilibrium_temperature", "opening_load_g",
+             "critical_electron_density", "debye_length", "electron_density",
+             "ionization_fraction", "layer_attenuation_db", "plasma_attenuation_db_per_m",
+             "plasma_frequency", "plasma_refractive_index"}
+
 
 def functions(decls):
     found = []
@@ -38,6 +43,7 @@ def functions(decls):
         found.append({"name": fn, "sym": sym, "base": base, "u": u, "plain": plain, "spec": spec,
                       "nin": nin, "nout": 2 if "refractive_index" in fn else 1,
                       "key": needs_key, "default": default, "settings": "S" in u,
+                      "propagate": decls[base + "_propagate"][0] if fn in PROPAGATE else None,
                       "summary": decls.get(base, ("", ""))[1] or spec.get("formula", "")})
     return found
 
@@ -75,9 +81,18 @@ def c_text(fns):
                   "    const rm_edl_measured_t *in, rm_edl_uncertain_t *out, rm_edl_detail_t *d)",
                   "{", "    (void)s; (void)k; (void)kl;",
                   f"    return {f['sym']}({', '.join(call)});", "}", ""]
+        if f["propagate"]:
+            exprs = {"S": "s", "K": "k, kl", "V": "x", "E": "sd", "R": "corr",
+                     "U": "out", "G": "gradient", "T": "d"}
+            call = [exprs[kk] for kk in f["propagate"]]
+            lines += [f"static int g_{n}(const rm_edl_settings *s, const uint8_t *k, size_t kl,",
+                      "    const double *x, const double *sd, const double *corr,",
+                      "    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)",
+                      "{", "    (void)s; (void)k; (void)kl;",
+                      f"    return {f['base']}_propagate({', '.join(call)});", "}", ""]
         dk = f'"{f["default"]}"' if f["default"] else "NULL"
         rows.append(f'    {{"{n}", {nin}, {nout}, {int(f["key"])}, {int(f["settings"])}, {dk}, '
-                    f'{slot.get(False, "NULL")}, {slot.get(True, "NULL")}, u_{n}}},')
+                    f'{slot.get(False, "NULL")}, {slot.get(True, "NULL")}, u_{n}, {('g_' + n) if f['propagate'] else 'NULL'}}},')
     lines += ["const edl_function edl_functions[] = {"] + rows + ["};",
               f"const int edl_function_count = {len(fns)};", ""]
     return "\n".join(lines)
@@ -92,11 +107,14 @@ def r_text(fns, examples):
             extra.append("calibration = NULL")
         if f["settings"]:
             extra.append("settings = NULL")
+        if f["propagate"]:
+            extra.append("correlation = NULL")
         formals = ", ".join(args + ["std_dev = NULL"] + extra)
         lines += [f"{n} <- function({formals}) {{",
                   (f'  .edl_call("{n}", list({", ".join(a + " = " + a for a in args)}), std_dev, '
                   f'{"settings" if f["settings"] else "NULL"}, '
-                  f'{"calibration" if f["key"] else "NULL"}, {"TRUE" if f["settings"] else "FALSE"})'),
+                  f'{"calibration" if f["key"] else "NULL"}, {"TRUE" if f["settings"] else "FALSE"}, '
+                  f'{"correlation" if f["propagate"] else "NULL"})'),
                   "}", ""]
     return "\n".join(lines)
 
@@ -117,6 +135,8 @@ def rd_text(fns, examples):
             "\\usage{"]
     for f in fns:
         extra = (["calibration = NULL"] if f["key"] else []) + (["settings = NULL"] if f["settings"] else [])
+        if f["propagate"]:
+            extra.append("correlation = NULL")
         out.append(f"{f['name']}({', '.join(f['spec']['args'] + ['std_dev = NULL'] + extra)})")
     out += ["}", "\\arguments{",
             "\\item{...}{The physical inputs, SI units; the names are in the usage.}",
@@ -124,6 +144,7 @@ def rd_text(fns, examples):
              "numeric vector, or one number per input in the order of the arguments.}"),
             "\\item{calibration}{The key of a calibration set (functions with a calibration).}",
             "\\item{settings}{A settings object, or NULL for the default settings.}",
+            "\\item{correlation}{An input correlation matrix; with std_dev, returns gradients too.}",
             "}", "\\value{A numeric vector, a complex vector or an uncertain number.}",
             "\\details{"]
     for f in fns:
