@@ -38,8 +38,14 @@ fn matlab_generated_calls_are_documented() {
         }
         let text = std::fs::read_to_string(&path).expect("MATLAB call is readable");
         if text.starts_with("% Generated") {
-            let name = path.file_stem().and_then(|s| s.to_str()).expect("MATLAB call has a name");
-            assert!(page.contains(&format!("`{name}(")), "undocumented MATLAB call: {name}");
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .expect("MATLAB call has a name");
+            assert!(
+                page.contains(&format!("`{name}(")),
+                "undocumented MATLAB call: {name}"
+            );
         }
     }
 }
