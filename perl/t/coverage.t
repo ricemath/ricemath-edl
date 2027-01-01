@@ -28,6 +28,19 @@ for my $name (sort keys %have) {
     ok($u{$name}, "$name has a _u form in the header");
 }
 
+# Given every batch and record declaration, when inspecting the generated exports,
+# then the package exposes the corresponding Perl call and its C symbol metadata.
+my %extra = map { $_ => 1 } @Math::RiceMath::Edl::Functions::EXTRA_NAMES;
+for my $name (keys %extra) {
+    ok(Math::RiceMath::Edl->can($name), "$name can be called");
+}
+for my $spec (values %Math::RiceMath::Edl::Functions::BATCH) {
+    like($header, qr/\Q$spec->[0]\E\(/, "$spec->[0] exists in C");
+}
+for my $sym (values %Math::RiceMath::Edl::Functions::SPECIAL, $Math::RiceMath::Edl::Functions::BLACKOUT_WITH) {
+    like($header, qr/\Q$sym\E\(/, "$sym exists in C");
+}
+
 # the settings calls of the C header
 for my $call (
     qw(default get set set_fraction set_named apply_yaml apply_env_text apply_env_var yaml fingerprint validate))

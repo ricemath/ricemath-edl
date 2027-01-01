@@ -116,7 +116,9 @@ argument; `nil` gives the defaults.
 | `s.ApplyEnviron(os.Environ())`, `s.ApplyEnvVar(name, value)`, `s.ApplyEnvText(text)` | The variables `RICEMATH_EDL_*`. A `.` of a key is `__`. |
 | `s.Set(key, value)`, `s.SetFraction(key, num, den)`, `s.SetNamed("constants", set)` | Set a value, an exact fraction, or a named set. |
 | `s.Get(key)` | Read a value. The key `name_sd` reads the standard deviation. |
+| `s.ApplyYAML(text)` | Apply YAML text; return the number of applied lines. |
 | `s.YAML()`, `s.Fingerprint()` | Write the settings as YAML; a number that identifies them. |
+| `len(edl.SettingsInfo())` | The number of settings metadata entries. |
 | `edl.Describe()`, `edl.SettingsInfo()` | Say what each setting is, its unit and its source. |
 | `s.Validate()` | Check each value. |
 
@@ -173,7 +175,26 @@ the ionization energy is in eV.
 | `IntegrateEntry(model, start, step, maxSteps, topHeight, storeEvery, path)` | An `EntryOutcome`: end reason (`EndGround`, `EndLeftAtmosphere`, `EndStepLimit`), steps, time in s, end state, rows stored in `path`, and the peak deceleration and dynamic pressure with their heights. `model` is an `EntryModel`. Plain form only. |
 | `EntryCorridor(model, search)` | A `Corridor`: steepest and shallowest flight path angle in rad, by bisection; `search` is a `CorridorSearch`. Plain form only. |
 
-Array calls (`_batch`): not in Go: use a loop.
+## Batch calls
+
+Batch calls take one `[]float64` per scalar input and write into the caller's `out []float64`.
+All slices must have the length of `out`; nil or empty slices are accepted together.
+A `*BatchLengthError` names a mismatched input and leaves `out` unchanged.
+Each invalid element becomes NaN; the other elements are still evaluated. The returned
+`*BatchElementError` gives the first invalid index and wraps the scalar error for `errors.Is`
+and `errors.As`. Valid results have the same bits as scalar calls. Use disjoint slices or
+identical input and output slices; shifted overlaps are not supported.
+
+| Call | Result |
+|---|---|
+| `BallisticEntrySpeedBatch(entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient, out)` | Entry speed in m/s. |
+| `ConvectiveHeatFluxBatch(density, speed, noseRadius, set, out)` | Heat flux in W/m^2 with the supplied calibration set. |
+| `CanopyDiameterBatch(dragArea, dragCoefficient, out)` | Canopy diameter in m. |
+| `DescentRateBatch(mass, gravity, density, dragArea, out)` | Descent rate in m/s. |
+| `DragAreaForRateBatch(mass, gravity, density, rate, out)` | Drag area in m^2. |
+| `FillingTimeBatch(fillConstant, nominalDiameter, speed, out)` | Filling time in s. |
+| `PlasmaAttenuationDbPerMBatch(settings, electronDensity, frequency, collisionFrequency, out)` | Attenuation in dB/m; nil settings selects defaults. |
+| `PlasmaFrequencyBatch(settings, electronDensity, out)` | Plasma frequency in Hz; nil settings selects defaults. |
 
 ## Release notes
 

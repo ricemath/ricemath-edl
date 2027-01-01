@@ -149,5 +149,125 @@ for (const [id, form, raw, expect, chk = ''] of rows('spec/config_cases.tsv')) {
 }
 assert.equal(cases, 41);
 FUNCTIONS['SETTINGS_DEFAULTS']!();
-void Settings;
+// Given the coverage table, when resolving aliases, then each named API exists.
+const batchIds = new Set<string>();
+const withIds = new Set<string>();
+for (const line of readFileSync('docs/language-coverage.md', 'utf8').split('\n')) {
+  const cells = line.split('|').map((v) => v.trim());
+  if (cells[1] !== 'excel') continue;
+  const alias = /the name is RICEMATH\.EDL\.([A-Z_]+)/.exec(cells[3] ?? '');
+  if (!alias) continue;
+  fn(alias[1]!);
+  if (cells[2]!.endsWith('_batch')) batchIds.add(alias[1]!);
+  if (cells[2]!.endsWith('_with')) withIds.add(alias[1]!);
+}
+assert.equal(batchIds.size, 8);
+assert.equal(withIds.size, 12);
+
+// Given oracle inputs, when using ranges or explicit settings, then the result
+// replays the same reference value. No skipped errors in these task replays.
+const testedBatch = new Set<string>();
+const testedWith = new Set<string>();
+const defaultYaml = fn('SETTINGS_YAML')() as string;
+const special: Record<string, [string, string?]> = {
+  convective_mars: ['HEATING_CONVECTIVE_HEAT_FLUX', 'sutton_graves_mars'],
+  fay_riddell: ['HEATING_FAY_RIDDELL_HEAT_FLUX', 'fay_riddell_1958'],
+  venus_low: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS', 'venus_radiative'],
+  venus_high: ['HEATING_RADIATIVE_HEAT_FLUX_VENUS', 'venus_radiative'],
+};
+for (const [file, mod] of [['entry_dynamics', 'entry'], ['parachute', 'parachute'], ['heating', 'heating'], ['plasma', 'plasma']] as const) {
+  for (const [name, ins, expected] of rows(`tests/data/${file}.tsv`)) {
+    const [id, set] = special[name!] ?? [`${mod}_${name}`.toUpperCase()];
+    if (!batchIds.has(id!) && !withIds.has(id!)) continue;
+    const args = ins!.split(',').map(Number);
+    const value = Number(expected);
+    if (!Number.isFinite(value)) continue;
+    if (batchIds.has(id!)) {
+      const rangeArgs = args.map((v) => [[v], [v]]);
+      const got = fn(id!)(...rangeArgs, set) as number[][];
+      assert.equal(got.length, 2, id);
+      for (const row of got) assert.ok(close(row[0]!, value), `${id} range: ${row[0]} ${value}`);
+      const mixed = fn(id!)(rangeArgs[0]!, ...args.slice(1), set) as number[][];
+      assert.deepEqual(mixed, got, `${id} broadcasting`);
+      testedBatch.add(id!);
+    }
+    if (withIds.has(id!)) {
+      const got = fn(id!)(...args, set ?? defaultYaml) as number;
+      assert.ok(close(got, value), `${id} settings: ${got} ${value}`);
+      testedWith.add(id!);
+    }
+  }
+}
+// The blackout predicate uses the same generated plasma-frequency inputs.
+for (const [name, ins, expected] of rows('tests/data/plasma.tsv')) {
+  if (name !== 'plasma_frequency') continue;
+  const density = Number(ins);
+  const frequency = Number(expected);
+  assert.equal(fn('PLASMA_IS_BLACKED_OUT')(density, frequency / 2, defaultYaml), true);
+  assert.equal(fn('PLASMA_IS_BLACKED_OUT')(density, frequency * 2, defaultYaml), false);
+  testedWith.add('PLASMA_IS_BLACKED_OUT');
+}
+assert.deepEqual([...testedBatch].sort(), [...batchIds].sort());
+assert.deepEqual([...testedWith].sort(), [...withIds].sort());
+
+// Given the exported Settings type, when calling its aliases, then the default,
+// read, apply, named-set and fingerprint operations agree with worksheet calls.
+const settings = new Settings();
+try {
+  assert.equal(settings.yaml(), defaultYaml);
+  assert.equal(typeof settings.fingerprint(), 'bigint');
+  const key = 'standard_gravity';
+  assert.equal(settings.get(key).value, settingsDescribe().find((r) => r[0] === key)![1]);
+  const before = settings.fingerprint();
+  settings.setNamed('constants', 'codata2022_iau2015');
+  assert.equal(settings.fingerprint(), before);
+  assert.equal(settings.applyYaml(defaultYaml) > 0, true);
+  assert.equal(settings.fingerprint(), before);
+} finally {
+  settings.dispose();
+}
+
+// Given generated config cases containing fractions, when setting a worksheet
+// fraction, then values and standard deviations match the core parser.
+let fractions = 0;
+for (const [, form, raw, expected] of rows('spec/config_cases.tsv')) {
+  if (form !== 'yaml' || !expected!.startsWith('ok')) continue;
+  for (const match of unescape(raw!).matchAll(/^  ([a-z][a-z0-9_.]*): (-?\d+)\/(\d+)\s*$/gm)) {
+    const [, key, numerator, denominator] = match;
+    fn('SETTINGS_DEFAULTS')();
+    const reference = Settings.fromYaml(`edl:\n  ${key}: ${numerator}/${denominator}\n`);
+    try {
+      const before = fn('SETTINGS_YAML')();
+      assert.equal(fn('SETTINGS_VALIDATE')(), true);
+      assert.equal(fn('SETTINGS_YAML')(), before);
+      fn('SETTINGS_SET_FRACTION')(key, Number(numerator), Number(denominator));
+      assert.equal(fn('SETTINGS_YAML')(), reference.yaml());
+      if (!key!.endsWith('_sd')) {
+        const got = settingsDescribe().find((r) => r[0] === key)!;
+        assert.equal(got[1], reference.get(key!).value);
+        assert.equal(got[2], reference.get(key!).stdDev);
+        assert.equal(got[3], 'program');
+      }
+      assert.equal(fn('SETTINGS_VALIDATE')(), true);
+      fractions++;
+    } finally {
+      reference.dispose();
+    }
+  }
+}
+assert.ok(fractions > 0, 'no generated fraction case replayed');
+for (const [key, n, d] of [
+  ['standard_gravity', 1, 0], ['standard_gravity', 1, -1],
+  ['standard_gravity', 1, 1 / 2], ['standard_gravity', 2 ** 54, 1],
+  ['standard_gravity', 1, 2 ** 54], ['standard_gravity', 'x', 1],
+  ['standard_gravity', 0, 1], ['unknown_key', 1, 1],
+  ['standard_gravity:\n  vacuum_permittivity', 1, 1],
+] as const) {
+  const before = fn('SETTINGS_YAML')();
+  code(() => fn('SETTINGS_SET_FRACTION')(key, n, d));
+  assert.equal(fn('SETTINGS_YAML')(), before, 'fraction error changed settings');
+}
+fn('SETTINGS_DEFAULTS')();
+console.log(`Excel gap aliases: ${testedBatch.size} ranges, ${testedWith.size} settings, ${fractions} fraction replays`);
+
 console.log(`excel package: ${SPECS.length} functions, ${plain} reference rows, ${unc} uncertain, ${prop} propagate, ${cases} config cases`);

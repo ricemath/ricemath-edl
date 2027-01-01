@@ -14,3 +14,11 @@ export { rate, rate2, u, fp, b, e };
 const loading: Promise<void> = load();
 const bytesLoading: Promise<void> = load(new Uint8Array());
 export { loading, bytesLoading };
+
+const metadataCount: number = Settings.infoCount();
+const metadata: import('./index.js').SettingInfo = Settings.info(0);
+const metadataExact: boolean = metadata.exact;
+const validated: Settings = s.setFraction('standard_gravity', 1n, 3n).validate();
+// @ts-expect-error Fractions use BigInt integers at the WebAssembly i64 boundary.
+s.setFraction('standard_gravity', 1, 3);
+export { metadataCount, metadata, metadataExact, validated };

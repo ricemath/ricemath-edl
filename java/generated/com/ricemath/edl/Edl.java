@@ -172,6 +172,38 @@ public final class Edl {
     public static Uncertain ballisticEntrySpeedU(Options options, Measured entrySpeed, Measured entryAngle, Measured density, Measured scaleHeight, Measured ballisticCoefficient) {
         return Call.uncertain(SPEC_BALLISTIC_ENTRY_SPEED, options, entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient)[0];
     }
+    /**
+     * Array form of {@code ballisticEntrySpeed}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param entrySpeed the column of entry_speed inputs
+     * @param entryAngle the column of entry_angle inputs
+     * @param density the column of density inputs
+     * @param scaleHeight the column of scale_height inputs
+     * @param ballisticCoefficient the column of ballistic_coefficient inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] ballisticEntrySpeedBatch(double[] entrySpeed, double[] entryAngle, double[] density, double[] scaleHeight, double[] ballisticCoefficient) {
+        return ballisticEntrySpeedBatch(Options.NONE, entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient);
+    }
+
+    /**
+     * Array form of {@code ballisticEntrySpeed}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param entrySpeed the column of entry_speed inputs
+     * @param entryAngle the column of entry_angle inputs
+     * @param density the column of density inputs
+     * @param scaleHeight the column of scale_height inputs
+     * @param ballisticCoefficient the column of ballistic_coefficient inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] ballisticEntrySpeedBatch(Options options, double[] entrySpeed, double[] entryAngle, double[] density, double[] scaleHeight, double[] ballisticCoefficient) {
+        return Batch.call("rm_edl_entry_ballistic_entry_speed_batch", "", options, entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient);
+    }
 
     private static final Spec SPEC_BALLISTIC_PEAK_DECELERATION_G = new Spec("ballistic_peak_deceleration_g", 3, 1,
         new String[][] {},
@@ -873,6 +905,36 @@ public final class Edl {
     public static Uncertain convectiveHeatFluxU(Options options, Measured density, Measured speed, Measured noseRadius) {
         return Call.uncertain(SPEC_CONVECTIVE_HEAT_FLUX, options, density, speed, noseRadius)[0];
     }
+    /**
+     * Array form of {@code convectiveHeatFlux}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * <p>A calibration key is required in the options.
+     * @param density the column of density inputs
+     * @param speed the column of speed inputs
+     * @param noseRadius the column of nose_radius inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] convectiveHeatFluxBatch(double[] density, double[] speed, double[] noseRadius) {
+        return convectiveHeatFluxBatch(Options.NONE, density, speed, noseRadius);
+    }
+
+    /**
+     * Array form of {@code convectiveHeatFlux}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * <p>A calibration key is required in the options.
+     * @param options the settings or calibration of the scalar call
+     * @param density the column of density inputs
+     * @param speed the column of speed inputs
+     * @param noseRadius the column of nose_radius inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] convectiveHeatFluxBatch(Options options, double[] density, double[] speed, double[] noseRadius) {
+        return Batch.call("rm_edl_heating_convective_heat_flux_batch", "K", options, density, speed, noseRadius);
+    }
 
     private static final Spec SPEC_FAY_RIDDELL_HEAT_FLUX = new Spec("fay_riddell_heat_flux", 10, 1,
         new String[][] {{"rm_edl_heating_fay_riddell_heat_flux_with", "KDDDDDDDDDDOT"},{"rm_edl_heating_fay_riddell_heat_flux", "DDDDDDDDDDOT"}},
@@ -1436,6 +1498,32 @@ public final class Edl {
     public static Uncertain canopyDiameterU(Options options, Measured dragArea, Measured dragCoefficient) {
         return Call.uncertain(SPEC_CANOPY_DIAMETER, options, dragArea, dragCoefficient)[0];
     }
+    /**
+     * Array form of {@code canopyDiameter}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param dragArea the column of drag_area inputs
+     * @param dragCoefficient the column of drag_coefficient inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] canopyDiameterBatch(double[] dragArea, double[] dragCoefficient) {
+        return canopyDiameterBatch(Options.NONE, dragArea, dragCoefficient);
+    }
+
+    /**
+     * Array form of {@code canopyDiameter}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param dragArea the column of drag_area inputs
+     * @param dragCoefficient the column of drag_coefficient inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] canopyDiameterBatch(Options options, double[] dragArea, double[] dragCoefficient) {
+        return Batch.call("rm_edl_parachute_canopy_diameter_batch", "", options, dragArea, dragCoefficient);
+    }
 
     private static final Spec SPEC_DESCENT_RATE = new Spec("descent_rate", 4, 1,
         new String[][] {{"rm_edl_parachute_descent_rate", "DDDDOT"}},
@@ -1516,6 +1604,36 @@ public final class Edl {
      */
     public static Uncertain descentRateU(Options options, Measured mass, Measured gravity, Measured density, Measured dragArea) {
         return Call.uncertain(SPEC_DESCENT_RATE, options, mass, gravity, density, dragArea)[0];
+    }
+    /**
+     * Array form of {@code descentRate}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param mass the column of mass inputs
+     * @param gravity the column of gravity inputs
+     * @param density the column of density inputs
+     * @param dragArea the column of drag_area inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] descentRateBatch(double[] mass, double[] gravity, double[] density, double[] dragArea) {
+        return descentRateBatch(Options.NONE, mass, gravity, density, dragArea);
+    }
+
+    /**
+     * Array form of {@code descentRate}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param mass the column of mass inputs
+     * @param gravity the column of gravity inputs
+     * @param density the column of density inputs
+     * @param dragArea the column of drag_area inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] descentRateBatch(Options options, double[] mass, double[] gravity, double[] density, double[] dragArea) {
+        return Batch.call("rm_edl_parachute_descent_rate_batch", "", options, mass, gravity, density, dragArea);
     }
 
     private static final Spec SPEC_DRAG_AREA_FOR_RATE = new Spec("drag_area_for_rate", 4, 1,
@@ -1598,6 +1716,36 @@ public final class Edl {
     public static Uncertain dragAreaForRateU(Options options, Measured mass, Measured gravity, Measured density, Measured rate) {
         return Call.uncertain(SPEC_DRAG_AREA_FOR_RATE, options, mass, gravity, density, rate)[0];
     }
+    /**
+     * Array form of {@code dragAreaForRate}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param mass the column of mass inputs
+     * @param gravity the column of gravity inputs
+     * @param density the column of density inputs
+     * @param rate the column of rate inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] dragAreaForRateBatch(double[] mass, double[] gravity, double[] density, double[] rate) {
+        return dragAreaForRateBatch(Options.NONE, mass, gravity, density, rate);
+    }
+
+    /**
+     * Array form of {@code dragAreaForRate}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param mass the column of mass inputs
+     * @param gravity the column of gravity inputs
+     * @param density the column of density inputs
+     * @param rate the column of rate inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] dragAreaForRateBatch(Options options, double[] mass, double[] gravity, double[] density, double[] rate) {
+        return Batch.call("rm_edl_parachute_drag_area_for_rate_batch", "", options, mass, gravity, density, rate);
+    }
 
     private static final Spec SPEC_FILLING_TIME = new Spec("filling_time", 3, 1,
         new String[][] {{"rm_edl_parachute_filling_time", "DDDOT"}},
@@ -1674,6 +1822,34 @@ public final class Edl {
      */
     public static Uncertain fillingTimeU(Options options, Measured fillConstant, Measured nominalDiameter, Measured speed) {
         return Call.uncertain(SPEC_FILLING_TIME, options, fillConstant, nominalDiameter, speed)[0];
+    }
+    /**
+     * Array form of {@code fillingTime}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param fillConstant the column of fill_constant inputs
+     * @param nominalDiameter the column of nominal_diameter inputs
+     * @param speed the column of speed inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] fillingTimeBatch(double[] fillConstant, double[] nominalDiameter, double[] speed) {
+        return fillingTimeBatch(Options.NONE, fillConstant, nominalDiameter, speed);
+    }
+
+    /**
+     * Array form of {@code fillingTime}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param fillConstant the column of fill_constant inputs
+     * @param nominalDiameter the column of nominal_diameter inputs
+     * @param speed the column of speed inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] fillingTimeBatch(Options options, double[] fillConstant, double[] nominalDiameter, double[] speed) {
+        return Batch.call("rm_edl_parachute_filling_time_batch", "", options, fillConstant, nominalDiameter, speed);
     }
 
     private static final Spec SPEC_OPENING_LOAD_G = new Spec("opening_load_g", 5, 1,
@@ -2303,6 +2479,34 @@ public final class Edl {
     public static Uncertain plasmaAttenuationDbPerMU(Options options, Measured electronDensity, Measured frequency, Measured collisionFrequency) {
         return Call.uncertain(SPEC_PLASMA_ATTENUATION_DB_PER_M, options, electronDensity, frequency, collisionFrequency)[0];
     }
+    /**
+     * Array form of {@code plasmaAttenuationDbPerM}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param electronDensity the column of electron_density inputs
+     * @param frequency the column of frequency inputs
+     * @param collisionFrequency the column of collision_frequency inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] plasmaAttenuationDbPerMBatch(double[] electronDensity, double[] frequency, double[] collisionFrequency) {
+        return plasmaAttenuationDbPerMBatch(Options.NONE, electronDensity, frequency, collisionFrequency);
+    }
+
+    /**
+     * Array form of {@code plasmaAttenuationDbPerM}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param electronDensity the column of electron_density inputs
+     * @param frequency the column of frequency inputs
+     * @param collisionFrequency the column of collision_frequency inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] plasmaAttenuationDbPerMBatch(Options options, double[] electronDensity, double[] frequency, double[] collisionFrequency) {
+        return Batch.call("rm_edl_plasma_plasma_attenuation_db_per_m_batch", "S", options, electronDensity, frequency, collisionFrequency);
+    }
 
     private static final Spec SPEC_PLASMA_FREQUENCY = new Spec("plasma_frequency", 1, 1,
         new String[][] {{"rm_edl_plasma_plasma_frequency_with", "SDOT"},{"rm_edl_plasma_plasma_frequency", "DOT"}},
@@ -2371,6 +2575,30 @@ public final class Edl {
      */
     public static Uncertain plasmaFrequencyU(Options options, Measured electronDensity) {
         return Call.uncertain(SPEC_PLASMA_FREQUENCY, options, electronDensity)[0];
+    }
+    /**
+     * Array form of {@code plasmaFrequency}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param electronDensity the column of electron_density inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] plasmaFrequencyBatch(double[] electronDensity) {
+        return plasmaFrequencyBatch(Options.NONE, electronDensity);
+    }
+
+    /**
+     * Array form of {@code plasmaFrequency}. All input arrays have the same length.
+     * <p>Units and input ranges are those of the scalar call. Inputs are unchanged.
+     * <p>An invalid element raises EdlException with its zero-based index in the reason.
+     * <p>Correlation matrices are not supported by batch calls.
+     * @param options the settings or calibration of the scalar call
+     * @param electronDensity the column of electron_density inputs
+     * @return a new result array, empty for empty inputs
+     */
+    public static double[] plasmaFrequencyBatch(Options options, double[] electronDensity) {
+        return Batch.call("rm_edl_plasma_plasma_frequency_batch", "S", options, electronDensity);
     }
 
     private static final Spec SPEC_PLASMA_REFRACTIVE_INDEX = new Spec("plasma_refractive_index", 3, 2,

@@ -1,0 +1,404 @@
+{
+  "batches": [
+    {
+      "inputs": [
+        11000.0,
+        -0.11344640137963143,
+        0.01,
+        7200.0,
+        300.0
+      ],
+      "name": "ballistic_entry_speed",
+      "options": {},
+      "value": 3810.8592786294407
+    },
+    {
+      "inputs": [
+        7800.0,
+        -1.5,
+        0.0001,
+        8000.0,
+        120.0
+      ],
+      "name": "ballistic_entry_speed",
+      "options": {},
+      "value": 7773.978208871272
+    },
+    {
+      "inputs": [
+        11000.0,
+        -0.3,
+        0.0,
+        7200.0,
+        300.0
+      ],
+      "name": "ballistic_entry_speed",
+      "options": {},
+      "value": 11000.0
+    },
+    {
+      "inputs": [
+        0.0001,
+        5000.0,
+        1.0
+      ],
+      "name": "convective_heat_flux",
+      "options": {
+        "calibration": "sutton_graves_mars"
+      },
+      "value": 228750.0
+    },
+    {
+      "inputs": [
+        0.0025,
+        6500.0,
+        0.35
+      ],
+      "name": "convective_heat_flux",
+      "options": {
+        "calibration": "sutton_graves_mars"
+      },
+      "value": 4247438.915848185
+    },
+    {
+      "inputs": [
+        0.0001,
+        7500.0,
+        0.5
+      ],
+      "name": "convective_heat_flux",
+      "options": {
+        "calibration": "tr_r376_air"
+      },
+      "value": 1043051.2562332964
+    },
+    {
+      "inputs": [
+        0.003,
+        11000.0,
+        1.2
+      ],
+      "name": "convective_heat_flux",
+      "options": {
+        "calibration": "tr_r376_air"
+      },
+      "value": 11634692.840754528
+    },
+    {
+      "inputs": [
+        100.0,
+        9.80665,
+        1.225,
+        40.0
+      ],
+      "name": "descent_rate",
+      "options": {},
+      "value": 6.3267007877046675
+    },
+    {
+      "inputs": [
+        80.0,
+        3.71,
+        0.02,
+        120.0
+      ],
+      "name": "descent_rate",
+      "options": {},
+      "value": 15.726834816113932
+    },
+    {
+      "inputs": [
+        100.0,
+        9.80665,
+        1.225,
+        6.3267007877
+      ],
+      "name": "drag_area_for_rate",
+      "options": {},
+      "value": 40.00000000005902
+    },
+    {
+      "inputs": [
+        80.0,
+        3.71,
+        0.02,
+        60.0
+      ],
+      "name": "drag_area_for_rate",
+      "options": {},
+      "value": 8.244444444444444
+    },
+    {
+      "inputs": [
+        40.0,
+        0.8
+      ],
+      "name": "canopy_diameter",
+      "options": {},
+      "value": 7.978845608028654
+    },
+    {
+      "inputs": [
+        1200.0,
+        0.62
+      ],
+      "name": "canopy_diameter",
+      "options": {},
+      "value": 49.64206485142633
+    },
+    {
+      "inputs": [
+        8.0,
+        10.0,
+        40.0
+      ],
+      "name": "filling_time",
+      "options": {},
+      "value": 2.0
+    },
+    {
+      "inputs": [
+        6.5,
+        19.7,
+        150.0
+      ],
+      "name": "filling_time",
+      "options": {},
+      "value": 0.8536666666666667
+    },
+    {
+      "inputs": [
+        1e+18
+      ],
+      "name": "plasma_frequency",
+      "options": {},
+      "value": 8978662811.33423
+    },
+    {
+      "inputs": [
+        1000000000000.0
+      ],
+      "name": "plasma_frequency",
+      "options": {},
+      "value": 8978662.81133423
+    },
+    {
+      "inputs": [
+        3e+19
+      ],
+      "name": "plasma_frequency",
+      "options": {},
+      "value": 49178161580.0051
+    },
+    {
+      "inputs": [
+        1e+17,
+        2287500000.0,
+        1000000000.0
+      ],
+      "name": "plasma_attenuation_db_per_m",
+      "options": {},
+      "value": 305.58198493095523
+    },
+    {
+      "inputs": [
+        1e+16,
+        2287500000.0,
+        300000000.0
+      ],
+      "name": "plasma_attenuation_db_per_m",
+      "options": {},
+      "value": 0.7276290830855237
+    },
+    {
+      "inputs": [
+        2e+18,
+        1575420000.0,
+        5000000000.0
+      ],
+      "name": "plasma_attenuation_db_per_m",
+      "options": {},
+      "value": 2106.0377333021966
+    }
+  ],
+  "blackout": [
+    {
+      "flag": 1,
+      "inputs": [
+        1e+17,
+        1000000000.0
+      ]
+    },
+    {
+      "flag": 0,
+      "inputs": [
+        1000000000000.0,
+        10000000000.0
+      ]
+    },
+    {
+      "flag": 0,
+      "inputs": [
+        0.0,
+        1000000000.0
+      ]
+    }
+  ],
+  "ellipse": {
+    "covariance": [
+      [
+        4.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "k": 2.0,
+    "values": [
+      4.2020059792309175,
+      2.5185602534995306,
+      0.39269908169872414,
+      0.8646647167633873
+    ]
+  },
+  "invalid": {
+    "bad_covariance": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "frequency": 1,
+    "mach": "nan",
+    "negative_density": -1,
+    "pressure": 1,
+    "scale": 1,
+    "short_covariance": [
+      [
+        1
+      ]
+    ],
+    "unit_fraction": [
+      1
+    ],
+    "unknown_keys": [
+      "unknown"
+    ]
+  },
+  "limits": {
+    "checks": [
+      {
+        "flags": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "inputs": [
+          1.0,
+          500.0
+        ]
+      },
+      {
+        "flags": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "inputs": [
+          0.3,
+          900.0
+        ]
+      },
+      {
+        "flags": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "inputs": [
+          0.5,
+          800.0
+        ]
+      },
+      {
+        "flags": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "inputs": [
+          2.0,
+          100.0
+        ]
+      }
+    ],
+    "values": [
+      0.5,
+      2.0,
+      100.0,
+      800.0
+    ]
+  },
+  "mixture": {
+    "fractions": [
+      0.5,
+      0.5
+    ],
+    "keys": [
+      "tr_r376_co2",
+      "tr_r376_n2"
+    ],
+    "values": [
+      0.11579011515750015,
+      0.0
+    ]
+  },
+  "settings_fraction": [
+    "constants.electron_mass",
+    1,
+    1
+  ],
+  "wind": {
+    "inputs": [
+      [
+        1000.0,
+        2000.0,
+        500.0
+      ],
+      [
+        5.0,
+        6.0,
+        7.0
+      ],
+      [
+        3.0,
+        -4.0,
+        10.0
+      ],
+      [
+        1.0,
+        2.0,
+        -6.0
+      ]
+    ],
+    "values": [
+      -19.047619047618923,
+      438.0952380952381,
+      604.7619047619047
+    ]
+  }
+}
