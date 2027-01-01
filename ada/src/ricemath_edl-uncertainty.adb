@@ -96,16 +96,20 @@ package body Ricemath_Edl.Uncertainty is
       return Var;
    end Sum_Variance;
 
-   function Uncertainty_Scale (Gradient, Std_Devs : Real_Array; N : Positive) return Long_Float is
+   function Uncertainty_Scale
+     (Gradient, Std_Devs : Real_Array; N : Positive; Valid : out Boolean) return Long_Float
+   is
       Scale : Long_Float := 0.0;
    begin
+      Valid := True;
       for I in 1 .. N loop
          declare
             Contribution : constant Long_Float := Gradient (Gradient'First + I - 1)
               * Std_Devs (Std_Devs'First + I - 1);
          begin
             if not Is_Finite (Contribution) then
-               return Long_Float'Last;
+               Valid := False;
+               return 0.0;
             end if;
             Scale := Long_Float'Max (Scale, abs Contribution);
          end;
@@ -154,9 +158,10 @@ package body Ricemath_Edl.Uncertainty is
          R.Std_Dev := Ada.Numerics.Long_Elementary_Functions.Sqrt (Long_Float'Max (Var, 0.0));
       else
          declare
-            Scale : constant Long_Float := Uncertainty_Scale (Gradient, Std_Devs, N);
+            Scale_Valid : Boolean;
+            Scale : constant Long_Float := Uncertainty_Scale (Gradient, Std_Devs, N, Scale_Valid);
          begin
-            if Scale = Long_Float'Last or else Scale = 0.0 then
+            if not Scale_Valid or else Scale = 0.0 then
                R.Status := Unavailable;
                R.Reason := Names.To_Bounded_String ("the uncertainty is not finite");
                return R;
