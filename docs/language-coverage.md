@@ -83,6 +83,7 @@ this brings back lines of finished functions.
 | r | plasma_debye_length | the name is debye_length() (optional settings argument) |
 | r | plasma_electron_density | the name is electron_density() (optional settings argument) |
 | r | plasma_ionization_fraction | the name is ionization_fraction() (optional settings argument) |
+| r | plasma_is_blacked_out | the name is is_blacked_out() (optional settings argument) |
 | r | plasma_layer_attenuation_db | the name is layer_attenuation_db() (optional settings argument) |
 | r | plasma_plasma_attenuation_db_per_m | the name is plasma_attenuation_db_per_m() (optional settings argument) |
 | r | plasma_plasma_attenuation_db_per_m_batch | the name is plasma_attenuation_db_per_m() (numeric vectors, with scalar recycling) |

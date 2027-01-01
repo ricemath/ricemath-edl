@@ -20,4 +20,3 @@ parachute_descent_rate_propagate
 parachute_drag_area_for_rate_propagate
 parachute_filling_time_propagate
 parachute_opening_load_propagate
-plasma_is_blacked_out
