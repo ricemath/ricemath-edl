@@ -1,6 +1,8 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+# Sampling must replay the seed; it is not a security operation.
+"tools/random_check.py" = ["S311"]
 "tools/check_exact_numbers.py" = ["ANN201", "ANN202", "D103", "D401", "E501", "E741", "PERF401", "PLC0415", "PT018", "Q003"]
 "tools/check_excel_xll.py" = ["ANN001", "ANN201", "D103", "E402", "E501", "FURB167", "S603", "S607"]
 "tools/check_python_readme.py" = ["D103", "PLC0415"]
