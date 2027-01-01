@@ -238,6 +238,24 @@ package body Entry_Tests is
               = Ok, "correlated");
       Assert (Rel (Plus.Std_Dev, abs (Alone.Gradient (1) * 1000.0 + Alone.Gradient (2) * 0.01)) < 1.0E-12,
               "full correlation adds the terms");
+      declare
+         Names_2 : constant Name_Array :=
+           [Names.To_Bounded_String ("first"), Names.To_Bounded_String ("second")];
+         Open_2 : constant Flag_Array := [False, False];
+         Zero_Deviation : constant Uncertain_Result :=
+           Finish (0.0, [1.0E200, 1.0], [1.0, 1.0], [0.0, 1.0], No_Correlation, 0.0, Names_2, Open_2);
+         Cancelled : constant Uncertain_Result :=
+           Finish (0.0, [1.0E200, 1.0E200], [1.0, 1.0], [1.0, 1.0], [[1.0, -0.5], [-0.5, 1.0]],
+                   0.0, Names_2, Open_2);
+         Ordinary : constant Uncertain_Result :=
+           Finish (0.0, [3.0, 4.0], [1.0, 1.0], [1.0, 1.0], No_Correlation, 0.0, Names_2, Open_2);
+      begin
+         Assert (Zero_Deviation.Status = Ok and then Zero_Deviation.Std_Dev = 1.0,
+                 "zero deviation skips overflowing term");
+         Assert (Cancelled.Status = Ok and then abs (Cancelled.Std_Dev / 1.0E200 - 1.0) < 1.0E-12,
+                 "scaled correlated cancellation");
+         Assert (Ordinary.Status = Ok and then Ordinary.Std_Dev = 5.0, "ordinary uncertainty");
+      end;
       Assert (Ballistic_Coefficient_U ((1000.0, 1.0), (1.2, 0.0), (3.5, 0.0)).Status = Ok, "bc_u");
       Assert (Ballistic_Entry_Speed_U ((11000.0, 1.0), (-0.1, 0.0), (0.01, 0.0), (7200.0, 0.0), (300.0, 0.0)).Status = Ok,
               "bes_u");

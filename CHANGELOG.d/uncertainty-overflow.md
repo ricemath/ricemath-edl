@@ -1,0 +1,1 @@
+- Uncertainty propagation now scales non-finite covariance sums or reports the uncertainty as unavailable, instead of returning zero.

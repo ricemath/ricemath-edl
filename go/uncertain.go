@@ -223,10 +223,49 @@ func propagate(value float64, gradient, values, stdDevs []float64, correlation [
 			case i == j:
 				r = 1
 			}
+			if r == 0 {
+				continue
+			}
 			variance += gradient[i] * gradient[j] * stdDevs[i] * stdDevs[j] * r
 		}
 	}
-	out := Uncertain{Value: value, StdDev: math.Sqrt(math.Max(variance, 0))}
+	stdDev := 0.0
+	if isFinite(variance) {
+		stdDev = math.Sqrt(math.Max(variance, 0))
+	} else {
+		scale := 0.0
+		for i := 0; i < n; i++ {
+			contribution := gradient[i] * stdDevs[i]
+			if !isFinite(contribution) {
+				return Propagated{}, &UncertainError{Kind: KindUnavailable, Reason: "the uncertainty is not finite"}
+			}
+			scale = math.Max(scale, math.Abs(contribution))
+		}
+		if scale == 0 {
+			return Propagated{}, &UncertainError{Kind: KindUnavailable, Reason: "the uncertainty is not finite"}
+		}
+		scaledVariance := extraVar / scale / scale
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				r := 0.0
+				switch {
+				case correlation != nil:
+					r = correlation[i][j]
+				case i == j:
+					r = 1
+				}
+				if stdDevs[i] == 0 || stdDevs[j] == 0 || r == 0 {
+					continue
+				}
+				scaledVariance += (gradient[i] * stdDevs[i] / scale) * (gradient[j] * stdDevs[j] / scale) * r
+			}
+		}
+		if !isFinite(scaledVariance) {
+			return Propagated{}, &UncertainError{Kind: KindUnavailable, Reason: "the uncertainty is not finite"}
+		}
+		stdDev = scale * math.Sqrt(math.Max(scaledVariance, 0))
+	}
+	out := Uncertain{Value: value, StdDev: stdDev}
 	for i := 0; i < n; i++ {
 		if stdDevs[i] > 0 && ranges[i].nearLimit(values[i], stdDevs[i]) {
 			out.Warning = &Warning{Kind: WarnNearLimit, Input: names[i]}
