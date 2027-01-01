@@ -24,7 +24,7 @@ def venus(rho, v, r, high):
 
 
 def venus_flux(rho, v, r):
-    """The two-part Venus relation: upper part from 10028 m/s."""
+    """Return the two-part Venus relation: the upper part is used from 10028 m/s."""
     return venus(rho, v, r, v >= 10028)
 
 
