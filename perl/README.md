@@ -151,9 +151,35 @@ Import a name (`use Math::RiceMath::Edl qw(canopy_diameter)`) or the tag `:all`.
 | `recession_depth(heat_load, effective_heat_of_ablation, density)` | J/m^2, J/kg, kg/m^3; result m |
 | `shock_standoff_ratio(mach, a, b)` | 1, 1, 1; result 1 |
 
+## Arrays and records
+
+The batch calls take one array reference for each scalar input, in the same order.
+They return a new array reference. All input arrays must have equal lengths; empty
+arrays return an empty result. Inputs are unchanged on success or failure. A C batch
+error has a zero based `bad_index` method as well as `kind`, `argument` and `reason`.
+
+| Function | Inputs and result |
+| --- | --- |
+| `ballistic_entry_speed_batch(entry_speed, entry_angle, density, scale_height, ballistic_coefficient)` | Arrays in m/s, rad, kg/m^3, m, kg/m^2; result m/s |
+| `convective_heat_flux_batch(density, speed, nose_radius, {calibration => 'key'})` | Arrays in kg/m^3, m/s, m; result W/m^2; calibration is required |
+| `canopy_diameter_batch(drag_area, drag_coefficient)` | Arrays in m^2, 1; result m |
+| `descent_rate_batch(mass, gravity, density, drag_area)` | Arrays in kg, m/s^2, kg/m^3, m^2; result m/s |
+| `drag_area_for_rate_batch(mass, gravity, density, rate)` | Arrays in kg, m/s^2, kg/m^3, m/s; result m^2 |
+| `filling_time_batch(fill_constant, nominal_diameter, speed)` | Arrays in 1, m, m/s; result s |
+| `plasma_attenuation_db_per_m_batch(electron_density, frequency, collision_frequency)` | Arrays in 1/m^3, Hz, 1/s; result dB/m; optional `{settings => $settings}` |
+| `plasma_frequency_batch(electron_density)` | Array in 1/m^3; result Hz; optional `{settings => $settings}` |
+| `mixture_coefficient(keys, mass_fractions)` | Array of calibration key strings and array of mass fractions; returns an `Uncertain` coefficient with `value` and `std_dev` |
+| `within_deployment_limits(mach, dynamic_pressure_pa, limits)` | Limits hash: `mach_min`, `mach_max`, `dynamic_pressure_min_pa`, `dynamic_pressure_max_pa`; returns a hash with `mach_min`, `mach_max`, `dynamic_pressure_min`, `dynamic_pressure_max`, `all` flags |
+| `wind_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s)` | Four equal length arrays; returns a hash with `east_m`, `north_m`, `time_s` |
+| `landing_ellipse(covariance_m2, k)` | Two by two covariance matrix (array of two array references), scale k; returns a hash with `major_m`, `minor_m`, `angle_rad`, `share_inside` |
+| `is_blacked_out(electron_density, frequency)` | 1/m^3, Hz; returns 0 or 1 with the package defaults; `{settings => $settings}` supplies explicit settings |
+
+These calls use the same exception type as scalar calls. They have no input uncertainty
+options; `mixture_coefficient` returns the uncertainty of its calibration coefficients.
+
 ## Release notes
 
-- 0.1.0: first version. The functions of the table, the settings calls, the uncertain form and the correlation form. The array (batch) calls and the budget calls are not in this version. The package is not in a registry; install it from the source folder.
+- 0.1.0: first version. The functions of the table, the settings calls, the uncertain form and the correlation form. Array (batch) calls, mixture coefficients, deployment limits, wind drift, landing ellipses and blackout flags are available. Budget calls are not in this version. The package is not in a registry; install it from the source folder.
 
 ## Licence
 

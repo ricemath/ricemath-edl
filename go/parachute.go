@@ -201,3 +201,39 @@ func LandingEllipse(covariance [2][2]float64, k float64) (Ellipse, error) {
 		Angle: math.Atan2(2*b, a-d) / 2, ShareInside: share,
 	}, nil
 }
+
+// DescentRateBatch writes one DescentRate result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+func DescentRateBatch(mass, gravity, density, dragArea []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"mass", mass}, {"gravity", gravity}, {"density", density}, {"drag_area", dragArea}}, func(i int) (float64, error) {
+		return DescentRate(mass[i], gravity[i], density[i], dragArea[i])
+	})
+}
+
+// DragAreaForRateBatch writes one DragAreaForRate result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+func DragAreaForRateBatch(mass, gravity, density, rate []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"mass", mass}, {"gravity", gravity}, {"density", density}, {"rate", rate}}, func(i int) (float64, error) {
+		return DragAreaForRate(mass[i], gravity[i], density[i], rate[i])
+	})
+}
+
+// CanopyDiameterBatch writes one CanopyDiameter result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+func CanopyDiameterBatch(dragArea, dragCoefficient []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"drag_area", dragArea}, {"drag_coefficient", dragCoefficient}}, func(i int) (float64, error) {
+		return CanopyDiameter(dragArea[i], dragCoefficient[i])
+	})
+}
+
+// FillingTimeBatch writes one FillingTime result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+func FillingTimeBatch(fillConstant, nominalDiameter, speed []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"fill_constant", fillConstant}, {"nominal_diameter", nominalDiameter}, {"speed", speed}}, func(i int) (float64, error) {
+		return FillingTime(fillConstant[i], nominalDiameter[i], speed[i])
+	})
+}

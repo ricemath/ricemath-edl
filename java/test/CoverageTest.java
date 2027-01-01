@@ -59,7 +59,7 @@ public final class CoverageTest {
         T.equal(Edl.SPECS.size() + Edl.NOT_WRITTEN.size(), found + Edl.NOT_WRITTEN.size(), "table count");
         // each function without an uncertain form is a method of Edl too (no test counts it)
         for (String name : all) {
-            if (name.endsWith("_u") || name.endsWith("_propagate") || name.endsWith("_batch") || name.endsWith("_with")
+            if (name.endsWith("_u") || name.endsWith("_propagate") || name.endsWith("_with")
                 || all.contains(name + "_u")) {
                 continue;
             }

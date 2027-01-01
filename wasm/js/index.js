@@ -114,6 +114,21 @@ export class Settings {
     registry?.register(this, [this.ptr, this.len], this);
     try { run((sc, d) => check(x.rm_edl_settings_default(this.ptr, d), d)); } catch (e) { this.dispose(); throw e; }
   }
+  /** The number of entries in the static settings metadata. */
+  static infoCount() { return ready().rm_edl_settings_info_count(); }
+  /** Metadata at a zero-based index: key, unit, citation, locator, text and exact. */
+  static info(index) {
+    if (!Number.isInteger(index) || index < 0 || index > 0xffffffff) {
+      throw new EdlError('badArgument', 3, 'index', 'index must be an unsigned 32-bit integer');
+    }
+    return run((sc, d) => {
+      const o = sc.alloc(44);
+      check(ready().rm_edl_settings_info(index, o, d), d);
+      const v = view();
+      const text = (offset) => str(v.getUint32(o + offset, true), v.getUint32(o + offset + 4, true));
+      return { key: text(0), unit: text(8), citation: text(16), locator: text(24), text: text(32), exact: v.getInt32(o + 40, true) !== 0 };
+    });
+  }
   static fromYaml(text) { const s = new Settings(); try { s.applyYaml(text); } catch (e) { s.dispose(); throw e; } return s; }
   static fromEnvText(text) { const s = new Settings(); try { s.applyEnvText(text); } catch (e) { s.dispose(); throw e; } return s; }
   dispose() { if (this.ptr) { registry?.unregister(this); X.rm_edl_wasm_free(this.ptr, this.len); this.ptr = 0; } }
@@ -141,6 +156,25 @@ export class Settings {
   /** Sets a number with its standard deviation (default 0). */
   set(key, value, stdDev = 0) {
     run((sc, d) => { const [kp, kl] = sc.text(key); check(ready().rm_edl_settings_set(this.live(), kp, kl, value, stdDev, d), d); });
+    return this;
+  }
+  /** Sets an exact fraction using BigInt integers, each at most 2^53 in magnitude. */
+  setFraction(key, numerator, denominator) {
+    // Validate before the wasm i64 conversion, which otherwise wraps oversized BigInts.
+    const limit = 2n ** 53n;
+    if (typeof numerator !== 'bigint' || typeof denominator !== 'bigint'
+      || numerator < -limit || numerator > limit || denominator < 1n || denominator > limit) {
+      throw new EdlError('badNumber', 32, key, 'fraction needs BigInt integers within the exact range and a positive denominator');
+    }
+    run((sc, d) => {
+      const [kp, kl] = sc.text(key);
+      check(ready().rm_edl_settings_set_fraction(this.live(), kp, kl, numerator, denominator, d), d);
+    });
+    return this;
+  }
+  /** Checks that every setting is finite and in its range. */
+  validate() {
+    run((sc, d) => check(ready().rm_edl_settings_validate(this.live(), d), d));
     return this;
   }
   /** Selects a named set for a set field. */

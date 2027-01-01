@@ -113,15 +113,14 @@ func ConfigCases(root string) ([]ConfigCase, error) {
 
 // Function is a function name of the C header with its module and its forms.
 type Function struct {
-	Module, Name                string
-	HasWith, HasU, HasPropagate bool
+	Module, Name                          string
+	HasWith, HasU, HasPropagate, HasBatch bool
 }
 
 var decl = regexp.MustCompile(`rm_edl_(entry|heating|parachute|plasma)_(\w+?)\(`)
 
 // Header reads the function names of capi/include/ricemath_edl.h. A function is listed once, under its
-// plain name, with a flag for each form that the header has (_with, _u, _propagate). The array forms
-// (_batch) are not listed.
+// plain name, with a flag for each form that the header has (_with, _u, _propagate, _batch).
 func Header(root string) ([]Function, error) {
 	text, err := os.ReadFile(filepath.Join(root, "capi", "include", "ricemath_edl.h"))
 	if err != nil {
@@ -153,9 +152,6 @@ func Header(root string) ([]Function, error) {
 	var out []Function
 	for _, k := range order {
 		b, suf := base(k)
-		if suf == "_batch" {
-			continue
-		}
 		i, ok := index[b]
 		if !ok {
 			mod, name, _ := strings.Cut(b, ".")
@@ -164,6 +160,8 @@ func Header(root string) ([]Function, error) {
 			out = append(out, Function{Module: mod, Name: name})
 		}
 		switch suf {
+		case "_batch":
+			out[i].HasBatch = true
 		case "_with":
 			out[i].HasWith = true
 		case "_u":

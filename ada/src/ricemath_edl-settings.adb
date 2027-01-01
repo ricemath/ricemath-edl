@@ -68,6 +68,8 @@ package body Ricemath_Edl.Settings is
       return (Status => Ok, Value => Value, others => <>);
    end Set;
 
+   function Info_Count return Natural is (D.Count);
+
    function Validate (S : Settings_Type) return Result is
    begin
       for I in S'Range loop

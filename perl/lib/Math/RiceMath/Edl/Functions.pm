@@ -259,4 +259,39 @@ sub radiative_heat_flux_venus { return Math::RiceMath::Edl::_call($SPECS{radiati
 sub recession_depth { return Math::RiceMath::Edl::_call($SPECS{recession_depth}, @_); }
 sub shock_standoff_ratio { return Math::RiceMath::Edl::_call($SPECS{shock_standoff_ratio}, @_); }
 
+our %BATCH = (
+    ballistic_entry_speed_batch => ['rm_edl_entry_ballistic_entry_speed_batch', 5, ''],
+    convective_heat_flux_batch => ['rm_edl_heating_convective_heat_flux_batch', 3, 'K'],
+    canopy_diameter_batch => ['rm_edl_parachute_canopy_diameter_batch', 2, ''],
+    descent_rate_batch => ['rm_edl_parachute_descent_rate_batch', 4, ''],
+    drag_area_for_rate_batch => ['rm_edl_parachute_drag_area_for_rate_batch', 4, ''],
+    filling_time_batch => ['rm_edl_parachute_filling_time_batch', 3, ''],
+    plasma_attenuation_db_per_m_batch => ['rm_edl_plasma_plasma_attenuation_db_per_m_batch', 3, 'S'],
+    plasma_frequency_batch => ['rm_edl_plasma_plasma_frequency_batch', 1, 'S'],
+);
+
+our %SPECIAL = (
+    mixture_coefficient => 'rm_edl_heating_mixture_coefficient',
+    within_deployment_limits => 'rm_edl_parachute_within_deployment_limits',
+    wind_drift => 'rm_edl_parachute_wind_drift',
+    landing_ellipse => 'rm_edl_parachute_landing_ellipse',
+    is_blacked_out => 'rm_edl_plasma_is_blacked_out',
+);
+our $BLACKOUT_WITH = 'rm_edl_plasma_is_blacked_out_with';
+our @EXTRA_NAMES = sort (keys %BATCH, keys %SPECIAL);
+
+sub ballistic_entry_speed_batch { return Math::RiceMath::Edl::_batch($BATCH{ballistic_entry_speed_batch}, @_); }
+sub convective_heat_flux_batch { return Math::RiceMath::Edl::_batch($BATCH{convective_heat_flux_batch}, @_); }
+sub canopy_diameter_batch { return Math::RiceMath::Edl::_batch($BATCH{canopy_diameter_batch}, @_); }
+sub descent_rate_batch { return Math::RiceMath::Edl::_batch($BATCH{descent_rate_batch}, @_); }
+sub drag_area_for_rate_batch { return Math::RiceMath::Edl::_batch($BATCH{drag_area_for_rate_batch}, @_); }
+sub filling_time_batch { return Math::RiceMath::Edl::_batch($BATCH{filling_time_batch}, @_); }
+sub plasma_attenuation_db_per_m_batch { return Math::RiceMath::Edl::_batch($BATCH{plasma_attenuation_db_per_m_batch}, @_); }
+sub plasma_frequency_batch { return Math::RiceMath::Edl::_batch($BATCH{plasma_frequency_batch}, @_); }
+sub mixture_coefficient { return Math::RiceMath::Edl::_mixture_coefficient($SPECIAL{mixture_coefficient}, @_); }
+sub within_deployment_limits { return Math::RiceMath::Edl::_within_deployment_limits($SPECIAL{within_deployment_limits}, @_); }
+sub wind_drift { return Math::RiceMath::Edl::_wind_drift($SPECIAL{wind_drift}, @_); }
+sub landing_ellipse { return Math::RiceMath::Edl::_landing_ellipse($SPECIAL{landing_ellipse}, @_); }
+sub is_blacked_out { return Math::RiceMath::Edl::_is_blacked_out($SPECIAL{is_blacked_out}, @_); }
+
 1;

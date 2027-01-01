@@ -720,3 +720,12 @@ func ShockStandoffRatioPropagate(values, stdDevs []float64, correlation [][]floa
 	return propagateCore(3, standoffCore, values, stdDevs, correlation,
 		[]interval{open(1, inf), positive, open(math.Inf(-1), inf)}, []string{"mach", "a", "b"})
 }
+
+// ConvectiveHeatFluxBatch writes one ConvectiveHeatFlux result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+func ConvectiveHeatFluxBatch(density, speed, noseRadius []float64, set ConvectiveSet, out []float64) error {
+	return runBatch(out, []batchInput{{"density", density}, {"speed", speed}, {"nose_radius", noseRadius}}, func(i int) (float64, error) {
+		return ConvectiveHeatFlux(density[i], speed[i], noseRadius[i], set)
+	})
+}

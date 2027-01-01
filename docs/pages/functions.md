@@ -255,9 +255,17 @@ When not to use this: a parachute that carries a person, or any jump. Use the da
 
 The package `com.ricemath.edl` has each function with an uncertain form as a static method of `Edl`: `Edl.plasmaFrequency(density)` gives a `double`, `Edl.plasmaFrequencyU(Measured)` gives an `Uncertain`. The inputs, units and results are those of this page; `java/README.md` lists them.
 
+Java also has eight native array methods: `ballisticEntrySpeedBatch`, `convectiveHeatFluxBatch`,
+`canopyDiameterBatch`, `descentRateBatch`, `dragAreaForRateBatch`, `fillingTimeBatch`,
+`plasmaAttenuationDbPerMBatch` and `plasmaFrequencyBatch`. Each takes one `double[]` per scalar input
+and returns a new `double[]` with the same result bits as the scalar calls. Arrays must have equal
+lengths; empty inputs give an empty result. The overload with `Options` supplies plasma settings or
+the required convective heating calibration key. See [Java batch calls](../../java/README.md#functions-with-arrays-and-records)
+for errors and input order.
+
 ## Go
 
-The Go library (`go/`) has the modules `plasma` and `parachute` with the forms `Name` and `NameWith` (PascalCase names), and the modules `heating` and `entry` with the forms `Name`, `NameWith` (where the Rust function has one), `NameU` and `NamePropagate` (where the Rust function has them). The uncertain forms of `plasma` and `parachute` are open. The array calls (`_batch`) are not in Go: use a loop.
+The Go library (`go/`) has the modules `plasma` and `parachute` with the forms `Name` and `NameWith` (PascalCase names), and the modules `heating` and `entry` with the forms `Name`, `NameWith` (where the Rust function has one), `NameU` and `NamePropagate` (where the Rust function has them). The uncertain forms of `plasma` and `parachute` are open. The array calls are `BallisticEntrySpeedBatch`, `ConvectiveHeatFluxBatch`, `PlasmaAttenuationDbPerMBatch`, `PlasmaFrequencyBatch`, `DescentRateBatch`, `DragAreaForRateBatch`, `CanopyDiameterBatch` and `FillingTimeBatch`. They take slices and write into the caller's output slice; see [Go batch calls](../../go/README.md#batch-calls) for signatures and errors.
 
 ## Batch calls
 
@@ -315,6 +323,13 @@ The package `ricemath.edl` in `matlab/` has the functions of this page that take
 ## Other languages
 
 The functions of this page are also in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`, package `Math::RiceMath::Edl`), with the same names, units and errors.
+Perl also has eight array calls (`ballistic_entry_speed_batch`, `convective_heat_flux_batch`,
+`canopy_diameter_batch`, `descent_rate_batch`, `drag_area_for_rate_batch`, `filling_time_batch`,
+`plasma_attenuation_db_per_m_batch`, `plasma_frequency_batch`) and the record or flag calls
+`mixture_coefficient`, `within_deployment_limits`, `wind_drift`, `landing_ellipse` and
+`is_blacked_out`. Their argument and result forms are in [the Perl page](../../perl/README.md#arrays-and-records).
+
+
 Fortran: each function has the same name in the Fortran package `ricemath_edl` (`fortran/README.md`), for plain numbers and for `measured` numbers.
 
 Python also exposes `mixture_coefficient(components)`, `within_deployment_limits(mach, dynamic_pressure, limits)`,

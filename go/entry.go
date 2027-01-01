@@ -644,3 +644,12 @@ func EntryCorridor(model EntryModel, search CorridorSearch) (Corridor, error) {
 	}
 	return Corridor{Steepest: steepest, Shallowest: shallowest}, nil
 }
+
+// BallisticEntrySpeedBatch writes one BallisticEntrySpeed result per element into out.
+// Inputs must have the length of out; invalid elements become NaN and the first error is returned.
+// Use disjoint slices or identical input and output slices; shifted overlaps are not supported.
+func BallisticEntrySpeedBatch(entrySpeed, entryAngle, density, scaleHeight, ballisticCoefficient []float64, out []float64) error {
+	return runBatch(out, []batchInput{{"entry_speed", entrySpeed}, {"entry_angle", entryAngle}, {"density", density}, {"scale_height", scaleHeight}, {"ballistic_coefficient", ballisticCoefficient}}, func(i int) (float64, error) {
+		return BallisticEntrySpeed(entrySpeed[i], entryAngle[i], density[i], scaleHeight[i], ballisticCoefficient[i])
+	})
+}
