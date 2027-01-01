@@ -20,7 +20,7 @@ import struct
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -476,13 +476,13 @@ class Reference:
     """One line of tools/random_reference.d/: an independent calculation or `none`."""
 
     function: str
-    function_call: object  # callable taking mpmath numbers; None for a `none` line
+    function_call: Any  # callable taking mpmath numbers; None for a `none` line
     relative: float
     absolute: float
     reason: str = ""
 
 
-def load_mpmath(importer: object = importlib.import_module) -> object:
+def load_mpmath(importer: Any = importlib.import_module) -> Any:
     """Return mpmath 1.3.0 or raise ImportError; a missing tool is never a skip."""
     try:
         module = importer("mpmath")
@@ -493,7 +493,7 @@ def load_mpmath(importer: object = importlib.import_module) -> object:
     return module
 
 
-def resolve_callable(module: object, spec: str) -> object:
+def resolve_callable(module: Any, spec: str) -> Any:
     """Resolve `name`, `name[key]` (an item) or `name(key)` (a factory call)."""
     match = re.fullmatch(r"(\w+)(?:\[(\w+)\]|\((\w+)\))?", spec)
     if match is None:
@@ -508,7 +508,7 @@ def resolve_callable(module: object, spec: str) -> object:
 def load_references(root: Path) -> dict[str, tuple[Reference, tuple[str, ...]]]:
     """Read every PROGRAM.tsv; import each program as a module, so it writes no file."""
     refs: dict[str, tuple[Reference, tuple[str, ...]]] = {}
-    modules: dict[str, object] = {}
+    modules: dict[str, Any] = {}
     for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
         for row in rows(path):
             name = row["function"]
@@ -524,6 +524,9 @@ def load_references(root: Path) -> dict[str, tuple[Reference, tuple[str, ...]]]:
             program = root / "tools/oracle" / row["program"]
             if row["program"] not in modules:
                 spec = importlib.util.spec_from_file_location("ref_" + program.stem, program)
+                if spec is None or spec.loader is None:
+                    message = f"cannot import {program}"
+                    raise ValueError(message)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 modules[row["program"]] = module
@@ -542,7 +545,7 @@ class ReferenceSetup:
     exports: dict
     sources: tuple
     refs: dict
-    mpmath: object
+    mpmath: Any
 
 
 def reference_cases(setup: ReferenceSetup, export: Export, entry: tuple,
@@ -552,12 +555,15 @@ def reference_cases(setup: ReferenceSetup, export: Export, entry: tuple,
     ranges, examples, modes, _ = setup.sources
     names = [p.name for p in export.inputs]
     done = 0
+    values: list[Value] = []
+    status = 0
     for _ in range(run.count):
         for _attempt in range(MAX_ATTEMPTS):
-            values = draw_inputs(export, rng, (ranges, examples, modes))
-            if values is None:
+            drawn = draw_inputs(export, rng, (ranges, examples, modes))
+            if drawn is None:
                 message = f"no inputs for {export.name}"
                 raise ValueError(message)
+            values = drawn
             status, result = setup.backend.call(export, values)
             if status == 0:
                 break
@@ -610,7 +616,7 @@ def reference_run(setup: ReferenceSetup, seed: int, count: int, *, complete: boo
     return run
 
 
-def self_test_reference(backend: object, exports: dict, sources: tuple) -> int:
+def self_test_reference(backend: Any, exports: dict, sources: tuple) -> int:
     """Prove that a wrong reference exits 1 with full diagnostics, and a missing tool fails."""
     try:
         mpmath = load_mpmath()
