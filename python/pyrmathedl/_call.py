@@ -269,7 +269,8 @@ def drift_call(columns: tuple[Sequence[float], ...]) -> WindDrift:
     count = len(columns[0])
     if any(len(column) != count for column in columns):
         message = "layer arrays must have equal lengths"
-        raise EdlError("LengthMismatch", key="layers", reason=message)
+        kind = "LengthMismatch"
+        raise EdlError(kind, key="layers", reason=message)
     args = [(C.c_double * count)(*column) for column in columns]
     out = _Drift()
     _record_call("rm_edl_parachute_wind_drift", [*args, C.c_size_t(count)], out)
@@ -288,8 +289,7 @@ def ellipse_call(covariance: Sequence[Sequence[float]], k: float) -> LandingElli
 def blackout_call(density: float, frequency: float, settings: Settings | None) -> bool:
     """Use the resolved Python settings, including the module settings object."""
     out = C.c_int32()
-    resolved = _resolve(settings)
-    pointer = C.cast(resolved._ptr, C.c_void_p)
+    pointer = C.cast(_build("S", settings, None)[0], C.c_void_p)
     _record_call("rm_edl_plasma_is_blacked_out_with",
                  [pointer, C.c_double(density), C.c_double(frequency)], out)
     return bool(out.value)
