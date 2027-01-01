@@ -13,9 +13,6 @@ this brings back lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
-| python | plasma_is_blacked_out | the name is is_blacked_out |
-=======
 | ada | entry_ballistic_entry_speed_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
 | ada | heating_convective_heat_flux_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
 | ada | parachute_canopy_diameter_batch | an array call is a loop over the scalar function in Ada, which has the same result for each element and no unchecked array pointer |
@@ -74,4 +71,4 @@ this brings back lines of finished functions.
 | go | settings_fingerprint | the name is `Settings.Fingerprint` |
 | go | settings_info_count | the name is `len(SettingsInfo())` |
 | go | settings_yaml | the name is `Settings.YAML` |
->>>>>>> d20dfa735a8aab0bf76e32da80a136a67eba6c4a
+| python | plasma_is_blacked_out | the name is is_blacked_out |
