@@ -113,6 +113,7 @@ const [, numerator, denominator] = /set_fraction\(key, (-?\d+), (-?\d+)\)/.exec(
 const [, value, stdDev] = /value: ([^,]+), std_dev: ([^ }]+)/.exec(fractionResult);
 const fractionSettings = new Settings();
 const fractionBlocks = blocksInUse();
+fractionSettings.set('standard_gravity', Number(value), Number(value));
 assert.equal(fractionSettings.setFraction('standard_gravity', BigInt(numerator), BigInt(denominator)), fractionSettings);
 assert.deepEqual(fractionSettings.get('standard_gravity'), { value: Number(value), stdDev: Number(stdDev) });
 assert.equal(fractionSettings.validate(), fractionSettings);
