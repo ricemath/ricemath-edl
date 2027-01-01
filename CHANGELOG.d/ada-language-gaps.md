@@ -1,0 +1,1 @@
+- `ada/` has `Settings.Info_Count`; `docs/language-coverage.md` gives the reason for the 14 other Ada gaps (array calls, text config, exact fractions).

@@ -6,8 +6,6 @@
 //! status is that of the plain function for the first such element and `bad_index` (may be null) gets its
 //! index. After any other error `out` is unchanged. The feature `simd` of the root crate gives the same bits.
 
-#![expect(clippy::multiple_unsafe_ops_per_block, reason = "numeric code")]
-
 use super::{
     Fail, RM_EDL_INTERNAL, RM_EDL_LENGTH_MISMATCH, Res, RmEdlDetail, Settings, convective_set,
     guard, null, settings_ref, slice_of,
