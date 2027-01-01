@@ -318,7 +318,7 @@ Each function of the C header is a `CALL "rm_edl_<module>_<name>"` in COBOL, wit
 
 ## MATLAB and GNU Octave
 
-The package `ricemath.edl` in `matlab/` has the functions of this page that take numbers, with the same names and argument names. Arrays work element by element. With two outputs the second is the uncertain result. See `matlab/README.md` for each function with its inputs and units.
+The package `ricemath.edl` in `matlab/` has the functions of this page that take numbers, with the same names and argument names. Arrays work element by element. With two outputs the second is the uncertain result. See `matlab/README.md` for each function with its inputs and units. Record calls for mixtures, deployment limits, wind drift and landing ellipses, and the logical blackout check, are also available; the README lists their fields.
 
 ## Other languages
 
