@@ -29,14 +29,28 @@ export class EdlError extends Error {
   constructor(kind: string, code: number, argument: string, reason: string, line?: number, start?: number, end?: number);
 }
 
+/** Static metadata for a numeric setting or named set. */
+export interface SettingInfo {
+  key: string;
+  unit: string;
+  citation: string;
+  locator: string;
+  text: string;
+  exact: boolean;
+}
+
 export class Settings {
   constructor();
+  static infoCount(): number;
+  static info(index: number): SettingInfo;
   static fromYaml(text: string): Settings;
   static fromEnvText(text: string): Settings;
   applyYaml(text: string): number;
   applyEnvText(text: string): number;
   get(key: string): { value: number; stdDev: number };
   set(key: string, value: number, stdDev?: number): this;
+  setFraction(key: string, numerator: bigint, denominator: bigint): this;
+  validate(): this;
   setNamed(key: string, setKey: string): this;
   yaml(): string;
   fingerprint(): bigint;

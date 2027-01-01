@@ -40,6 +40,17 @@ The name is `RICEMATH_EDL_` and the key in capitals; each `.` is written as two 
 
 Later calls replace earlier values. A call that returns an error changes nothing.
 
+## JavaScript and TypeScript
+
+The WebAssembly package (`wasm/js/`) exposes `Settings.infoCount()` and
+`Settings.info(index)` for metadata in the settings table order. Each entry has
+`key`, `unit`, `citation`, `locator`, `text` and a boolean `exact`.
+Call `s.setFraction(key, numerator, denominator)` with `BigInt` integers to set an
+exact fraction with zero standard deviation. The numerator has magnitude at most
+2^53; the denominator is between 1 and 2^53. Call `s.validate()` to check every
+setting. Both instance methods return `s` and throw `EdlError` on failure.
+See [the JavaScript package](../../wasm/js/README.md) for the full API.
+
 ## Written text and fingerprint
 
 `settings.yaml()` writes the full settings as text. `Settings::from_yaml` of that text gives equal settings. `settings.fingerprint()` is a 64-bit FNV-1a number of the text; use it to name a set of settings in a paper or a log. It is not a security hash.
