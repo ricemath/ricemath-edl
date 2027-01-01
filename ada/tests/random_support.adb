@@ -50,7 +50,7 @@ package body Random_Support is
                   elsif F'Length > 2 and then F (F'First .. F'First + 1) = "i:" then
                      Row (Count) := (Kind => 'i', I => Long_Long_Integer'Value (F (F'First + 2 .. F'Last)),
                                      others => <>);
-                  elsif F'Length = 37 and then F (F'First .. F'First + 1) = "u:" then
+                  elsif F'Length = 39 and then F (F'First .. F'First + 1) = "u:" then
                      Row (Count) := (Kind => 'u', A => Hex (F (F'First + 4 .. F'First + 19)),
                                      B => Hex (F (F'First + 23 .. F'Last)), others => <>);
                   else
