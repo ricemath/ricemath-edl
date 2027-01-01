@@ -12,3 +12,8 @@ Accuracy: the replay test checks every numeric output against existing generated
 No Rust results, formulas, coefficients or C declarations changed.
 
 Left out: uncertainty propagation forms for records; the C header has no such calls.
+
+The assistant catalogue describes these five Python names. Generate its examples with
+`python3 -I tools/oracle/python_assistant.py`; the inputs come from the existing plain
+API oracle rows. The Rust catalogue contract checks that every plain Python function
+has an entry, and the assistant check replays each example.
