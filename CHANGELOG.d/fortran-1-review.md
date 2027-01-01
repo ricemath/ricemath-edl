@@ -1,0 +1,1 @@
+- Skip the optional Fortran replay test when running from the unpacked Rust crate, which does not contain the Fortran package.

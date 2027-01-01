@@ -329,8 +329,12 @@ Perl also has eight array calls (`ballistic_entry_speed_batch`, `convective_heat
 `mixture_coefficient`, `within_deployment_limits`, `wind_drift`, `landing_ellipse` and
 `is_blacked_out`. Their argument and result forms are in [the Perl page](../../perl/README.md#arrays-and-records).
 
+Fortran: scalar functions use the same name for plain and `measured` inputs in `ricemath_edl`. The eight `_batch` subroutines, `mixture_coefficient`, `within_deployment_limits`, `wind_drift` and `landing_ellipse` use plain inputs. See [Fortran functions](../../fortran/README.md#functions) for their signatures and result types.
 
-Fortran: each function has the same name in the Fortran package `ricemath_edl` (`fortran/README.md`), for plain numbers and for `measured` numbers.
+Python also exposes `mixture_coefficient(components)`, `within_deployment_limits(mach, dynamic_pressure, limits)`,
+`wind_drift(layer_heights, descent_rates, wind_east, wind_north)`, `landing_ellipse(covariance, k)` and
+`is_blacked_out(electron_density, frequency, settings=...)`. See [Python records and arrays](../../python/README.md#records-and-arrays)
+for their result fields and units. The `settings=` argument selects the blackout C `_with` form.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

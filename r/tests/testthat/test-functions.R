@@ -106,7 +106,7 @@ test_that("one invalid input for each function gives a ricemath_edl_error", {
   expect_gte(length(fns), 31L)
   for (name in fns) {
     f <- get(name, asNamespace("ricemathedl"))
-    n <- length(setdiff(names(formals(f)), c("std_dev", "calibration", "settings")))
+    n <- length(setdiff(names(formals(f)), c("std_dev", "calibration", "settings", "correlation")))
     key <- if (name %in% names(keyed)) keyed[[name]] else NULL
     x <- c(NaN, rep(1, n - 1L))
     err <- tryCatch(run(f, x, key), error = function(e) e)

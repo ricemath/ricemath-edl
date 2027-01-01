@@ -1,8 +1,10 @@
 """Tests of the generated functions: reference replay, exact input, invalid input, uncertain form."""
 # pyright: reportAttributeAccessIssue=false, reportCallIssue=false, reportGeneralTypeIssues=false
+import ast
 import ctypes as C
 import inspect
 import math
+import re
 import struct
 import sys
 import unittest
@@ -59,6 +61,49 @@ class Replay(unittest.TestCase):
                 self.assertAlmostEqual(got, value, delta=abs(value) * 1e-12 + 1e-300)
                 count += 1
         self.assertGreater(count, 30)
+
+    def test_structured_reference_rows(self) -> None:
+        """Given oracle calls, when Python replays them, then all record fields agree."""
+        expected_names = {"mixture_coefficient", "within_deployment_limits",
+                          "wind_drift", "landing_ellipse", "is_blacked_out"}
+        seen = set()
+        for line in (ROOT / "tests/data/plain_api.tsv").read_text().splitlines():
+            call, result = line.split("\t", 1)
+            name = call.split("(", 1)[0]
+            if name not in expected_names:
+                continue
+            with self.subTest(name=name):
+                body = call[len(name) + 1:-1]
+                if name == "mixture_coefficient":
+                    gases = re.findall(r"(TR_R376_\w+), ([\d.]+)", body)
+                    got = P.mixture_coefficient([(key.lower(), float(v)) for key, v in gases])
+                    want = [float(v) for v in re.findall(r": ([\d.e+-]+)", result)]
+                    actual = [float(got), got.std_dev]
+                elif name == "within_deployment_limits":
+                    mach, pressure, _ = body.split(", ")
+                    # The fixture passes every limit; construct inclusive bounds at its inputs.
+                    limits = P.DeploymentLimits(float(mach), float(mach),
+                                                float(pressure), float(pressure))
+                    got = P.within_deployment_limits(float(mach), float(pressure), limits)
+                    actual = list(got[:-1])
+                    want = [v == "true" for v in re.findall(r": (true|false)", result)]
+                    assert got.all
+                elif name == "is_blacked_out":
+                    args = ast.literal_eval("(" + body + ")")
+                    want = result == "Ok(true)"
+                    assert P.is_blacked_out(*args) is want
+                    assert P.is_blacked_out(*args, settings=P.Settings()) is want
+                    seen.add(name)
+                    continue
+                else:
+                    args = ast.literal_eval("(" + body.replace("&", "") + ")")
+                    actual = list(getattr(P, name)(*args))
+                    want = [float(v) for v in re.findall(r": ([\d.e+-]+)", result)]
+                assert len(actual) == len(want)
+                for got, value in zip(actual, want, strict=True):
+                    assert abs(got - value) <= abs(value) * 1e-12 + 1e-300
+                seen.add(name)
+        assert seen == expected_names
 
     def test_bits_of_the_c_call(self):
         det, out = N.Detail(), C.c_double(0)
@@ -135,7 +180,9 @@ class Forms(unittest.TestCase):
 class Invalid(unittest.TestCase):
     def test_one_invalid_input_for_each_function(self):
         for name in P.functions.__all__:
-            if name.endswith("_batch"):  # tested in test_batch_describe.py
+            if name.endswith("_batch") or name in {
+                    "mixture_coefficient", "within_deployment_limits", "wind_drift",
+                    "landing_ellipse", "is_blacked_out"}:
                 continue
             fn = getattr(P, name)
             params = [p for p in inspect.signature(fn).parameters.values()
@@ -150,6 +197,49 @@ class Invalid(unittest.TestCase):
                     fn(*([math.nan] + [1.0] * (len(params) - 1)), **kw)
                 with self.assertRaises(P.EdlError):
                     fn(*([P.Measured(math.nan, 0.0)] + [1.0] * (len(params) - 1)), **kw)
+
+    def test_record_errors_and_boundaries(self) -> None:
+        """Given malformed records, when called, then Python reports validation errors."""
+        calls = [
+            lambda: P.mixture_coefficient([]),
+            lambda: P.mixture_coefficient([("unknown_set", 1)]),
+            lambda: P.mixture_coefficient([("tr_r376_co2", math.nan)]),
+            lambda: P.mixture_coefficient([("tr_r376_co2", -1)]),
+            lambda: P.wind_drift([], [], [], []),
+            lambda: P.wind_drift([1], [], [1], [1]),
+            lambda: P.wind_drift([1], [0], [1], [1]),
+            lambda: P.wind_drift([1], [1], [math.nan], [1]),
+            lambda: P.landing_ellipse([[1]], 1),
+            lambda: P.landing_ellipse([[1, 0], [0, 1]], 0),
+            lambda: P.landing_ellipse([[1, 1], [0, 1]], 1),
+            lambda: P.landing_ellipse([[1, 2], [2, 1]], 1),
+            lambda: P.is_blacked_out(math.nan, 1),
+            lambda: P.is_blacked_out(1, 0),
+            lambda: P.within_deployment_limits(1, 1, P.DeploymentLimits(2, 1, 0, 1)),
+            lambda: P.within_deployment_limits(math.nan, 1, P.DeploymentLimits(0, 1, 0, 1)),
+        ]
+        for call in calls:
+            with self.subTest(call=call):
+                try:
+                    call()
+                except P.EdlError:
+                    pass
+                else:
+                    self.fail("expected EdlError")
+        limits = P.DeploymentLimits(0, 1, 0, 1)
+        for mach, pressure, flags in ((0, 0, (True,) * 5), (1, 1, (True,) * 5),
+                                      (2, 1, (True, False, True, True, False)),
+                                      (1, 2, (True, True, True, False, False))):
+            assert P.within_deployment_limits(mach, pressure, limits) == flags
+        density = next(x[0] for name, x, _, _ in rows() if name == "plasma_frequency")
+        frequency = P.plasma_frequency(density)
+        assert P.is_blacked_out(density, frequency) is False
+        assert P.is_blacked_out(density, frequency / 2) is True
+        settings = P.Settings()
+        settings.set("vacuum_permittivity", settings.get("vacuum_permittivity") * 4)
+        assert P.is_blacked_out(density, frequency, settings=settings) is False
+        assert P.is_blacked_out(density, frequency * 3 / 4, settings=settings) is False
+        assert P.is_blacked_out(density, frequency * 3 / 4) is True
 
     def test_negative_std_dev(self):
         with self.assertRaises(P.EdlError):

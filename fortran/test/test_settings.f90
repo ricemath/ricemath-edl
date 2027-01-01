@@ -51,8 +51,14 @@ program test_settings
     end if
   end do
   call check(cases > 0, 'config_cases.tsv has cases')
+  call s%validate(stat=st)
+  call check(st == 0, "validate replayed settings")
   ! the calls of the package
+  call t%validate(stat=st)
+  call check(st == 0, "validate uninitialised defaults")
   call t%init()
+  call t%validate(stat=st)
+  call check(st == 0, "validate initialised defaults")
   call t%set('constants.speed_of_light', 3.0e8_dp, stat=st)
   call check(st == 0, 'set')
   yaml = t%yaml(stat=st)
