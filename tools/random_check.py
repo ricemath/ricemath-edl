@@ -23,7 +23,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "rm_edl_"
@@ -482,7 +483,9 @@ class Reference:
     reason: str = ""
 
 
-def load_mpmath(importer: Any = importlib.import_module) -> Any:
+def load_mpmath(
+    importer: Callable[[str], ModuleType] = importlib.import_module,
+) -> ModuleType:
     """Return mpmath 1.3.0 or raise ImportError; a missing tool is never a skip."""
     try:
         module = importer("mpmath")
@@ -493,7 +496,7 @@ def load_mpmath(importer: Any = importlib.import_module) -> Any:
     return module
 
 
-def resolve_callable(module: Any, spec: str) -> Any:
+def resolve_callable(module: ModuleType, spec: str) -> Callable[..., object]:
     """Resolve `name`, `name[key]` (an item) or `name(key)` (a factory call)."""
     match = re.fullmatch(r"(\w+)(?:\[(\w+)\]|\((\w+)\))?", spec)
     if match is None:
@@ -616,14 +619,14 @@ def reference_run(setup: ReferenceSetup, seed: int, count: int, *, complete: boo
     return run
 
 
-def self_test_reference(backend: Any, exports: dict, sources: tuple) -> int:
+def self_test_reference(backend: Backend, exports: dict, sources: tuple) -> int:
     """Prove that a wrong reference exits 1 with full diagnostics, and a missing tool fails."""
     try:
         mpmath = load_mpmath()
     except ImportError as error:
         print(error)
         return 1
-    backend.wrong = False
+    vars(backend)["wrong"] = False
     plain = {"test": exports["test"]}
     right = {"test": (Reference("test", lambda x: x * x, 1e-12, 0.0), ("x",))}
     wrong = {"test": (Reference("test", lambda x: x * x * 1.001, 1e-12, 0.0), ("x",))}
