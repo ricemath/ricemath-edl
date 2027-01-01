@@ -48,7 +48,7 @@ convective_heat_flux_enthalpy(stagnation_pressure, nose_radius, stagnation_entha
 convective_heat_flux(density, speed, nose_radius, std_dev = NULL, calibration = NULL)
 fay_riddell_heat_flux(rho_e, mu_e, rho_w, mu_w, h_e, h_w, h_dissociation, prandtl, lewis, velocity_gradient, std_dev = NULL, calibration = NULL)
 newtonian_velocity_gradient(nose_radius, p_e, p_inf, rho_e, std_dev = NULL)
-radiative_equilibrium_temperature(heat_flux, emissivity, std_dev = NULL, settings = NULL)
+radiative_equilibrium_temperature(heat_flux, emissivity, std_dev = NULL, settings = NULL, correlation = NULL)
 radiative_heat_flux_venus(density, speed, nose_radius, std_dev = NULL, calibration = NULL)
 recession_depth(heat_load, effective_heat_of_ablation, density, std_dev = NULL)
 shock_standoff_ratio(mach, a, b, std_dev = NULL)
@@ -56,22 +56,23 @@ canopy_diameter(drag_area, drag_coefficient, std_dev = NULL)
 descent_rate(mass, gravity, density, drag_area, std_dev = NULL)
 drag_area_for_rate(mass, gravity, density, rate, std_dev = NULL)
 filling_time(fill_constant, nominal_diameter, speed, std_dev = NULL)
-opening_load_g(dynamic_pressure, drag_area, opening_load_factor, load_reduction_factor, mass, std_dev = NULL, settings = NULL)
+opening_load_g(dynamic_pressure, drag_area, opening_load_factor, load_reduction_factor, mass, std_dev = NULL, settings = NULL, correlation = NULL)
 opening_load(dynamic_pressure, drag_area, opening_load_factor, load_reduction_factor, std_dev = NULL)
-critical_electron_density(frequency, std_dev = NULL, settings = NULL)
-debye_length(temperature, electron_density, std_dev = NULL, settings = NULL)
-electron_density(temperature, pressure, ionization_energy_ev, partition_ratio, std_dev = NULL, settings = NULL)
-ionization_fraction(temperature, pressure, ionization_energy_ev, partition_ratio, std_dev = NULL, settings = NULL)
-layer_attenuation_db(electron_density, frequency, collision_frequency, thickness, std_dev = NULL, settings = NULL)
-plasma_attenuation_db_per_m(electron_density, frequency, collision_frequency, std_dev = NULL, settings = NULL)
-plasma_frequency(electron_density, std_dev = NULL, settings = NULL)
-plasma_refractive_index(electron_density, frequency, collision_frequency, std_dev = NULL, settings = NULL)
+critical_electron_density(frequency, std_dev = NULL, settings = NULL, correlation = NULL)
+debye_length(temperature, electron_density, std_dev = NULL, settings = NULL, correlation = NULL)
+electron_density(temperature, pressure, ionization_energy_ev, partition_ratio, std_dev = NULL, settings = NULL, correlation = NULL)
+ionization_fraction(temperature, pressure, ionization_energy_ev, partition_ratio, std_dev = NULL, settings = NULL, correlation = NULL)
+layer_attenuation_db(electron_density, frequency, collision_frequency, thickness, std_dev = NULL, settings = NULL, correlation = NULL)
+plasma_attenuation_db_per_m(electron_density, frequency, collision_frequency, std_dev = NULL, settings = NULL, correlation = NULL)
+plasma_frequency(electron_density, std_dev = NULL, settings = NULL, correlation = NULL)
+plasma_refractive_index(electron_density, frequency, collision_frequency, std_dev = NULL, settings = NULL, correlation = NULL)
 }
 \arguments{
 \item{...}{The physical inputs, SI units; the names are in the usage.}
 \item{std_dev}{NULL, or the standard deviation of the inputs: a named list or named numeric vector, or one number per input in the order of the arguments.}
 \item{calibration}{The key of a calibration set (functions with a calibration).}
 \item{settings}{A settings object, or NULL for the default settings.}
+\item{correlation}{An input correlation matrix; with std_dev, returns gradients too.}
 }
 \value{A numeric vector, a complex vector or an uncertain number.}
 \details{
