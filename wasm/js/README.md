@@ -28,7 +28,9 @@ In a browser, serve the package files together and use `await load()`.
 - Give an object with the Rust argument names, or plain arguments in the same order.
 - Give `{ value, stdDev }` for an argument and the result is `{ value, stdDev, warning }`.
 - Add `set: 'key'` (a set key) or `settings: s` to the object, or as the last plain argument, to choose a set or the settings.
-- `Settings` has `get`, `set`, `setNamed`, `fromYaml`, `fromEnvText`, `yaml` and `fingerprint` (a `BigInt`). Call `dispose()` when you are done.
+- `Settings` has `get`, `set`, `setFraction`, `setNamed`, `validate`, `fromYaml`, `fromEnvText`, `yaml` and `fingerprint` (a `BigInt`). Call `dispose()` when you are done.
+- `Settings.infoCount()` gives the number of settings metadata entries. `Settings.info(index)` reads one entry at a zero-based index, with `key`, `unit`, `citation`, `locator`, `text` and the boolean `exact`.
+- `s.setFraction(key, numerator, denominator)` takes two `BigInt` integers (for example `s.setFraction('standard_gravity', 7n, 3n)`), each at most 2^53 in magnitude, with a positive denominator. It sets zero standard deviation. `s.validate()` checks every setting. Both return `s` and throw `EdlError` on failure.
 - An error is an `EdlError` with `kind`, `argument` and `reason`. The memory goes back after each call, also after an error.
 - Not in this version: the batch calls, the propagate calls with a correlation and the budget calls (they are in `functions.js` as open).
 
