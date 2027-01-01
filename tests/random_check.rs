@@ -91,7 +91,7 @@ fn empty_table_fails_gate_step() {
         .expect("make stand-in executable");
     let path = std::env::var_os("PATH").expect("the test needs the standard tools on PATH");
     let search = std::env::join_paths(
-        std::iter::once(directory.clone()).chain(std::env::split_paths(&path)),
+        core::iter::once(directory.clone()).chain(std::env::split_paths(&path)),
     )
     .expect("join the stand-in PATH");
     let output = Command::new("/bin/sh")
@@ -105,4 +105,21 @@ fn empty_table_fails_gate_step() {
     fs::remove_dir(&directory).expect("remove stand-in directory");
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("table has no case"));
+}
+
+#[test]
+fn every_excluded_header_export_has_a_reason() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/parts.py").exists() {
+        return;
+    }
+    let output = Command::new("python3")
+        .args(["-I", "tools/random_check.py", "--list-not-drawn"])
+        .current_dir(root)
+        .output()
+        .expect("python3 is required for the random checker");
+    assert!(output.status.success());
+    let listed = std::fs::read(root.join("tools/random_inputs.d/not-drawn.tsv"))
+        .expect("every excluded function needs a maintained reason");
+    assert_eq!(output.stdout, listed);
 }
