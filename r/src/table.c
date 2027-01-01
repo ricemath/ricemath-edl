@@ -148,6 +148,14 @@ static int u_radiative_equilibrium_temperature(const rm_edl_settings *s, const u
     return rm_edl_heating_radiative_equilibrium_temperature_u(s, in, out, d);
 }
 
+static int g_radiative_equilibrium_temperature(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_heating_radiative_equilibrium_temperature_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 static int p_radiative_heat_flux_venus_k(const rm_edl_settings *s, const uint8_t *k, size_t kl,
     const double *x, double *o, rm_edl_detail_t *d)
 {
@@ -267,6 +275,14 @@ static int u_opening_load_g(const rm_edl_settings *s, const uint8_t *k, size_t k
     return rm_edl_parachute_opening_load_g_u(s, in, out, d);
 }
 
+static int g_opening_load_g(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_parachute_opening_load_g_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 static int p_opening_load_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
     const double *x, double *o, rm_edl_detail_t *d)
 {
@@ -295,6 +311,14 @@ static int u_critical_electron_density(const rm_edl_settings *s, const uint8_t *
     return rm_edl_plasma_critical_electron_density_u(s, in, out, d);
 }
 
+static int g_critical_electron_density(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_critical_electron_density_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 static int p_debye_length_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
     const double *x, double *o, rm_edl_detail_t *d)
 {
@@ -307,6 +331,14 @@ static int u_debye_length(const rm_edl_settings *s, const uint8_t *k, size_t kl,
 {
     (void)s; (void)k; (void)kl;
     return rm_edl_plasma_debye_length_u(s, in, out, d);
+}
+
+static int g_debye_length(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_debye_length_propagate(s, x, sd, corr, out, gradient, d);
 }
 
 static int p_electron_density_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
@@ -323,6 +355,14 @@ static int u_electron_density(const rm_edl_settings *s, const uint8_t *k, size_t
     return rm_edl_plasma_electron_density_u(s, in, out, d);
 }
 
+static int g_electron_density(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_electron_density_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 static int p_ionization_fraction_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
     const double *x, double *o, rm_edl_detail_t *d)
 {
@@ -335,6 +375,14 @@ static int u_ionization_fraction(const rm_edl_settings *s, const uint8_t *k, siz
 {
     (void)s; (void)k; (void)kl;
     return rm_edl_plasma_ionization_fraction_u(s, in, out, d);
+}
+
+static int g_ionization_fraction(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_ionization_fraction_propagate(s, x, sd, corr, out, gradient, d);
 }
 
 static int p_layer_attenuation_db_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
@@ -351,6 +399,14 @@ static int u_layer_attenuation_db(const rm_edl_settings *s, const uint8_t *k, si
     return rm_edl_plasma_layer_attenuation_db_u(s, in, out, d);
 }
 
+static int g_layer_attenuation_db(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_layer_attenuation_db_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 static int p_plasma_attenuation_db_per_m_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
     const double *x, double *o, rm_edl_detail_t *d)
 {
@@ -363,6 +419,14 @@ static int u_plasma_attenuation_db_per_m(const rm_edl_settings *s, const uint8_t
 {
     (void)s; (void)k; (void)kl;
     return rm_edl_plasma_plasma_attenuation_db_per_m_u(s, in, out, d);
+}
+
+static int g_plasma_attenuation_db_per_m(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_plasma_attenuation_db_per_m_propagate(s, x, sd, corr, out, gradient, d);
 }
 
 static int p_plasma_frequency_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
@@ -379,6 +443,14 @@ static int u_plasma_frequency(const rm_edl_settings *s, const uint8_t *k, size_t
     return rm_edl_plasma_plasma_frequency_u(s, in, out, d);
 }
 
+static int g_plasma_frequency(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_plasma_frequency_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 static int p_plasma_refractive_index_n(const rm_edl_settings *s, const uint8_t *k, size_t kl,
     const double *x, double *o, rm_edl_detail_t *d)
 {
@@ -393,37 +465,45 @@ static int u_plasma_refractive_index(const rm_edl_settings *s, const uint8_t *k,
     return rm_edl_plasma_plasma_refractive_index_u(s, in, out, d);
 }
 
+static int g_plasma_refractive_index(const rm_edl_settings *s, const uint8_t *k, size_t kl,
+    const double *x, const double *sd, const double *corr,
+    rm_edl_uncertain_t *out, double *gradient, rm_edl_detail_t *d)
+{
+    (void)s; (void)k; (void)kl;
+    return rm_edl_plasma_plasma_refractive_index_propagate(s, x, sd, corr, out, gradient, d);
+}
+
 const edl_function edl_functions[] = {
-    {"ballistic_coefficient", 3, 1, 0, 0, NULL, NULL, NULL, u_ballistic_coefficient},
-    {"ballistic_entry_speed", 5, 1, 0, 0, NULL, NULL, NULL, u_ballistic_entry_speed},
-    {"ballistic_peak_deceleration_g", 3, 1, 0, 1, NULL, NULL, NULL, u_ballistic_peak_deceleration_g},
-    {"ballistic_peak_deceleration", 3, 1, 0, 0, NULL, NULL, NULL, u_ballistic_peak_deceleration},
-    {"ballistic_peak_density", 3, 1, 0, 0, NULL, NULL, NULL, u_ballistic_peak_density},
-    {"ballistic_peak_speed", 1, 1, 0, 0, NULL, NULL, NULL, u_ballistic_peak_speed},
-    {"glide_range", 4, 1, 0, 0, NULL, NULL, NULL, u_glide_range},
-    {"glide_speed", 6, 1, 0, 0, NULL, NULL, NULL, u_glide_speed},
-    {"ablated_mass_per_area", 2, 1, 0, 0, NULL, p_ablated_mass_per_area_n, NULL, u_ablated_mass_per_area},
-    {"convective_heat_flux_enthalpy", 4, 1, 1, 0, NULL, NULL, p_convective_heat_flux_enthalpy_k, u_convective_heat_flux_enthalpy},
-    {"convective_heat_flux", 3, 1, 1, 0, NULL, NULL, p_convective_heat_flux_k, u_convective_heat_flux},
-    {"fay_riddell_heat_flux", 10, 1, 1, 0, "fay_riddell_1958", p_fay_riddell_heat_flux_n, p_fay_riddell_heat_flux_k, u_fay_riddell_heat_flux},
-    {"newtonian_velocity_gradient", 4, 1, 0, 0, NULL, p_newtonian_velocity_gradient_n, NULL, u_newtonian_velocity_gradient},
-    {"radiative_equilibrium_temperature", 2, 1, 0, 1, NULL, p_radiative_equilibrium_temperature_n, NULL, u_radiative_equilibrium_temperature},
-    {"radiative_heat_flux_venus", 3, 1, 1, 0, "venus_radiative", p_radiative_heat_flux_venus_n, p_radiative_heat_flux_venus_k, u_radiative_heat_flux_venus},
-    {"recession_depth", 3, 1, 0, 0, NULL, p_recession_depth_n, NULL, u_recession_depth},
-    {"shock_standoff_ratio", 3, 1, 0, 0, NULL, p_shock_standoff_ratio_n, NULL, u_shock_standoff_ratio},
-    {"canopy_diameter", 2, 1, 0, 0, NULL, p_canopy_diameter_n, NULL, u_canopy_diameter},
-    {"descent_rate", 4, 1, 0, 0, NULL, p_descent_rate_n, NULL, u_descent_rate},
-    {"drag_area_for_rate", 4, 1, 0, 0, NULL, p_drag_area_for_rate_n, NULL, u_drag_area_for_rate},
-    {"filling_time", 3, 1, 0, 0, NULL, p_filling_time_n, NULL, u_filling_time},
-    {"opening_load_g", 5, 1, 0, 1, NULL, p_opening_load_g_n, NULL, u_opening_load_g},
-    {"opening_load", 4, 1, 0, 0, NULL, p_opening_load_n, NULL, u_opening_load},
-    {"critical_electron_density", 1, 1, 0, 1, NULL, p_critical_electron_density_n, NULL, u_critical_electron_density},
-    {"debye_length", 2, 1, 0, 1, NULL, p_debye_length_n, NULL, u_debye_length},
-    {"electron_density", 4, 1, 0, 1, NULL, p_electron_density_n, NULL, u_electron_density},
-    {"ionization_fraction", 4, 1, 0, 1, NULL, p_ionization_fraction_n, NULL, u_ionization_fraction},
-    {"layer_attenuation_db", 4, 1, 0, 1, NULL, p_layer_attenuation_db_n, NULL, u_layer_attenuation_db},
-    {"plasma_attenuation_db_per_m", 3, 1, 0, 1, NULL, p_plasma_attenuation_db_per_m_n, NULL, u_plasma_attenuation_db_per_m},
-    {"plasma_frequency", 1, 1, 0, 1, NULL, p_plasma_frequency_n, NULL, u_plasma_frequency},
-    {"plasma_refractive_index", 3, 2, 0, 1, NULL, p_plasma_refractive_index_n, NULL, u_plasma_refractive_index},
+    {"ballistic_coefficient", 3, 1, 0, 0, NULL, NULL, NULL, u_ballistic_coefficient, NULL},
+    {"ballistic_entry_speed", 5, 1, 0, 0, NULL, NULL, NULL, u_ballistic_entry_speed, NULL},
+    {"ballistic_peak_deceleration_g", 3, 1, 0, 1, NULL, NULL, NULL, u_ballistic_peak_deceleration_g, NULL},
+    {"ballistic_peak_deceleration", 3, 1, 0, 0, NULL, NULL, NULL, u_ballistic_peak_deceleration, NULL},
+    {"ballistic_peak_density", 3, 1, 0, 0, NULL, NULL, NULL, u_ballistic_peak_density, NULL},
+    {"ballistic_peak_speed", 1, 1, 0, 0, NULL, NULL, NULL, u_ballistic_peak_speed, NULL},
+    {"glide_range", 4, 1, 0, 0, NULL, NULL, NULL, u_glide_range, NULL},
+    {"glide_speed", 6, 1, 0, 0, NULL, NULL, NULL, u_glide_speed, NULL},
+    {"ablated_mass_per_area", 2, 1, 0, 0, NULL, p_ablated_mass_per_area_n, NULL, u_ablated_mass_per_area, NULL},
+    {"convective_heat_flux_enthalpy", 4, 1, 1, 0, NULL, NULL, p_convective_heat_flux_enthalpy_k, u_convective_heat_flux_enthalpy, NULL},
+    {"convective_heat_flux", 3, 1, 1, 0, NULL, NULL, p_convective_heat_flux_k, u_convective_heat_flux, NULL},
+    {"fay_riddell_heat_flux", 10, 1, 1, 0, "fay_riddell_1958", p_fay_riddell_heat_flux_n, p_fay_riddell_heat_flux_k, u_fay_riddell_heat_flux, NULL},
+    {"newtonian_velocity_gradient", 4, 1, 0, 0, NULL, p_newtonian_velocity_gradient_n, NULL, u_newtonian_velocity_gradient, NULL},
+    {"radiative_equilibrium_temperature", 2, 1, 0, 1, NULL, p_radiative_equilibrium_temperature_n, NULL, u_radiative_equilibrium_temperature, g_radiative_equilibrium_temperature},
+    {"radiative_heat_flux_venus", 3, 1, 1, 0, "venus_radiative", p_radiative_heat_flux_venus_n, p_radiative_heat_flux_venus_k, u_radiative_heat_flux_venus, NULL},
+    {"recession_depth", 3, 1, 0, 0, NULL, p_recession_depth_n, NULL, u_recession_depth, NULL},
+    {"shock_standoff_ratio", 3, 1, 0, 0, NULL, p_shock_standoff_ratio_n, NULL, u_shock_standoff_ratio, NULL},
+    {"canopy_diameter", 2, 1, 0, 0, NULL, p_canopy_diameter_n, NULL, u_canopy_diameter, NULL},
+    {"descent_rate", 4, 1, 0, 0, NULL, p_descent_rate_n, NULL, u_descent_rate, NULL},
+    {"drag_area_for_rate", 4, 1, 0, 0, NULL, p_drag_area_for_rate_n, NULL, u_drag_area_for_rate, NULL},
+    {"filling_time", 3, 1, 0, 0, NULL, p_filling_time_n, NULL, u_filling_time, NULL},
+    {"opening_load_g", 5, 1, 0, 1, NULL, p_opening_load_g_n, NULL, u_opening_load_g, g_opening_load_g},
+    {"opening_load", 4, 1, 0, 0, NULL, p_opening_load_n, NULL, u_opening_load, NULL},
+    {"critical_electron_density", 1, 1, 0, 1, NULL, p_critical_electron_density_n, NULL, u_critical_electron_density, g_critical_electron_density},
+    {"debye_length", 2, 1, 0, 1, NULL, p_debye_length_n, NULL, u_debye_length, g_debye_length},
+    {"electron_density", 4, 1, 0, 1, NULL, p_electron_density_n, NULL, u_electron_density, g_electron_density},
+    {"ionization_fraction", 4, 1, 0, 1, NULL, p_ionization_fraction_n, NULL, u_ionization_fraction, g_ionization_fraction},
+    {"layer_attenuation_db", 4, 1, 0, 1, NULL, p_layer_attenuation_db_n, NULL, u_layer_attenuation_db, g_layer_attenuation_db},
+    {"plasma_attenuation_db_per_m", 3, 1, 0, 1, NULL, p_plasma_attenuation_db_per_m_n, NULL, u_plasma_attenuation_db_per_m, g_plasma_attenuation_db_per_m},
+    {"plasma_frequency", 1, 1, 0, 1, NULL, p_plasma_frequency_n, NULL, u_plasma_frequency, g_plasma_frequency},
+    {"plasma_refractive_index", 3, 2, 0, 1, NULL, p_plasma_refractive_index_n, NULL, u_plasma_refractive_index, g_plasma_refractive_index},
 };
 const int edl_function_count = 31;
