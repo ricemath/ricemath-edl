@@ -9,4 +9,4 @@ Accuracy: a plain call equals the C call bit for bit and the reference rows of `
 Left out (open):
 - `budget=True` and `_budget` forms: the C header has no budget call (only the type).
 - Python enums and `calibrations()`: no C call lists calibration sets with their citation.
-- Functions with arrays or structs: `mixture_coefficient`, `within_deployment_limits`, `wind_drift`, `landing_ellipse`, `is_blacked_out`, and the batch calls.
+- Record and flag calls are covered in [Python record and flag calls](python-1-rs.md); the scalar batch calls are also available.
