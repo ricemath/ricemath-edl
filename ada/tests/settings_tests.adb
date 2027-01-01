@@ -61,6 +61,7 @@ package body Settings_Tests is
       Assert (Get (S, "standard_gravity_sd", Found).Value = 0.02, "sd key");
       Assert (Found, "sd key found");
       Assert (Ada.Strings.Fixed.Index (Describe (S), "standard_gravity") > 0, "describe");
+      Assert (Info_Count = Default'Length and then Info_Count > 0, "info count");
    end Changes;
 
    procedure Register_Tests (T : in out Case_Type) is

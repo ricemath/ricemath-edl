@@ -63,7 +63,7 @@ standard deviations of the limit of its range.
 
 ## Settings
 
-`Ricemath_Edl.Settings` has `Default`, `Get`, `Set`, `Validate` and `Describe`. The function
+`Ricemath_Edl.Settings` has `Default`, `Get`, `Set`, `Validate`, `Info_Count` (the number of settings) and `Describe`. The function
 `Opening_Load_G_With` uses the setting `standard_gravity` (9.80665 m/s^2). Reading a settings file, the
 variables `RICEMATH_EDL_*` and writing YAML are not in this version.
 
