@@ -3,7 +3,8 @@
 The test reads a table of tools/random_check.py. This file maps a function name of the
 table to the Ada call: plain functions and `_u` forms that the C header shows with double
 inputs and one result. The list comes from capi/include/ricemath_edl.h and from the
-specs in ada/src/; nothing is typed by hand. Use --check to fail when the file differs."""
+specs in ada/src/; nothing is typed by hand. Use --check to fail when the file differs.
+"""
 import pathlib
 import re
 import sys
@@ -15,7 +16,8 @@ specs = {p.stem.split("-", 1)[1]: p.read_text().lower()
          for p in (root / "ada/src").glob("ricemath_edl-*.ads")}
 
 
-def camel(text):
+def camel(text: str) -> str:
+    """Title-case each word of a snake_case name."""
     return "_".join(w.capitalize() for w in text.split("_"))
 
 
@@ -32,7 +34,8 @@ for name, params in protos.items():
         plain[name] = (len(ins), kind)
 
 
-def ada_name(name):
+def ada_name(name: str) -> tuple[str, str] | None:
+    """Return the Ada module and function of a C name, or None when the spec has none."""
     for module in sorted(specs, key=len, reverse=True):
         if name.startswith(module + "_"):
             fn = name[len(module) + 1:]
@@ -48,16 +51,15 @@ for name in sorted(plain):
     if target:
         cases.append((name, n, kind, target, False))
     uname = name + "_u"
-    if uname in protos and protos[uname].split(",")[0].strip() == "const rm_edl_measured_t *inputs":
-        if re.fullmatch(r"[^,]*,[^,]*,[^,]*", protos[uname]) and ada_name(uname):
-            cases.append((uname, n, kind, ada_name(uname), True))
+    shape = re.fullmatch(r"const rm_edl_measured_t \*inputs,[^,]*,[^,]*", protos.get(uname, ""))
+    if shape and ada_name(uname):
+        cases.append((uname, n, kind, ada_name(uname), True))
 
 lines = [
     "--  Written by tools/gen_ada_random.py. Do not edit.",
     "with Ricemath_Edl;          use Ricemath_Edl;",
 ]
-for mod in sorted({c[3][0] for c in cases}):
-    lines.append(f"with Ricemath_Edl.{mod};")
+lines.extend(f"with Ricemath_Edl.{mod};" for mod in sorted({c[3][0] for c in cases}))
 lines += [
     "with Random_Support;        use Random_Support;",
     "",
