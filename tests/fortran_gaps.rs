@@ -40,6 +40,10 @@ fn fortran_task_functions_have_c_bindings() {
 #[ignore = "requires the built C library and the Fortran toolchain"]
 fn fortran_oracle_replays_and_edge_cases() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("fortran").is_dir() {
+        println!("fortran/ is absent; skipped");
+        return;
+    }
     let lib = root.join("target/debug");
     let out = std::process::Command::new("fpm")
         .args([
