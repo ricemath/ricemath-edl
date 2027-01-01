@@ -36,6 +36,7 @@ fn alloc_free_roundtrip_and_wrong_length() {
 
 #[test]
 fn bad_sizes_give_null() {
+    let _guard = counter_guard();
     assert!(rm_edl_wasm_alloc(0).is_null());
     assert!(rm_edl_wasm_alloc(BLOCK_MAX + 1).is_null());
     assert!(rm_edl_wasm_alloc(usize::MAX).is_null());
