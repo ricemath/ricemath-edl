@@ -94,7 +94,8 @@ test_that("propagation recycles scalar inputs to vector standard deviations", {
   row <- Filter(function(x) x[[1L]] == "debye_length", rows)[[1L]]
   x <- as.numeric(strsplit(row[[2L]], ",", fixed = TRUE)[[1L]])
   n <- length(x)
-  sds <- lapply(x, function(v) abs(v) / c(100, 200))
+  sds <- setNames(lapply(x, function(v) abs(v) / c(100, 200)),
+    names(formals(debye_length))[seq_len(n)])
   args <- c(as.list(x), list(std_dev = sds, correlation = diag(n)))
   got <- do.call(debye_length, args)
   expect_length(got$value, 2L)
@@ -107,7 +108,7 @@ test_that("propagation recycles scalar inputs to vector standard deviations", {
     expect_equal(got$gradient[i, ], as.numeric(scalar$gradient))
   }
   empty <- do.call(debye_length, c(as.list(x),
-    list(std_dev = list(numeric(), numeric()), correlation = diag(n))))
+    list(std_dev = setNames(list(numeric(), numeric()), names(sds)), correlation = diag(n))))
   expect_length(empty$value, 0L)
   expect_equal(dim(empty$gradient), c(0L, n))
   invalid <- diag(n)
