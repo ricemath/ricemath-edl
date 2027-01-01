@@ -5,13 +5,14 @@ from array import array
 from collections.abc import Sequence
 
 from ._batch import call_batch as _call_batch
-from ._call import Uncertain
-from ._call import call as _call
-from .core import Measured, Settings
-from ._call import DeploymentLimits, LimitCheck, WindDrift, LandingEllipse
-from ._call import mixture_call as _mixture_call, limits_call as _limits_call
-from ._call import drift_call as _drift_call, ellipse_call as _ellipse_call
+from ._call import DeploymentLimits, LandingEllipse, LimitCheck, Uncertain, WindDrift
 from ._call import blackout_call as _blackout_call
+from ._call import call as _call
+from ._call import drift_call as _drift_call
+from ._call import ellipse_call as _ellipse_call
+from ._call import limits_call as _limits_call
+from ._call import mixture_call as _mixture_call
+from .core import Measured, Settings
 
 Matrix = Sequence[Sequence[float]]
 Column = object  # a list, array.array or buffer object

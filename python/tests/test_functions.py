@@ -227,9 +227,9 @@ class Invalid(unittest.TestCase):
                 else:
                     self.fail("expected EdlError")
         limits = P.DeploymentLimits(0, 1, 0, 1)
-        for mach, pressure, flags in [(0, 0, (True,) * 5), (1, 1, (True,) * 5),
+        for mach, pressure, flags in ((0, 0, (True,) * 5), (1, 1, (True,) * 5),
                                       (2, 1, (True, False, True, True, False)),
-                                      (1, 2, (True, True, True, False, False))]:
+                                      (1, 2, (True, True, True, False, False))):
             assert P.within_deployment_limits(mach, pressure, limits) == flags
         density = next(x[0] for name, x, _, _ in rows() if name == "plasma_frequency")
         frequency = P.plasma_frequency(density)
