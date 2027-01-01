@@ -175,6 +175,7 @@ fun main(args: Array<String>) {
         "replay" -> replay()
         "errors" -> errors()
         "page" -> page()
+        "random" -> randomTest()
         else -> error("Unknown test: ${args.single()}")
     }
 }
