@@ -17,7 +17,7 @@ import re
 import secrets
 import struct
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
 
@@ -82,11 +82,12 @@ class Export:
     result_type: str
     parameters: tuple[str, ...]
     packed: bool = False
+    plain_name: str = ""
 
     @property
     def base(self) -> str:
         """Return the corresponding plain function name."""
-        return re.sub(r"_(f32|u|ratio|i64)$", "", self.name)
+        return self.plain_name or self.name
 
     @property
     def form(self) -> str:
@@ -113,35 +114,41 @@ def number_kind(ctype: str) -> str:
     return ""
 
 
+def parse_parameters(parameters: tuple[str, ...]) -> tuple[list, list, list]:
+    """Split a prototype into numeric inputs, outputs, and exclusion reasons."""
+    inputs, outputs, reasons = [], [], []
+    for raw in parameters:
+        match = re.fullmatch(r"(.+?)\s*\b(\w+)", raw)
+        if match is None:
+            reasons.append(f"unparsed parameter {raw}")
+            continue
+        ctype, arg = match.groups()
+        ctype = ctype.strip()
+        if ctype == "rm_edl_detail_t *" and arg == "detail":
+            continue
+        kind = number_kind(ctype)
+        if kind:
+            inputs.append(Parameter(arg, ctype, kind))
+        elif ctype.endswith("*") and arg.startswith("out"):
+            out_type = ctype[:-1].strip()
+            if number_kind(out_type):
+                outputs.append(Parameter(arg, out_type, number_kind(out_type)))
+            else:
+                reasons.append(f"other output structure or buffer: {raw}")
+        else:
+            reasons.append(f"array, text, settings, or other structure: {raw}")
+    return inputs, outputs, reasons
+
+
 def parse_header(text: str) -> tuple[dict[str, Export], dict[str, str]]:
     """Account for every prototype, accepting only known scalar ABIs."""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    prototypes = re.findall(r"^([\w ]+?)\s+(rm_edl_\w+)\(([^;]*)\);", text, re.M)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    prototypes = re.findall(r"^([\w ]+?)\s+(rm_edl_\w+)\(([^;]*)\);", text, re.MULTILINE)
     exports, excluded = {}, {}
     for result_type, full, arguments in prototypes:
         name = full.removeprefix(PREFIX)
         parameters = tuple(p.strip() for p in arguments.split(",") if p.strip() != "void")
-        inputs, outputs, reasons = [], [], []
-        for raw in parameters:
-            match = re.fullmatch(r"(.+?)\s*\b(\w+)", raw)
-            if match is None:
-                reasons.append(f"unparsed parameter {raw}")
-                continue
-            ctype, arg = match.groups()
-            ctype = ctype.strip()
-            if ctype == "rm_edl_detail_t *" and arg == "detail":
-                continue
-            kind = number_kind(ctype)
-            if kind:
-                inputs.append(Parameter(arg, ctype, kind))
-            elif ctype.endswith("*") and arg.startswith("out"):
-                out_type = ctype[:-1].strip()
-                if number_kind(out_type):
-                    outputs.append(Parameter(arg, out_type, number_kind(out_type)))
-                else:
-                    reasons.append(f"other output structure or buffer: {raw}")
-            else:
-                reasons.append(f"array, text, settings, or other structure: {raw}")
+        inputs, outputs, reasons = parse_parameters(parameters)
         direct = number_kind(result_type.strip())
         if not outputs and direct and not any("*" in p for p in parameters):
             outputs = [Parameter("return", result_type.strip(), direct)]
@@ -166,6 +173,10 @@ def parse_header(text: str) -> tuple[dict[str, Export], dict[str, str]]:
     if not prototypes:
         message = "C header contains no prototypes"
         raise ValueError(message)
+    for name, export in list(exports.items()):
+        candidate = re.sub(r"_(f32|u|ratio|i64)$", "", name)
+        if candidate != name and candidate in exports:
+            exports[name] = replace(export, plain_name=candidate)
     return exports, excluded
 
 
@@ -176,6 +187,20 @@ def rows(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8") as stream:
         return list(csv.DictReader((line for line in stream if not line.startswith("#")),
                                    delimiter="\t"))
+
+
+def number_form_examples(paths: list[Path]) -> tuple[dict, dict]:
+    """Read example columns and per-form implementation modes."""
+    examples, modes = {}, {}
+    for path in paths:
+        for row in rows(path):
+            name = row["function"].replace("::", "_").removeprefix(PREFIX)
+            if row.get("example"):
+                examples[name] = [float(v.strip()) for v in row["example"].split(",")]
+            for form in ("f32", "ratio", "i64"):
+                if row.get(form):
+                    modes[name + "_" + form] = row[form]
+    return examples, modes
 
 
 def input_sources(root: Path) -> tuple[dict, dict, dict]:
@@ -191,16 +216,9 @@ def input_sources(root: Path) -> tuple[dict, dict, dict]:
             raise ValueError(message)
         ranges[key] = row
     paths = [root / "docs/number-forms.tsv", *sorted((root / "docs/number-forms").glob("*.tsv"))]
-    for path in paths:
-        for row in rows(path):
-            name = row["function"].replace("::", "_").removeprefix(PREFIX)
-            if row.get("example"):
-                examples[name] = [float(v.strip()) for v in row["example"].split(",")]
-            for form in ("f32", "ratio", "i64"):
-                if row.get(form):
-                    modes[name + "_" + form] = row[form]
+    examples, modes = number_form_examples(paths)
     for path in sorted((root / "spec/functions").glob("*.yaml")):
-        match = re.search(r"^example:\s*\[([^\]]+)\]", path.read_text(), re.M)
+        match = re.search(r"^example:\s*\[([^\]]+)\]", path.read_text(), re.MULTILINE)
         if match:
             examples.setdefault(path.stem, [float(v) for v in match[1].split(",")])
     return ranges, examples, modes
@@ -308,6 +326,19 @@ class Run:
         return 0
 
 
+def sample_range(rule: dict[str, str], param: Parameter, rng: random.Random) -> float | int:
+    """Draw one scalar from a validated explicit range."""
+    low, high = float(rule["low"]), float(rule["high"])
+    if not math.isfinite(low + high) or low > high:
+        message = f"invalid range for {param.name}"
+        raise ValueError(message)
+    if rule["kind"] == "integer" or param.kind == "i":
+        return rng.randint(math.ceil(low), math.floor(high))
+    if rule["kind"] == "log":
+        return math.exp(rng.uniform(math.log(low), math.log(high)))
+    return rng.uniform(low, high)
+
+
 def draw_inputs(export: Export, rng: random.Random, sources: tuple) -> list[Value] | None:
     """Draw from ranges first, then an example; preserve integer examples."""
     ranges, examples, _ = sources
@@ -316,16 +347,7 @@ def draw_inputs(export: Export, rng: random.Random, sources: tuple) -> list[Valu
     for index, param in enumerate(export.inputs):
         rule = ranges.get((export.name, param.name), ranges.get((export.base, param.name)))
         if rule:
-            low, high = float(rule["low"]), float(rule["high"])
-            if not math.isfinite(low + high) or low > high:
-                message = f"invalid range for {export.name} {param.name}"
-                raise ValueError(message)
-            if rule["kind"] == "integer" or param.kind == "i":
-                value = rng.randint(math.ceil(low), math.floor(high))
-            elif rule["kind"] == "log":
-                value = math.exp(rng.uniform(math.log(low), math.log(high)))
-            else:
-                value = rng.uniform(low, high)
+            value = sample_range(rule, param, rng)
         elif example is not None and index < len(example):
             value = int(example[index]) if param.kind == "i" else (
                 example[index] * math.exp(rng.uniform(math.log(1 / 4), math.log(4))))
@@ -344,17 +366,19 @@ def draw_inputs(export: Export, rng: random.Random, sources: tuple) -> list[Valu
 
 
 def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
-                 values: list[Value], result: Value, mode: str) -> tuple[bool, Value, float]:
+                 values: list[Value], result: Value, *, mode: str) -> tuple[bool, Value, float]:
     """Compare a form with a fresh plain call at exactly its nominal inputs."""
     plain = exports.get(export.base)
     if plain is None or plain.name == export.name:
         return math.isfinite(nominal(result)), result, 0.0
     inputs = [v[0] / v[1] if p.kind == "r" else nominal(v)
               for p, v in zip(export.inputs, values, strict=True)]
+    inputs = [int(v) if p.kind == "i" else v
+              for p, v in zip(plain.inputs, inputs, strict=True)]
     status, expected = backend.call(plain, inputs)
     if status:
         return False, math.nan, 0.0
-    actual = nominal(result)
+    actual = result[0] / result[1] if export.output.kind == "r" else nominal(result)
     if export.form == "f32" and mode == "native":
         limit = F32_RELATIVE_LIMIT * abs(expected)
         return math.isfinite(actual) and abs(actual - expected) <= limit, expected, limit
@@ -373,7 +397,7 @@ def compare_form(backend: Backend, export: Export, exports: dict[str, Export],
 
 
 def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int,
-             sources: tuple, findings: set[str]) -> Run:
+             sources: tuple, *, findings: set[str]) -> Run:
     """Draw at most twenty candidates per case and compare every available form."""
     rng = random.Random(seed)  # noqa: S311 -- reproducible test inputs, not security.
     run = Run(seed, [f"open findings: {len(findings)}"], [])
@@ -399,7 +423,7 @@ def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int
                 break
             completed += 1
             good, expected, limit = compare_form(backend, export, exports, values, result,
-                                                  sources[2].get(name, "rounded"))
+                                                  mode=sources[2].get(name, "rounded"))
             if not good:
                 run.failure(name, values, result, expected, limit)
             cells = [cell(p.kind, v) for p, v in zip(export.inputs, values, strict=True)]
@@ -455,16 +479,17 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
             return 0, answer
 
     backend = StandIn()
-    first = exercise(backend, exports, 17, 3, sources, set())
-    second = exercise(backend, exports, 17, 3, sources, set())
-    assert first.table == second.table and first.lines == second.lines
+    first = exercise(backend, exports, 17, 3, sources, findings=set())
+    second = exercise(backend, exports, 17, 3, sources, findings=set())
+    assert first.table == second.table
+    assert first.lines == second.lines
     assert not first.failures
     seed_a, seed_b = secrets.randbits(63), secrets.randbits(63)
     assert seed_a != seed_b
-    assert exercise(backend, exports, seed_a, 1, sources, set()).table != exercise(
-        backend, exports, seed_b, 1, sources, set()).table
+    assert exercise(backend, exports, seed_a, 1, sources, findings=set()).table != exercise(
+        backend, exports, seed_b, 1, sources, findings=set()).table
     backend.wrong = True
-    bad = exercise(backend, exports, 17, 1, sources, set())
+    bad = exercise(backend, exports, 17, 1, sources, findings=set())
     with contextlib.redirect_stdout(io.StringIO()) as stream:
         assert bad.finish() == 1
     output = stream.getvalue()
@@ -474,12 +499,14 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
         assert part in output
     backend.reject, backend.calls = MAX_ATTEMPTS, 0
     only_plain = {"test": exports["test"]}
-    failed = exercise(backend, only_plain, 17, 1, sources, set())
-    assert backend.calls == MAX_ATTEMPTS and failed.failures
+    failed = exercise(backend, only_plain, 17, 1, sources, findings=set())
+    assert backend.calls == MAX_ATTEMPTS
+    assert failed.failures
     backend.reject = MAX_ATTEMPTS - 1
-    retried = exercise(backend, only_plain, 17, 1, sources, set())
-    assert len(retried.table) == 1 and not retried.failures
-    assert exercise(backend, only_plain, 17, 1, ({}, {}, {}), set()).failures
+    retried = exercise(backend, only_plain, 17, 1, sources, findings=set())
+    assert len(retried.table) == 1
+    assert not retried.failures
+    assert exercise(backend, only_plain, 17, 1, ({}, {}, {}), findings=set()).failures
     print("random check self-test: passed")
 
 
@@ -498,10 +525,9 @@ def main() -> int:
         return 0
     seed = int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ else (
         secrets.randbits(63))
+    if args.count < 1:
+        parser.error("--count must be positive")
     try:
-        if args.count < 1:
-            message = "--count must be positive"
-            raise ValueError(message)
         exports, excluded = parse_header((ROOT / "capi/include/ricemath_edl.h").read_text())
         if args.list_not_drawn:
             print("function\treason")
@@ -511,7 +537,7 @@ def main() -> int:
         check_exclusions(ROOT, excluded)
         backend = Library(args.library)
         findings = {row["function"] for row in rows(ROOT / "tools/random_inputs.d/findings.tsv")}
-        run = exercise(backend, exports, seed, args.count, input_sources(ROOT), findings)
+        run = exercise(backend, exports, seed, args.count, input_sources(ROOT), findings=findings)
         if args.table:
             args.table.write_text(f"# seed {seed}\n" + "\n".join(run.table) + "\n")
         return run.finish()
