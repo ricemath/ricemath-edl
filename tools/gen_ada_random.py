@@ -81,6 +81,8 @@ for name, n, kind, (mod, fn), is_u in cases:
     if is_u:
         margs = ", ".join(f"M ({i})" for i in range(1, n + 1))
         pargs = ", ".join(f"M ({i}).Value" for i in range(1, n + 1))
+        if plain is None:
+            continue
         pmod, pfn = plain
         lines += [
             f"               U : constant Uncertain_Result := {call} ({margs});",
