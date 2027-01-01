@@ -307,6 +307,65 @@ def invalid_cases(fn, f):
     return cases
 
 
+def render_batch_dispatch() -> str:
+    """Replay each batch with the same oracle rows as its scalar form."""
+    lines = ["  function call_batch(fn, x, key, stat) result(r)",
+             "    character(len=*), intent(in) :: fn, key", "    real(dp), intent(in) :: x(:)",
+             "    integer, intent(out) :: stat", "    real(dp) :: r, out(1)",
+             "    stat = -1", "    out = 0.0_dp", "    select case (fn)"]
+    for sym, sig in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
+        fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
+        n = len(re.findall(r"const double \*", sig))
+        args = [f"[x({i + 1})]" for i in range(n)] + ["out"]
+        if "set_key" in sig:
+            args.append("calibration=key")
+        args.append("stat=stat")
+        lines += [f"    case ('{fn[:-6]}')", wrap("      ", f"call {fn}({', '.join(args)})")]
+    return "\n".join(lines + ["    end select", "    r = out(1)", "  end function call_batch", ""])
+
+
+def batch_test_call(fn: str, signature: str, slices: list[str], output: str) -> str:
+    """Render one test call with consistent error outputs."""
+    args = [*slices, output]
+    if "set_key" in signature:
+        args.append("calibration=key")
+    args += ["bad_index=bad", "stat=st", "errmsg=msg"]
+    return wrap("      ", f"call {fn}({', '.join(args)})")
+
+
+def render_batch_edges() -> str:
+    """Generate shape, empty, strided and failure-index checks for every array binding."""
+    lines = ["  subroutine check_batch_edges(fn, x, key, want)",
+             "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
+             "    character(len=*), intent(in) :: fn, key", "    real(dp), intent(in) :: x(:), want",
+             "    real(dp) :: rows(4, size(x)), out(4)", "    integer :: st, bad, i",
+             "    character(len=200) :: msg", "    do i = 1, size(x)", "      rows(:, i) = x(i)",
+             "    end do", "    select case (fn)"]
+    for sym, sig in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
+        fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
+        n = len(re.findall(r"const double \*", sig))
+        slices = [f"rows(1:4:2, {i + 1})" for i in range(n)]
+        lines += [f"    case ('{fn[:-6]}')", "      out = -1.0_dp", batch_test_call(fn, sig, slices, "out(1:4:2)"),
+                  "      if (st /= 0 .or. bad /= 0) error stop 'strided batch status'",
+                  "      if (any(abs(out(1:4:2) - want) > abs(want) * 1.0e-12_dp)) error stop 'strided batch replay'",
+                  "      if (any(abs(out(2:4:2) + 1.0_dp) > 0.0_dp)) error stop 'strided batch untouched elements'"]
+        for i in range(n):
+            mismatch = slices.copy()
+            mismatch[i] = f"rows(1:1, {i + 1})"
+            lines += [batch_test_call(fn, sig, mismatch, "out(1:2)"), "      if (st /= 4) error stop 'batch input length mismatch'"]
+        lines += [batch_test_call(fn, sig, slices, "out(1:1)"), "      if (st /= 4) error stop 'batch output length mismatch'",
+                  batch_test_call(fn, sig,
+                                  [f"rows(1:0, {i + 1})" for i in range(n)], "out(1:0)"),
+                  "      if (st /= 0 .or. bad /= 0) error stop 'empty batch'",
+                  "      rows(3, 1) = ieee_value(0.0_dp, ieee_quiet_nan)", "      out = -1.0_dp",
+                  batch_test_call(fn, sig, slices, "out(1:4:2)"), "      if (st == 0 .or. bad /= 2) error stop 'batch failure index'",
+                  "      if (len_trim(msg) == 0) error stop 'batch error message'",
+                  "      if (abs(out(1) - want) > abs(want) * 1.0e-12_dp) error stop 'batch completed prefix'",
+                  "      if (abs(out(3) + 1.0_dp) > 0.0_dp) error stop 'batch failed element untouched'"]
+    return "\n".join(lines + ["    end select", "  end subroutine check_batch_edges", ""])
+
+
+
 def render_dispatch(disp):
     dsp = [MARK, "module replay_dispatch", "  use ricemath_edl", "  implicit none", "contains", "",
            "  !> Call a function with plain numbers; ok is false when the name is not a function of the library.",
@@ -318,7 +377,7 @@ def render_dispatch(disp):
     for fn, cmd in disp:
         dsp += [f"    case ('{fn}')", cmd]
     dsp += ["    case default", "      stat = -1", "    end select", "    if (.not. ok .and. stat == 0) stat = -2",
-            "  end function call_plain", "", "end module replay_dispatch\n"]
+            "  end function call_plain", "", render_batch_dispatch(), render_batch_edges(), "end module replay_dispatch\n"]
     return "\n".join(dsp)
 
 
@@ -346,10 +405,67 @@ def render_src(decls, used, pubs, generic, texts):
     src += [f"  public :: {n}" for n in sorted(set(pubs))] + [""]
     for fn, a, b in generic:
         src += [f"  interface {fn}", f"    module procedure :: {a}, {b}", f"  end interface {fn}", ""]
-    src += ["  interface"] + ifaces + ["  end interface", "", "contains", ""]
-    src.append("\n\n".join(texts))
+    extra_ifaces, extra_texts, extra_pubs = batch_bindings()
+    src += [f"  public :: {n}" for n in extra_pubs]
+    src += EXTRA_TYPES.splitlines()
+    src += ["  interface"] + ifaces + extra_ifaces + [EXTRA_INTERFACES] + ["  end interface", "", "contains", ""]
+    src.append("\n\n".join(texts + extra_texts + [EXTRA_WRAPPERS]))
     src.append("\nend module ricemath_edl_generated\n")
     return "\n".join(src)
+
+
+def batch_bindings() -> tuple[list[str], list[str], list[str]]:
+    """Generate array bindings directly from the batch declarations in the C header."""
+    ifaces, texts, pubs = [], [], []
+    for sym, signature in re.findall(r"int32_t (rm_edl_\w+_batch)\((.*)\);", HEADER.read_text()):
+        fn = re.sub(r"^(entry|heating|plasma|parachute)_", "", sym[7:])
+        arrays = re.findall(r"const double \*(\w+)", signature)
+        has_key = "set_key" in signature
+        has_s = "rm_edl_settings" in signature
+        params: list[str] = [p.strip().split()[-1].lstrip("*") for p in signature.split(",")]
+        iface = [wrap("    ", f"function c_{fn}({', '.join(params)}) &", 100),
+                 f"        bind(c, name='{sym}') result(r)",
+                 "      import :: c_double, c_size_t, c_int32_t, c_char, c_ptr, c_detail"]
+        for name in params:
+            declarations = {
+                "out": "real(c_double), intent(inout) :: out(*)",
+                "detail": "type(c_detail), intent(inout) :: detail",
+                "bad_index": "integer(c_size_t), intent(out) :: bad_index",
+                "settings": "type(c_ptr), value :: settings",
+                "set_key": "character(kind=c_char), intent(in) :: set_key(*)",
+            }
+            decl = declarations.get(name, f"integer(c_size_t), value :: {name}")
+            if name in arrays:
+                decl = f"real(c_double), intent(in) :: {name}(*)"
+            iface.append("      " + decl)
+        iface += ["      integer(c_int32_t) :: r", f"    end function c_{fn}"]
+        ifaces.append("\n".join(iface))
+        args = arrays + ["out"] + (["calibration"] if has_key else []) + (["settings"] if has_s else [])
+        args += ["bad_index", "stat", "errmsg"]
+        body = [wrap("  ", f"subroutine {fn}({', '.join(args)})")]
+        body += [f"    real(dp), intent(in) :: {name}(:)" for name in arrays]
+        body += ["    real(dp), intent(inout) :: out(:)", "    integer, intent(out), optional :: bad_index"]
+        if has_key:
+            body += ["    character(len=*), intent(in) :: calibration"]
+        if has_s:
+            body += ["    type(settings_t), intent(in), optional, target :: settings"]
+        body += STAT_DECL + ["    type(c_detail) :: det", "    integer(c_int32_t) :: st",
+                             "    integer(c_size_t) :: bad, n", "    det = new_detail()",
+                             "    if (present(bad_index)) bad_index = 0", "    bad = huge(0_c_size_t)",
+                             f"    n = size({arrays[0]}, kind=c_size_t)"]
+        condition = " .or. &\n        ".join(
+            f"size({name}, kind=c_size_t) /= n" for name in (*arrays[1:], "out"))
+        body += ["    if (" + condition + ") then",
+                 "      call finish(4_c_int32_t, det, stat, errmsg)", "      return", "    end if"]
+        actual = {"len": "n", "out_len": "size(out, kind=c_size_t)", "bad_index": "bad", "detail": "det",
+                  "set_key": "calibration", "set_key_len": "len(calibration, c_size_t)",
+                  "settings": "settings_c_ptr(settings)"}
+        body += [wrap("    ", f"st = c_{fn}({', '.join(actual.get(p, p) for p in params)})"),
+                 "    if (present(bad_index)) then", "      if (bad < n) bad_index = int(bad) + 1",
+                 "    end if", "    call finish(st, det, stat, errmsg)", f"  end subroutine {fn}"]
+        texts.append("\n".join(body))
+        pubs.append(fn)
+    return ifaces, texts, pubs
 
 
 def build():
@@ -372,7 +488,8 @@ def build():
             disp.append((fn, dispatch_case(fn, f)))
         inval += invalid_cases(fn, f)
     return {"src": render_src(decls, used, pubs, generic, texts), "dispatch": render_dispatch(disp),
-            "invalid": render_invalid(inval)}, sorted(set(decls) - used)
+            "invalid": render_invalid(inval)}, sorted(set(decls) - used - set(re.findall(r"rm_edl_\w+_batch", HEADER.read_text())) -
+                set(re.findall(r"name='(rm_edl_\w+)'", EXTRA_INTERFACES)))
 
 
 def main():
@@ -386,6 +503,159 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(files[k])
     print("not generated (hand-written or in ricemath_edl_base):", ", ".join(s[7:] for s in left))
+
+
+EXTRA_TYPES = """
+  public :: mixture_coefficient, within_deployment_limits, wind_drift, landing_ellipse
+  type, bind(c), public :: deployment_limits
+    real(c_double) :: mach_min, mach_max, dynamic_pressure_min_pa, dynamic_pressure_max_pa
+  end type
+  type, bind(c), public :: limit_check
+    integer(c_int32_t) :: mach_min, mach_max, dynamic_pressure_min, dynamic_pressure_max, all
+  end type
+  type, bind(c), public :: wind_drift_t
+    real(c_double) :: east_m, north_m, time_s
+  end type
+  type, bind(c), public :: landing_ellipse_t
+    real(c_double) :: major_m, minor_m, angle_rad, share_inside
+  end type
+"""
+
+EXTRA_INTERFACES = """
+    function c_mixture(keys, lens, fractions, count, out, detail) &
+        bind(c, name='rm_edl_heating_mixture_coefficient') result(r)
+      import :: c_ptr, c_size_t, c_double, measured, c_detail, c_int32_t
+      type(c_ptr), intent(in) :: keys(*)
+      integer(c_size_t), intent(in) :: lens(*)
+      real(c_double), intent(in) :: fractions(*)
+      integer(c_size_t), value :: count
+      type(measured), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_limits(mach, pressure, limits, out, detail) &
+        bind(c, name='rm_edl_parachute_within_deployment_limits') result(r)
+      import :: c_double, deployment_limits, limit_check, c_detail, c_int32_t
+      real(c_double), value :: mach, pressure
+      type(deployment_limits), intent(in) :: limits
+      type(limit_check), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_drift(heights, rates, east, north, count, out, detail) &
+        bind(c, name='rm_edl_parachute_wind_drift') result(r)
+      import :: c_double, c_size_t, wind_drift_t, c_detail, c_int32_t
+      real(c_double), intent(in) :: heights(*), rates(*), east(*), north(*)
+      integer(c_size_t), value :: count
+      type(wind_drift_t), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_ellipse(covariance, k, out, detail) &
+        bind(c, name='rm_edl_parachute_landing_ellipse') result(r)
+      import :: c_double, landing_ellipse_t, c_detail, c_int32_t
+      real(c_double), intent(in) :: covariance(*)
+      real(c_double), value :: k
+      type(landing_ellipse_t), intent(out) :: out
+      type(c_detail), intent(inout) :: detail
+      integer(c_int32_t) :: r
+    end function
+"""
+
+EXTRA_WRAPPERS = """
+  !> Mixture coefficient for calibration keys and their mass fractions.
+  function mixture_coefficient(keys, mass_fractions, stat, errmsg) result(r)
+    character(len=*), intent(in) :: keys(:)
+    real(dp), intent(in) :: mass_fractions(:)
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(measured) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    character(kind=c_char), target :: chars(len(keys), size(keys))
+    type(c_ptr) :: ptrs(size(keys))
+    integer(c_size_t) :: lens(size(keys))
+    integer :: i, j
+    r = measured(0.0_dp, 0.0_dp)
+    det = new_detail()
+    if (size(keys) /= size(mass_fractions)) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    do i = 1, size(keys)
+      lens(i) = len_trim(keys(i), kind=c_size_t)
+      ptrs(i) = c_null_ptr
+      if (len(keys) > 0) ptrs(i) = c_loc(chars(1, i))
+      do j = 1, len(keys)
+        chars(j, i) = keys(i)(j:j)
+      end do
+    end do
+    st = c_mixture(ptrs, lens, mass_fractions, size(keys, kind=c_size_t), out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function mixture_coefficient
+
+  !> Check Mach and pressure against caller-supplied limits.
+  function within_deployment_limits(mach, dynamic_pressure_pa, limits, stat, errmsg) result(r)
+    real(dp), intent(in) :: mach, dynamic_pressure_pa
+    type(deployment_limits), intent(in) :: limits
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(limit_check) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    r = limit_check(0, 0, 0, 0, 0)
+    det = new_detail()
+    st = c_limits(mach, dynamic_pressure_pa, limits, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function within_deployment_limits
+
+  !> Integrate drift across layers; heights in m, rates and winds in m/s.
+  function wind_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s, &
+      stat, errmsg) result(r)
+    real(dp), intent(in) :: layer_heights_m(:), descent_rates_m_per_s(:)
+    real(dp), intent(in) :: wind_east_m_per_s(:), wind_north_m_per_s(:)
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(wind_drift_t) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    integer(c_size_t) :: n
+    r = wind_drift_t(0.0_dp, 0.0_dp, 0.0_dp)
+    det = new_detail()
+    n = size(layer_heights_m, kind=c_size_t)
+    if (size(descent_rates_m_per_s, kind=c_size_t) /= n .or. &
+        size(wind_east_m_per_s, kind=c_size_t) /= n .or. size(wind_north_m_per_s, kind=c_size_t) /= n) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    st = c_drift(layer_heights_m, descent_rates_m_per_s, wind_east_m_per_s, wind_north_m_per_s, n, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function wind_drift
+
+  !> Ellipse of a 2 by 2 covariance in m^2 and a dimensionless scale k.
+  function landing_ellipse(covariance_m2, k, stat, errmsg) result(r)
+    real(dp), intent(in) :: covariance_m2(:, :), k
+    integer, intent(out), optional :: stat
+    character(len=*), intent(inout), optional :: errmsg
+    type(landing_ellipse_t) :: r, out
+    type(c_detail) :: det
+    integer(c_int32_t) :: st
+    real(c_double) :: cov(4)
+    r = landing_ellipse_t(0.0_dp, 0.0_dp, 0.0_dp, 0.0_dp)
+    det = new_detail()
+    if (size(covariance_m2, 1) /= 2 .or. size(covariance_m2, 2) /= 2) then
+      call finish(4_c_int32_t, det, stat, errmsg)
+      return
+    end if
+    cov = reshape(transpose(covariance_m2), [4])
+    st = c_ellipse(cov, k, out, det)
+    call finish(st, det, stat, errmsg)
+    if (st == 0_c_int32_t) r = out
+  end function landing_ellipse
+"""
 
 
 main()
