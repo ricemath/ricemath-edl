@@ -4,7 +4,8 @@
 #include "edl.h"
 
 static const R_CallMethodDef calls[] = {
-    {"edl_call", (DL_FUNC)&edl_call, 5},
+    {"edl_call", (DL_FUNC)&edl_call, 6},
+    {"edl_record", (DL_FUNC)&edl_record, 3},
     {"edl_settings_new", (DL_FUNC)&edl_settings_new, 0},
     {"edl_settings_copy", (DL_FUNC)&edl_settings_copy, 1},
     {"edl_settings_get", (DL_FUNC)&edl_settings_get, 2},

@@ -47,7 +47,7 @@ static const edl_function *find(const char *name)
 
 /* name: text; settings: external pointer or NULL; key: text or NULL; vals: list of nin double
    vectors, all of length 1 or n; sds: NULL (plain call) or a list of nin double vectors. */
-SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds)
+SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds, SEXP correlation)
 {
     const edl_function *f = find(CHAR(STRING_ELT(name, 0)));
     if (f == NULL) {
@@ -90,6 +90,17 @@ SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds)
             SET_VECTOR_ELT(wi, o, allocVector(STRSXP, n));
         }
     }
+    const int prop = correlation != R_NilValue;
+    if (prop && (f->propagate == NULL || !unc || TYPEOF(correlation) != REALSXP ||
+                 XLENGTH(correlation) != nin * nin)) {
+        error("invalid propagation arguments");
+    }
+    SEXP gradients = PROTECT(allocVector(VECSXP, prop ? nout : 0));
+    for (int o = 0; prop && o < nout; o++) {
+        SET_VECTOR_ELT(gradients, o, allocMatrix(REALSXP, (int)n, nin));
+    }
+    double *gradient = (double *)R_alloc((size_t)(nin * nout), sizeof(double));
+    double *input_sd = (double *)R_alloc((size_t)nin, sizeof(double));
     double *x = (double *)R_alloc((size_t)nin, sizeof(double));
     double *res = (double *)R_alloc((size_t)nout, sizeof(double));
     rm_edl_measured_t *in = (rm_edl_measured_t *)R_alloc((size_t)nin, sizeof(*in));
@@ -101,7 +112,7 @@ SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds)
             SEXP v = VECTOR_ELT(vals, j);
             in[j].value = x[j] = REAL(v)[XLENGTH(v) == 1 ? 0 : i];
             SEXP e = unc ? VECTOR_ELT(sds, j) : R_NilValue;
-            in[j].std_dev = (unc && XLENGTH(e) > 0) ? REAL(e)[XLENGTH(e) == 1 ? 0 : i] : 0.0;
+            input_sd[j] = in[j].std_dev = (unc && XLENGTH(e) > 0) ? REAL(e)[XLENGTH(e) == 1 ? 0 : i] : 0.0;
         }
         int st;
         if (use_plain) {
@@ -113,7 +124,15 @@ SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds)
             }
         } else {
             memset(out, 0, (size_t)nout * sizeof(*out));
-            st = f->uncertain(s, k, kl, in, out, &d);
+            st = prop ? f->propagate(s, k, kl, x, input_sd, REAL(correlation), out, gradient, &d)
+                      : f->uncertain(s, k, kl, in, out, &d);
+            if (st == 0 && prop) {
+                for (int o = 0; o < nout; o++) {
+                    for (int j = 0; j < nin; j++) {
+                        REAL(VECTOR_ELT(gradients, o))[i + n * j] = gradient[o * nin + j];
+                    }
+                }
+            }
             if (st == 0) {
                 for (int o = 0; o < nout; o++) {
                     REAL(VECTOR_ELT(value, o))[i] = out[o].value;
@@ -128,11 +147,11 @@ SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds)
         }
         if (st != 0) {
             SEXP err = edl_error(st, &d, i + 1);
-            UNPROTECT(4);
+            UNPROTECT(5);
             return err;
         }
     }
-    const char *names[] = {"value", "std_dev", "warning_kind", "warning_input", ""};
+    const char *names[] = {"value", "std_dev", "warning_kind", "warning_input", "gradient", ""};
     SEXP result = PROTECT(mkNamed(VECSXP, names));
     SET_VECTOR_ELT(result, 0, value);
     if (unc) {
@@ -140,6 +159,7 @@ SEXP edl_call(SEXP name, SEXP settings, SEXP key, SEXP vals, SEXP sds)
         SET_VECTOR_ELT(result, 2, wk);
         SET_VECTOR_ELT(result, 3, wi);
     }
-    UNPROTECT(5);
+    SET_VECTOR_ELT(result, 4, gradients);
+    UNPROTECT(6);
     return result;
 }

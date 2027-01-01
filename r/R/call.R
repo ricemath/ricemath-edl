@@ -24,7 +24,7 @@
   structure(list(value = value, std_dev = sd, warning = warning), class = "ricemath_uncertain")
 }
 
-.edl_call <- function(name, args, std_dev, settings, calibration, uses_settings) {
+.edl_call <- function(name, args, std_dev, settings, calibration, uses_settings, correlation = NULL) {
   argnames <- names(args)
   vals <- lapply(args, function(a) {
     if (!is.numeric(a) && !is.logical(a)) {
@@ -49,10 +49,23 @@
   if (!is.null(calibration) && (!is.character(calibration) || length(calibration) != 1L)) {
     stop(ricemath_edl_error("BadArgument", "calibration", "a single text is needed"))
   }
-  res <- .edl_check(.Call(C_edl_call, name, ptr, calibration, vals, sds), call = sys.call(-2))
+  if (!is.null(correlation)) {
+    if (is.null(sds) || !is.matrix(correlation) ||
+        !is.numeric(correlation) || !identical(dim(correlation), rep(length(args), 2L))) {
+      stop(ricemath_edl_error("BadArgument", "correlation", "give an input correlation matrix and std_dev"))
+    }
+    correlation <- as.double(t(correlation))
+  }
+  res <- .edl_check(.Call(C_edl_call, name, ptr, calibration, vals, sds, correlation), call = sys.call(-2))
   out <- if (is.null(sds)) res$value else
     lapply(seq_along(res$value), function(i)
       .edl_uncertain(res$value[[i]], res$std_dev[[i]], res$warning_kind[[i]], res$warning_input[[i]]))
+  if (!is.null(correlation)) {
+    out <- lapply(seq_along(out), function(i) {
+      out[[i]]$gradient <- res$gradient[[i]]
+      out[[i]]
+    })
+  }
   if (length(out) == 1L) return(out[[1L]])
   if (is.null(sds)) return(complex(real = out[[1L]], imaginary = out[[2L]]))
   names(out) <- c("re", "im")
