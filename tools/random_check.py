@@ -454,7 +454,7 @@ def check_exclusions(root: Path, excluded: dict[str, str]) -> None:
         raise ValueError(message)
 
 
-def self_test() -> None:
+def self_test(*, fault: bool = False) -> int:
     """Prove fresh seeds, replay, retry bounds, form faults and fail-closed cases."""
     header = """
 int32_t rm_edl_test(double x, double *out, rm_edl_detail_t *detail);
@@ -510,6 +510,8 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
     bad = exercise(backend, exports, 17, 1, sources)
     with contextlib.redirect_stdout(io.StringIO()) as stream:
         assert bad.finish() == 1
+    if fault:
+        return bad.finish()
     output = stream.getvalue()
     assert output.startswith("random check: seed 17\n")
     for part in ("test_f32", "inputs=", "actual=", "expected=", "difference=", "limit=",
@@ -539,6 +541,7 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
     good, _, _ = compare_form(backend, native, exports, ([2.0], 4.01), "native")
     assert not good
     print("random check self-test: passed")
+    return 0
 
 
 def main() -> int:
@@ -549,11 +552,11 @@ def main() -> int:
     parser.add_argument("--library", type=Path,
                         default=ROOT / "target/debug/libricemath_edl_capi.so")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--self-test-fault", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--list-not-drawn", action="store_true")
     args = parser.parse_args()
-    if args.self_test:
-        self_test()
-        return 0
+    if args.self_test or args.self_test_fault:
+        return self_test(fault=args.self_test_fault)
     seed = int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ else (
         secrets.randbits(63))
     if args.count < 1:

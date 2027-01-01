@@ -123,3 +123,30 @@ fn every_excluded_header_export_has_a_reason() {
         .expect("every excluded function needs a maintained reason");
     assert_eq!(output.stdout, listed);
 }
+
+#[test]
+fn wrong_stand_in_result_exits_one_with_full_diagnostic() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/parts.py").exists() {
+        return;
+    }
+    let output = Command::new("python3")
+        .args(["-I", "tools/random_check.py", "--self-test-fault"])
+        .current_dir(root)
+        .output()
+        .expect("python3 is required for the random checker");
+    assert_eq!(output.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.starts_with("random check: seed 17\n"));
+    for field in [
+        "test_f32",
+        "inputs=",
+        "actual=",
+        "expected=",
+        "difference=",
+        "limit=",
+        "repeat with RICEMATH_RANDOM_SEED=17",
+    ] {
+        assert!(stdout.contains(field), "missing diagnostic field: {field}");
+    }
+}
