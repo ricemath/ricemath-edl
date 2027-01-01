@@ -459,6 +459,8 @@ def self_test() -> None:
     header = """
 int32_t rm_edl_test(double x, double *out, rm_edl_detail_t *detail);
 int32_t rm_edl_test_f32(float x, float *out, rm_edl_detail_t *detail);
+int32_t rm_edl_test_ratio(rm_edl_ratio_t x, double *out, rm_edl_detail_t *detail);
+int32_t rm_edl_test_i64(int64_t x, double *out, rm_edl_detail_t *detail);
 int32_t rm_edl_test_u(const rm_edl_measured_t *inputs,
     rm_edl_uncertain_t *out, rm_edl_detail_t *detail);
 int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail);
@@ -482,7 +484,9 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
             if self.reject:
                 self.reject -= 1
                 return 10, 0.0
-            answer = nominal(values[0]) ** 2
+            value = values[0]
+            x = value[0] / value[1] if export.form == "ratio" else nominal(value)
+            answer = x ** 2
             if export.form == "f32":
                 answer = f32(answer) + int(self.wrong)
             if export.form == "u":
@@ -495,6 +499,9 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
     assert first.table == second.table
     assert first.lines == second.lines
     assert not first.failures
+    # Both exact and rounded integer/rational comparisons use their real nominal inputs.
+    exact_sources = (sources[0], {}, {"test_ratio": "exact", "test_i64": "exact"}, set())
+    assert not exercise(backend, exports, 17, 3, exact_sources).failures
     seed_a, seed_b = secrets.randbits(63), secrets.randbits(63)
     assert seed_a != seed_b
     assert exercise(backend, exports, seed_a, 1, sources).table != exercise(
@@ -518,6 +525,19 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
     assert len(retried.table) == 1
     assert not retried.failures
     assert exercise(backend, only_plain, 17, 1, ({}, {}, {}, set())).failures
+    # An uncertainty fault must be reported even when its nominal value is correct.
+    uncertain = exports["test_u"]
+    values = [(2.0, 0.01)]
+    good, _, _ = compare_form(backend, uncertain, exports, (values, (4.0, -1.0)), "rounded")
+    assert not good
+    good, _, _ = compare_form(backend, uncertain, exports, (values, (4.0, math.inf)), "rounded")
+    assert not good
+    # Explicit native limits admit only the documented relative discrepancy.
+    native = exports["test_f32"]
+    good, _, _ = compare_form(backend, native, exports, ([2.0], 4.0001), "native")
+    assert good
+    good, _, _ = compare_form(backend, native, exports, ([2.0], 4.01), "native")
+    assert not good
     print("random check self-test: passed")
 
 

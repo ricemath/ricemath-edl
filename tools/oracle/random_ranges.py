@@ -63,8 +63,8 @@ def main() -> None:
     output = ["function\tinput\tlow\thigh\tkind\treason\tcheck"]
     for name, params in re.findall(r"int32_t rm_edl_(\w+)\(([^;]*)\);", header):
         arguments = params.split(", ")
-        if not all(re.fullmatch(r"double \w+|(?:double|int32_t) \*out_\w+|rm_edl_detail_t \*detail", p)
-                   for p in arguments):
+        numeric = r"double \w+|(?:double|int32_t) \*out_\w+|rm_edl_detail_t \*detail"
+        if not all(re.fullmatch(numeric, p) for p in arguments):
             continue
         for param in arguments:
             match = re.fullmatch(r"double (\w+)", param)
