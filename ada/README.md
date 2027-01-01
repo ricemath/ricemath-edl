@@ -165,6 +165,19 @@ Not in Ada: use a loop. The array calls (`_batch`) of the other languages.
 
 These are first estimates. Do not use them for a parachute that carries a person.
 
+## Number types
+
+Ada has the plain form and the uncertain forms of each function. The plain form takes `Long_Float` values. The `_U` form takes one `Measured` (a value and its standard uncertainty) for each input and gives both for the result. The `_Propagate` form takes arrays of values and standard uncertainties, and an optional correlation. Both give the same result (from the descent-rate example above):
+
+```ada
+Parachute.Descent_Rate_U ((100.0, 1.0), (9.80665, 0.0), (1.225, 0.01), (40.0, 0.5))
+--  uncertain: 6.32670078770467E+00 +/- 5.68425899867869E-02
+```
+
+Ada has no `_f32`, `_ratio` or `_i64` forms: the library is `f64` only, and Ada has no exact fractions in its result types. Array calls (`_batch`) are a loop over the scalar function.
+
+The random-input test (`ada/tests/random_tests.adb`) reads a table of new random inputs that `tools/random_check.py --table FILE` writes with the Rust results. Point `RICEMATH_RANDOM_TABLE` at the file; without it the test prints one line and passes. It calls each function of the table that Ada has, plain and `_U`, and compares it with the Rust result and with the plain function. To repeat a failure, run the tool again with the `RICEMATH_RANDOM_SEED` that the failure line prints.
+
 ## Release notes
 
 Entry, descent and landing mathematics for Ada 2022. This version has the modules `entry` (ballistic entry,

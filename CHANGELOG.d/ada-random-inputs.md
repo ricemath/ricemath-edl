@@ -1,0 +1,1 @@
+- `ada/` has a random-input test: it checks each plain function and `_U` form of a table of new random inputs against the Rust result and the plain function.
