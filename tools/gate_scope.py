@@ -55,6 +55,12 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text that no language step reads; the checks that read them still run.
+PAGES = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.(md|txt))")
+# Folders whose files belong to a language by a stem in the file name.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+# A marker in the set of languages: the Rust steps run too.
+RUST = "rust"
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -64,6 +70,8 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith("tests/"):
+        return RUST
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,7 +79,11 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    if name.startswith(PARTS):
+        words = set(re.split(r"[^a-z0-9]+", name.rsplit("/", 1)[1].lower()))
+        found = [lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        return found[0] if len(found) == 1 else None
+    return "" if PAGES.fullmatch(name) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -160,7 +172,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (RUST not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,9 +227,27 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php"], {"php"}),
+            (["excel/a.bas"], {"excel", "wasm", "xll"}),
+            (["tests/a.rs"], {"rust"}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.rs"], None),
+            (["tools/gate.d/65-java-jar.sh"], {"java", "kotlin"}),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/gate.d/60-language-parity.sh"], None),
+            (["tools/lint/baseline.d/x.txt"], None),
+            (["php/a.php", "AGENTS.md", "README.md", "docs/pages/x.md"], {"php"}),
+            (["AGENTS.md"], None),
+            (["unknown/file.txt"], None),
+            (["php/a.php", "unknown/file.txt"], None),
         )
         if kept(files) != want
     ]
+    short, left_out = shorten(text, {RUST})
+    if not left_out or any(CORE.match(title) for title in left_out):
+        errors.append("tests only: a Rust step is left out or no step is left out")
+    if any(language(title) for title in left_out if language(title) is None):
+        errors.append("tests only: wrong steps")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
