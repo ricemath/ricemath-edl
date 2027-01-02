@@ -1,0 +1,1 @@
+- `go/` has a test of new random inputs (`TestRandomInputs`) that the gate runs on a new table each time; the Go forms `U` and `Propagate` of the header are listed as present, and `go/README.md` has a section `Number types`.

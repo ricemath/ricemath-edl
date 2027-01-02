@@ -104,6 +104,36 @@ result that cannot be given at the point is `edl.ErrUnavailable` (all are `*edl.
 `*edl.Error` of the plain call.
 The plasma functions and `OpeningLoadG` take the settings (`nil` for the defaults) as the first argument of `U` and `Propagate`; the standard deviations of the settings are in the variance. `PlasmaRefractiveIndexU` gives the real and the imaginary part, and `PlasmaRefractiveIndexPropagate` gives two `Propagated` values. `PlasmaFrequencyU` gives `edl.ErrUnavailable` for a density 0 with a standard deviation above 0.
 
+## Number types
+
+Each function with a number result has the plain form `Name(...)`. Two more forms carry an uncertainty:
+
+- `NameU(...)` takes one `edl.Measured` (value and standard deviation) for each input and gives an `edl.Uncertain`.
+- `NamePropagate(...)` takes the values, the standard deviations and an optional correlation matrix as slices and gives the result and the derivative for each input.
+
+```go
+u, _ := edl.DescentRateU(edl.Measured{Value: 80, StdDev: 1}, edl.Measured{Value: 9.81, StdDev: 0.01},
+	edl.Measured{Value: 1.2, StdDev: 0.02}, edl.Measured{Value: 20, StdDev: 0.5})
+fmt.Printf("%.3f +/- %.3f\n", u.Value, u.StdDev)
+p, _ := edl.DescentRatePropagate([]float64{80, 9.81, 1.2, 20}, []float64{1, 0.01, 0.02, 0.5}, nil)
+fmt.Printf("%.3f +/- %.3f, %d derivatives\n", p.Output.Value, p.Output.StdDev, len(p.Gradient))
+```
+
+```text
+8.087 +/- 0.132
+8.087 +/- 0.132, 4 derivatives
+```
+
+The C header has no single-precision (`_f32`), ratio (`_ratio`) or integer (`_i64`) form, so this package has none.
+A function with a list, a structure or a matrix as input (`WindDrift`, `LandingEllipse`, `WithinDeploymentLimits`,
+`IntegrateEntry`, `EntryRates`, `BallisticPeakWithSurface`) has the plain form only; the reasons are in
+`docs/language-coverage.md`.
+
+The random-input test (`TestRandomInputs`) reads a table of new random inputs with the result of the Rust library for each case, and
+calls each function of the table that this package has, by name. It checks the Rust result within `randomRustLimit` and
+that the value of each `U` form is the plain result. To repeat a failure, make the table again with
+`RICEMATH_RANDOM_SEED=<seed>` (`python3 -I tools/random_check.py --table FILE`); without `RICEMATH_RANDOM_TABLE` the test does nothing.
+
 ## Settings
 
 A function that uses a constant has a form with `With` in its name. It takes `*edl.Settings` as the first
