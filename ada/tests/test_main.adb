@@ -9,6 +9,7 @@ with Heating_Tests;
 with Entry_Tests;
 with Coverage_Tests;
 with Settings_Tests;
+with Random_Tests;
 
 procedure Test_Main is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -20,6 +21,7 @@ procedure Test_Main is
       S.Add_Test (Entry_Tests.Suite);
       S.Add_Test (Settings_Tests.Suite);
       S.Add_Test (Coverage_Tests.Suite);
+      S.Add_Test (Random_Tests.Suite);
       return S;
    end Suite;
 

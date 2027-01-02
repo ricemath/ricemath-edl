@@ -9,6 +9,7 @@ for tool in gprbuild gnat python3; do
     fi
 done
 python3 ../tools/gen_ada.py --check
+python3 ../tools/gen_ada_random.py --check
 gprbuild -q -p -P ricemath_edl.gpr
 (cd tests && gprbuild -q -p -P ricemath_edl_tests.gpr)
 mkdir -p ../target
