@@ -17,7 +17,7 @@ javac --release 22 -d target/kotlin/java java/src/com/ricemath/edl/*.java java/g
 kotlinc -Werror -jvm-target 22 -classpath target/kotlin/java -d target/kotlin/package.jar kotlin/src/main/kotlin/com/ricemath/edl/kotlin/*.kt
 kotlinc -Werror -jvm-target 22 -classpath target/kotlin/java:target/kotlin/package.jar -d target/kotlin/tests kotlin/src/test/kotlin/*.kt
 classpath="target/kotlin/java:target/kotlin/package.jar:target/kotlin/tests:$stdlib"
-for test in coverage replay errors page; do
+for test in coverage replay errors page random; do
     java --enable-native-access=ALL-UNNAMED -Dricemath.edl.lib="$PWD/target/release/libricemath_edl_capi.so" -cp "$classpath" TestMainKt "$test"
 done
 kotlinc -Werror -jvm-target 22 -classpath target/kotlin/java:target/kotlin/package.jar -d target/kotlin/example target/kotlin/Example.kt

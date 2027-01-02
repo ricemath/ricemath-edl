@@ -85,6 +85,27 @@ For config text, `line()` and `file()` locate the error; the first line is 1.
 For example, `OutOfRange` names an input outside its range, and `BadStdDev` means that a
 standard deviation is negative or not finite. The message includes these fields.
 
+## Number types
+
+Each function takes and gives `Double`. Each function that has an uncertain form also has a
+`name` + `U` call (for example `canopyDiameterU`). It takes a `Measured(value, stdDev)` for each
+measured input and gives an `Uncertain` with `value` and `stdDev`:
+
+```kotlin
+val u = canopyDiameterU(Measured(10.0, 0.1), Measured(1.5, 0.02))
+println(u.value)   // the same number as canopyDiameter(10.0, 1.5)
+println(u.stdDev)  // the standard uncertainty of that number
+```
+
+The C names ending `_u` and `_propagate` both map to the `U` call. The package has no `Float`, ratio or
+integer forms, because the C header has none. A function with a list, a structure or a
+settings record as input has no uncertain form when `docs/number-forms-reasons.tsv` says so.
+
+Random-input test: the gate draws a new table of inputs with a new seed on each run and calls each
+function of the table that this package has. It compares each result with the Rust result (same bits)
+and each uncertain value with the plain call. To repeat a failure, run the gate with
+`RICEMATH_RANDOM_SEED=<seed>` from the failure message.
+
 ## Functions
 
 The table lists inputs and results with units. The `U` form shares the row of the plain call.

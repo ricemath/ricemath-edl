@@ -1,0 +1,1 @@
+- Kotlin: a random-input test reads a new table on each gate run and compares plain and uncertain calls with the Rust results.
