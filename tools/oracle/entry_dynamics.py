@@ -64,4 +64,5 @@ def main() -> None:
       Path("tests/data/entry_dynamics.tsv").write_text("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

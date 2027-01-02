@@ -9,6 +9,7 @@ import argparse
 import contextlib
 import csv
 import ctypes
+import importlib.util
 import io
 import math
 import os
@@ -19,10 +20,11 @@ import struct
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "rm_edl_"
@@ -210,7 +212,9 @@ def number_form_examples(paths: list[Path]) -> tuple[dict, dict]:
 def input_sources(root: Path) -> tuple[dict, dict, dict]:
     """Read ordered range overrides, examples, and documented comparison modes."""
     ranges, examples, modes = {}, {}, {}
-    for row in rows(root / "tools/random_inputs.d/ranges.tsv"):
+    range_rows = [r for path in sorted((root / "tools/random_inputs.d").glob("ranges*.tsv"))
+                  for r in rows(path)]
+    for row in range_rows:
         key = (row["function"], row["input"])
         if key in ranges:
             message = f"duplicate range: {key}"
@@ -316,6 +320,7 @@ class Run:
     table: list[str]
     failures: int = 0
     functions: int = 0
+    count: int = 0
 
     def failure(self, name: str, inputs: list[Value], actual: Value,
                 expected: Value, limit: float) -> None:
@@ -463,6 +468,194 @@ def exercise(backend: Backend, exports: dict[str, Export], seed: int, count: int
     return run
 
 
+MPMATH_VERSION = "1.3.0"
+MISSING_MPMATH = f"MISSING TOOL: mpmath (version {MPMATH_VERSION})"
+
+
+@dataclass(frozen=True)
+class Reference:
+    """One line of tools/random_reference.d/: an independent calculation or `none`."""
+
+    function: str
+    function_call: Any  # callable taking mpmath numbers; None for a `none` line
+    relative: float
+    absolute: float
+    reason: str = ""
+
+
+def load_mpmath(
+    importer: Callable[[str], ModuleType] = importlib.import_module,
+) -> ModuleType:
+    """Return mpmath 1.3.0 or raise ImportError; a missing tool is never a skip."""
+    try:
+        module = importer("mpmath")
+    except ImportError:
+        raise ImportError(MISSING_MPMATH) from None
+    if module.__version__ != MPMATH_VERSION:
+        raise ImportError(MISSING_MPMATH)
+    return module
+
+
+def resolve_callable(module: ModuleType, spec: str) -> Callable[..., object]:
+    """Resolve `name`, `name[key]` (an item) or `name(key)` (a factory call)."""
+    match = re.fullmatch(r"(\w+)(?:\[(\w+)\]|\((\w+)\))?", spec)
+    if match is None:
+        message = f"bad callable {spec}"
+        raise ValueError(message)
+    found = getattr(module, match[1])
+    if match[2]:
+        return found[match[2]]
+    return found(match[3]) if match[3] else found
+
+
+def load_references(root: Path) -> dict[str, tuple[Reference, tuple[str, ...]]]:
+    """Read every PROGRAM.tsv; import each program as a module, so it writes no file."""
+    refs: dict[str, tuple[Reference, tuple[str, ...]]] = {}
+    modules: dict[str, Any] = {}
+    for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
+        for row in rows(path):
+            name = row["function"]
+            if name in refs:
+                message = f"duplicate reference line: {name}"
+                raise ValueError(message)
+            if row["program"] == "none":
+                if not row["callable"].strip():
+                    message = f"none line of {name} has no reason"
+                    raise ValueError(message)
+                refs[name] = (Reference(name, None, 0.0, 0.0, row["callable"]), ())
+                continue
+            program = root / "tools/oracle" / row["program"]
+            if row["program"] not in modules:
+                spec = importlib.util.spec_from_file_location("ref_" + program.stem, program)
+                if spec is None or spec.loader is None:
+                    message = f"cannot import {program}"
+                    raise ValueError(message)
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                modules[row["program"]] = module
+            call = resolve_callable(modules[row["program"]], row["callable"])
+            refs[name] = (Reference(name, call, float(row["relative_limit"]),
+                                    float(row["absolute_limit"] or 0)),
+                          tuple(row["args"].split(",")))
+    return refs
+
+
+@dataclass(frozen=True)
+class ReferenceSetup:
+    """What a reference run needs besides the seed and the count."""
+
+    backend: Backend
+    exports: dict
+    sources: tuple
+    refs: dict
+    mpmath: Any
+
+
+def reference_cases(setup: ReferenceSetup, export: Export, entry: tuple,
+                    rng: random.Random, run: Run) -> int:
+    """Draw and compare the cases of one function; return how many completed."""
+    reference, order = entry
+    ranges, examples, modes, _ = setup.sources
+    names = [p.name for p in export.inputs]
+    done = 0
+    values: list[Value] = []
+    status = 0
+    for _ in range(run.count):
+        for _attempt in range(MAX_ATTEMPTS):
+            drawn = draw_inputs(export, rng, (ranges, examples, modes))
+            if drawn is None:
+                message = f"no inputs for {export.name}"
+                raise ValueError(message)
+            values = drawn
+            status, result = setup.backend.call(export, values)
+            if status == 0:
+                break
+        else:
+            run.failure(export.name, values, status, 0, 0)
+            continue
+        by_name = dict(zip(names, values, strict=True))
+        with setup.mpmath.workdps(50):
+            expected = float(reference.function_call(
+                *[setup.mpmath.mpf(by_name[n]) for n in order]))
+        limit = max(reference.absolute, reference.relative * abs(expected))
+        actual = nominal(result)
+        if not (math.isfinite(actual) and abs(actual - expected) <= limit):
+            run.failure(export.name, values, actual, expected, limit)
+        done += 1
+        run.table.append(export.name)
+    return done
+
+
+def reference_run(setup: ReferenceSetup, seed: int, count: int, *, complete: bool) -> Run:
+    """Compare the Rust result with the mpmath result at 50 digits for new inputs."""
+    findings = setup.sources[3]
+    rng = random.Random(seed)
+    run = Run(seed, [], [])
+    run.count = count
+    counts = {"reference": 0, "none": 0, "no line": 0}
+    open_lines = []
+    for name, export in sorted(setup.exports.items()):
+        if export.plain_name or name in findings:
+            continue
+        entry = setup.refs.get(name)
+        if entry is None:
+            counts["no line"] += 1
+            if complete:
+                run.failures += 1
+                open_lines.append(f"no line in tools/random_reference.d/: {name}")
+            continue
+        reference, order = entry
+        if reference.function_call is None:
+            counts["none"] += 1
+            continue
+        if sorted(order) != sorted(p.name for p in export.inputs):
+            message = f"argument names of {name} differ from the C header"
+            raise ValueError(message)
+        counts["reference"] += 1
+        run.functions += reference_cases(setup, export, entry, rng, run) > 0
+    summary = (f"reference: {counts['reference']} functions, none: {counts['none']}, "
+               f"no line: {counts['no line']}, open findings: {len(findings)}")
+    run.lines[:0] = [summary, *open_lines]
+    return run
+
+
+def self_test_reference(backend: Backend, exports: dict, sources: tuple) -> int:
+    """Prove that a wrong reference exits 1 with full diagnostics, and a missing tool fails."""
+    try:
+        mpmath = load_mpmath()
+    except ImportError as error:
+        print(error)
+        return 1
+    vars(backend)["wrong"] = False
+    plain = {"test": exports["test"]}
+    right = {"test": (Reference("test", lambda x: x * x, 1e-12, 0.0), ("x",))}
+    wrong = {"test": (Reference("test", lambda x: x * x * 1.001, 1e-12, 0.0), ("x",))}
+
+    def run_with(refs: dict, *, complete: bool) -> Run:
+        return reference_run(ReferenceSetup(backend, plain, sources, refs, mpmath), 17, 3,
+                             complete=complete)
+    good = run_with(right, complete=True)
+    assert not good.failures
+    assert good.lines[0] == "reference: 1 functions, none: 0, no line: 0, open findings: 0"
+    assert run_with({}, complete=True).failures
+    assert not run_with({}, complete=False).failures
+    with contextlib.redirect_stdout(io.StringIO()) as stream:
+        assert run_with(wrong, complete=True).finish() == 1
+    for part in ("seed 17 test inputs=", "actual=", "expected=", "difference=", "limit=",
+                 "repeat with RICEMATH_RANDOM_SEED=17"):
+        assert part in stream.getvalue()
+
+    def absent(_name: str) -> object:
+        raise ImportError
+    message = ""
+    try:
+        load_mpmath(absent)
+    except ImportError as error:
+        message = str(error)
+    assert message == MISSING_MPMATH
+    return 0
+
+
 def check_exclusions(root: Path, excluded: dict[str, str]) -> None:
     """Fail if a prototype disappears silently or the maintained list is stale."""
     listed = {row["function"]: row["reason"] for row in
@@ -558,6 +751,8 @@ int32_t rm_edl_buffer(const double *values, double *out, rm_edl_detail_t *detail
     assert good
     good, _, _ = compare_form(backend, native, exports, ([2.0], 4.01), "native")
     assert not good
+    if self_test_reference(backend, exports, sources):
+        return 1
     print("random check self-test: passed")
     return 0
 
@@ -572,7 +767,18 @@ def main() -> int:
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--self-test-fault", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--list-not-drawn", action="store_true")
+    parser.add_argument("--reference", action="store_true",
+                        help="compare with the mpmath references of tools/random_reference.d/")
+    parser.add_argument("--complete", action="store_true",
+                        help="with --reference: a drawn function with no line fails")
     args = parser.parse_args()
+    mpmath = None
+    if args.reference:
+        try:
+            mpmath = load_mpmath()
+        except ImportError as error:
+            print(error)
+            return 1
     if args.self_test or args.self_test_fault:
         return self_test(fault=args.self_test_fault)
     seed = int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ else (
@@ -589,11 +795,16 @@ def main() -> int:
         check_exclusions(ROOT, excluded)
         backend = Library(args.library)
         findings = {row["function"] for row in rows(ROOT / "tools/random_inputs.d/findings.tsv")}
+        if args.reference:
+            setup = ReferenceSetup(backend, exports, (*input_sources(ROOT), findings),
+                                   load_references(ROOT), mpmath)
+            run = reference_run(setup, seed, args.count, complete=args.complete)
+            return run.finish()
         run = exercise(backend, exports, seed, args.count, (*input_sources(ROOT), findings))
         if args.table:
             args.table.write_text(f"# seed {seed}\n" + "\n".join(run.table) + "\n")
         return run.finish()
-    except (OSError, ValueError, AttributeError, OverflowError) as error:
+    except (OSError, ValueError, AttributeError, OverflowError, KeyError) as error:
         print(f"random check: seed {seed}")
         print(f"random check: {error}")
         print(f"random check: 1 failures; repeat with RICEMATH_RANDOM_SEED={seed}")

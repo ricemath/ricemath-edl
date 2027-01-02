@@ -1,0 +1,7 @@
+function	program	callable	args	relative_limit	absolute_limit	limit_source
+parachute_descent_rate	parachute.py	FUNCS[descent_rate]	mass_kg,gravity_m_per_s2,density_kg_per_m3,drag_area_m2	1e-12	0	tests/parachute.rs line 102: rel < 1e-12
+parachute_drag_area_for_rate	parachute.py	FUNCS[drag_area_for_rate]	mass_kg,gravity_m_per_s2,density_kg_per_m3,rate_m_per_s	1e-12	0	tests/parachute.rs line 102: rel < 1e-12
+parachute_canopy_diameter	parachute.py	FUNCS[canopy_diameter]	drag_area_m2,drag_coefficient	1e-12	0	tests/parachute.rs line 102: rel < 1e-12
+parachute_filling_time	parachute.py	FUNCS[filling_time]	fill_constant,nominal_diameter_m,speed_m_per_s	1e-12	0	tests/parachute.rs line 102: rel < 1e-12
+parachute_opening_load	parachute.py	FUNCS[opening_load]	dynamic_pressure_pa,drag_area_m2,opening_load_factor,load_reduction_factor	1e-12	0	tests/parachute.rs line 102: rel < 1e-12
+parachute_opening_load_g	parachute.py	FUNCS[opening_load_g]	dynamic_pressure_pa,drag_area_m2,opening_load_factor,load_reduction_factor,mass_kg	1e-12	0	tests/parachute.rs line 102: rel < 1e-12

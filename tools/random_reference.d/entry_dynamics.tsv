@@ -1,0 +1,3 @@
+function	program	callable	args	relative_limit	absolute_limit	limit_source
+entry_dynamics_ballistic_coefficient	entry_dynamics.py	FUNCS[ballistic_coefficient]	mass_kg,drag_coefficient,area_m2	1e-9	0	tests/entry_dynamics.rs stored-table test (not a C export yet; kept for the list)
+entry_dynamics_ballistic_peak_speed	entry_dynamics.py	FUNCS[ballistic_peak_speed]	entry_speed_m_per_s	1e-9	0	tests/entry_dynamics.rs stored-table test (not a C export yet; kept for the list)

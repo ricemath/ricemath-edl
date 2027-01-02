@@ -150,3 +150,49 @@ fn wrong_stand_in_result_exits_one_with_full_diagnostic() {
         assert!(stdout.contains(field), "missing diagnostic field: {field}");
     }
 }
+
+#[test]
+fn reference_mode_without_mpmath_fails_and_does_not_skip() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/parts.py").exists() {
+        return;
+    }
+    // -S leaves out site-packages, so mpmath cannot be found.
+    let output = Command::new("python3")
+        .args(["-I", "-S", "tools/random_check.py", "--reference"])
+        .current_dir(root)
+        .output()
+        .expect("python3 is required for the random checker");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("MISSING TOOL: mpmath"));
+}
+
+#[test]
+fn reference_lists_hold_none_lines_and_programs_import_without_writing() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/parts.py").exists() {
+        return;
+    }
+    let settings = std::fs::read_to_string(root.join("tools/random_reference.d/settings.tsv"))
+        .expect("settings list");
+    assert!(
+        settings
+            .lines()
+            .skip(1)
+            .all(|line| line.split('\t').nth(1) == Some("none"))
+    );
+    // Loading the lists imports each program; a wrong `none` or callable line fails here.
+    let script = "import importlib.util as u,sys; s=u.spec_from_file_location('rc','tools/random_check.py');\
+m=u.module_from_spec(s); sys.modules['rc']=m; s.loader.exec_module(m);\
+import pathlib; r=m.load_references(pathlib.Path('.')); assert len(r) >= 24";
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .expect("python3 is required for the random checker");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

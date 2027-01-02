@@ -1,0 +1,10 @@
+function	program	callable	args	relative_limit	absolute_limit	limit_source
+heating_ablated_mass_per_area	heating.py	FUNCS[ablated_mass_per_area]	heat_load_j_per_m2,effective_heat_of_ablation_j_per_kg	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_fay_riddell_heat_flux	heating.py	FUNCS[fay_riddell]	rho_e_kg_per_m3,mu_e_pa_s,rho_w_kg_per_m3,mu_w_pa_s,h_e_j_per_kg,h_w_j_per_kg,h_dissociation_j_per_kg,prandtl,lewis,velocity_gradient_per_s	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_newtonian_velocity_gradient	heating.py	FUNCS[newtonian_velocity_gradient]	nose_radius_m,edge_pressure_pa,free_stream_pressure_pa,edge_density_kg_per_m3	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_radiative_equilibrium_temperature	heating.py	FUNCS[radiative_equilibrium_temperature]	heat_flux_w_per_m2,emissivity	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_radiative_heat_flux_venus	heating.py	FUNCS[venus]	density_kg_per_m3,speed_m_per_s,nose_radius_m	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_recession_depth	heating.py	FUNCS[recession_depth]	heat_load_j_per_m2,effective_heat_of_ablation_j_per_kg,density_kg_per_m3	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_shock_standoff_ratio	heating.py	FUNCS[shock_standoff_ratio]	mach,a,b	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_convective_heat_flux_mars	heating.py	FUNCS[convective_mars]	density_kg_per_m3,speed_m_per_s,nose_radius_m	1e-9	0	tests/heating.rs check_row: rel < 1e-9
+heating_convective_heat_flux_air	heating.py	FUNCS[convective_air]	density_kg_per_m3,speed_m_per_s,nose_radius_m	1e-9	0	tests/heating.rs check_row: rel < 1e-9

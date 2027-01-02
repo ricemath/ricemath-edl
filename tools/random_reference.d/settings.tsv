@@ -1,0 +1,4 @@
+function	program	callable	args	relative_limit	absolute_limit	limit_source
+settings_align	none	layout constant of the settings record, not a calculation				
+settings_info_count	none	count of the settings table, a lookup				
+settings_size	none	size of the settings record, not a calculation				

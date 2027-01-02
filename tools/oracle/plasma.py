@@ -132,6 +132,14 @@ def setting_grads(f, args, s0):
     return out
 
 
+def reference(name):
+    """Return the equation of a function with the settings of the spec tables, for the random check."""
+    function = FUNCS[name][0]
+    s0 = [constants()[n] for n in ("eps0", "electron_mass", "elementary_charge", "boltzmann_constant",
+                                   "planck_constant", "speed_of_light")]
+    return lambda *args: function(*args, s0)
+
+
 def case_rows(name, case, s0):
     f, n = FUNCS[name]
     args = [mpf(a) for a in case]
@@ -162,4 +170,5 @@ def main() -> None:
         Path(ROOT / "tests/data/plasma.tsv").write_text("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -23,6 +23,11 @@ def venus(rho, v, r, high):
     return a * v**b * rho ** mpf("1.2") * r ** mpf("0.49")
 
 
+def venus_flux(rho, v, r):
+    """Return the two-part Venus relation: the upper part is used from 10028 m/s."""
+    return venus(rho, v, r, v >= 10028)
+
+
 FUNCS = {
     "convective_mars": lambda rho, v, r: mpf("1.83e-4") * mp.sqrt(rho / r) * v**3,
     "convective_air": lambda rho, v, r: mpf("0.1113") / (2 * mp.sqrt(ATM)) * mp.sqrt(rho / r) * v**3,
@@ -31,6 +36,7 @@ FUNCS = {
     "fay_riddell": lambda re, me, rw, mw, he, hw, hd, pr, le, du: (
         mpf("0.76") * pr ** mpf("-0.6") * (rw * mw) ** mpf("0.1") * (re * me) ** mpf("0.4")
         * (1 + (le ** mpf("0.52") - 1) * hd / he) * (he - hw) * mp.sqrt(du)),
+    "venus": venus_flux,
     "venus_high": lambda rho, v, r: venus(rho, v, r, True),
     "venus_low": lambda rho, v, r: venus(rho, v, r, False),
     "radiative_equilibrium_temperature": lambda q, e: (q / (e * sigma_exact())) ** (mpf(1) / 4),
@@ -97,4 +103,5 @@ def main() -> None:
         Path("tests/data/heating.tsv").write_text("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
