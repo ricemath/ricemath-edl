@@ -46,10 +46,32 @@ r$std_dev > 0
 [1] TRUE
 ```
 
-For `radiative_equilibrium_temperature()`, `opening_load_g()` and the plasma functions,
-`correlation =` accepts an input correlation matrix with `std_dev =`. The result also has a
-`gradient` matrix: one row per vector element, one column per physical input. For
+Every function takes `correlation =` (an input correlation matrix) with `std_dev =`. The result also
+has a `gradient` matrix: one row per vector element, one column per physical input. For
 `plasma_refractive_index()`, the `re` and `im` uncertain results each have their own gradient.
+
+## Number types
+
+R has one number type for real values and no 64-bit integer, so this package has no `_f32`, `_i64`
+or `_ratio` form. The uncertain form is the `std_dev` argument; the propagated form is `std_dev` with
+`correlation`.
+
+```r
+r <- debye_length(8000, 1e18, std_dev = c(80, 1e16), correlation = diag(2))
+r$std_dev > 0
+dim(r$gradient)
+```
+
+```text
+[1] TRUE
+[1] 1 2
+```
+
+Each gate run also draws new random inputs. The test `r/tests/testthat/test-random.R` reads the table
+that `RICEMATH_RANDOM_TABLE` names and compares each plain and uncertain result with the Rust result
+(the same bits) and with the plain R function. A failure prints the seed; repeat it with
+`RICEMATH_RANDOM_SEED=<seed> python3 -I tools/random_check.py --table FILE`. Without the variable
+the test prints one line and passes.
 
 ## Settings
 

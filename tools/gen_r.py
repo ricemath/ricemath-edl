@@ -4,7 +4,7 @@ Use `--check` to compare the committed files with the output (the gate does this
 The functions are the same as those of python/ (tools/gen_python.py): a function is written when its
 plain form or its `_u` form takes only numbers. Each function gets a small C adapter for the plain call
 and one for the `_u` call; r/src/call.c does the loop over the vectors.
-The ten targeted propagated forms also get correlation and gradient adapters.
+Each function with a `_propagate` symbol also gets correlation and gradient adapters.
 """
 import sys
 from pathlib import Path
@@ -17,10 +17,6 @@ OUT_C = ROOT / "r/src/table.c"
 OUT_R = ROOT / "r/R/functions.R"
 OUT_RD = ROOT / "r/man/functions.Rd"
 
-PROPAGATE = {"radiative_equilibrium_temperature", "opening_load_g",
-             "critical_electron_density", "debye_length", "electron_density",
-             "ionization_fraction", "layer_attenuation_db", "plasma_attenuation_db_per_m",
-             "plasma_frequency", "plasma_refractive_index"}
 
 
 def functions(decls):
@@ -44,7 +40,7 @@ def functions(decls):
         found.append({"name": fn, "sym": sym, "base": base, "u": u, "plain": plain, "spec": spec,
                       "nin": nin, "nout": 2 if "refractive_index" in fn else 1,
                       "key": needs_key, "default": default, "settings": "S" in u,
-                      "propagate": decls[base + "_propagate"][0] if fn in PROPAGATE else None,
+                      "propagate": decls[base + "_propagate"][0] if base + "_propagate" in decls else None,
                       "summary": decls.get(base, ("", ""))[1] or spec.get("formula", "")})
     return found
 
